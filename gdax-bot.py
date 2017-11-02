@@ -50,35 +50,32 @@ def methodTwo():
         time.sleep(5);
 
         # Catch all exceptions for printing
-        # try:
+        try:
 
-        # Get price
-        price = trader.getPrice();
+            # Get price
+            price = trader.getPrice();
 
-        # Add value to price list array
-        pricesDB.addPrice(price);
+            # Add value to price list array
+            pricesDB.addPrice(price);
 
-         # Calculate the average market value from prices db for past x time (10 min)
-        average = pricesDB.average(); 
+             # Calculate the average market value from prices db for past x time (10 min)
+            average = pricesDB.average(); 
 
-        if (average > buyPrice * 1.05):
-            sellMode = True;
+            if (average > buyPrice * 1.05):
+                sellMode = True;
 
-        if (sellMode and priceDB.marginAverage < 0):
-            trader.sell();
-            methodTwo();
-
-
-                
-        print "New average: " + str(average);
-        print "New price: " + str(price);
-        print "Profit: " + str(trader.profit);
-            
-        # Only buy/sell when 10 minutes of data available
+            if (sellMode and priceDB.marginAverage < 0):
+                trader.sell();
+                methodTwo();
 
 
-        # except Exception as excep:
-        #     print excep;
+                    
+            print "New average: " + str(average);
+            print "New price: " + str(price);
+            print "Profit: " + str(trader.profit);
+
+        except Exception as excep:
+            print excep;
 
 
 def methodOne():
