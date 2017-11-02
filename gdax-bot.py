@@ -1,6 +1,6 @@
 import gdax
 import time
-import PricesList
+import PricesDB
 import Trader
 
 # Create GDAX public client for price pulling
@@ -14,8 +14,8 @@ trader = Trader.Trader();
 
 priceQuantity = 5 * 60 / 5; # 5 minutes = 60 seconds, every 5 seconds
 
-# Create pricelist data structure with maximum price quantity of 120
-pricesList = PricesList.PricesList(priceQuantity);
+# Create pricesDB class
+pricesDB = PricesDB.PricesDB();
 
 marginAverage = 0;
 
@@ -29,62 +29,112 @@ def saveProgress():
     with open ('trader-progress.txt', 'a') as traderFile:
         
         # Define the data to be stored
-        data = "Time Stamp: " + str(time.asctime(time.localtime())) + "\nProfit: " + str(trader.profit) + "\nLatest Order: " + str(trader.order) + "\nOrder Placed: " + str(trader.orderPlaced) + "\nMarginal Avg: " + str(pricesList.marginAverage()) + "\nArray Full: " + str(pricesList.arrayFull) + "\nPriceAvg: " + str(pricesList.average()) + '\n\n-------------------------------------------------------------------------\n\n';
+        data = "Time Stamp: " + str(time.asctime(time.localtime())) + "\nProfit: " + str(trader.profit) + "\nLatest Order: " + str(trader.order) + "\nOrder Placed: " + str(trader.orderPlaced) + "\nMarginal Avg: " + str(pricesList.marginAverage()) + "\nArray Full: " + str(pricesList.arrayFull) + "\nPriceAvg: " + str(pricesList.average()) + "\nLatestPrice: " + str(trader.latestPrice) + '\n\n-------------------------------------------------------------------------\n\n';
                
         # Write data and close file
         traderFile.write(data);
         traderFile.close();
         
 
-# Main Function
-while(start):
-    
-    print ("Sleeping 5 seconds...");
-    
-    # Wait five seconds
-    time.sleep(5);
-    
-    # Try-catch clause for any errors in requests or process
-    try:
-    
-        # Retrieve last market price value
-        price = trader.getPrice(); 
-        
-        # Add last price value to prices array 
-        pricesList.addPrice(price); 
-        
-        # Calculate the average market value from prices array
-        marginAverage = pricesList.marginAverage(); 
-        
-        print "New average: " + str(marginAverage);
+def methodTwo():
+
+    buyPrice = trader.getPrice();
+    trader.buy();
+
+    # Loop infinitely
+    while (start):
+
+        sellMode = False;
+
+        # Wait 5 secodns
+        time.sleep(5);
+
+        # Catch all exceptions for printing
+        # try:
+
+        # Get price
+        price = trader.getPrice();
+
+        # Add value to price list array
+        pricesDB.addPrice(price);
+
+         # Calculate the average market value from prices db for past x time (10 min)
+        average = pricesDB.average(); 
+
+        if (average > buyPrice * 1.05):
+            sellMode = True;
+
+        if (sellMode and priceDB.marginAverage < 0):
+            trader.sell();
+            methodTwo();
+
+
+                
+        print "New average: " + str(average);
         print "New price: " + str(price);
         print "Profit: " + str(trader.profit);
             
         # Only buy/sell when 10 minutes of data available
-        if (pricesList.arrayFull):
+
+
+        # except Exception as excep:
+        #     print excep;
+
+
+def methodOne():
+
+    # Main Function
+    while(start):
+        
+        print ("Sleeping 5 seconds...");
+        
+        # Wait five seconds
+        time.sleep(5);
+        
+        # Try-catch clause for any errors in requests or process
+        try:
+        
+            # Retrieve last market price value
+            price = trader.getPrice(); 
             
-            # When market value is negative
-            if (marginAverage < -0.05):
+            # Add last price value to prices array 
+            pricesList.addPrice(price); 
+            
+            # Calculate the average market value from prices array
+            marginAverage = pricesList.marginAverage(); 
+            
+            print "New average: " + str(marginAverage);
+            print "New price: " + str(price);
+            print "Profit: " + str(trader.profit);
                 
-                # Order has been placed
-                if (trader.orderPlaced):
-                    
-                   # Sell order at current value
-                    trader.sell(); 
-    
-            # Otherwise, when market value is positive
-            elif (marginAverage > 0.05):
+            # Only buy/sell when 10 minutes of data available
+            if (pricesList.arrayFull):
                 
-                # If an order hasn't been placed
-                if (not trader.orderPlaced):
-                    # Place an order at current value
-                    trader.buy();
+                # When market value is negative
+                if (marginAverage < -0.05):
                     
-        # Log transaction data 
-        saveProgress();
+                    # Order has been placed
+                    if (trader.orderPlaced):
+                        
+                       # Sell order at current value
+                        trader.sell(); 
         
-    except Exception as excep:
-        print excep;
-        
+                # Otherwise, when market value is positive
+                elif (marginAverage > 0.05):
+                    
+                    # If an order hasn't been placed
+                    if (not trader.orderPlaced):
+                        # Place an order at current value
+                        trader.buy();
+                        
+            # Log transaction data 
+            saveProgress();
+            
+        except Exception as excep:
+            print excep;
+
+
+methodTwo();
+            
             
 

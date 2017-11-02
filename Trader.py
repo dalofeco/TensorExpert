@@ -9,6 +9,7 @@ class Trader:
         order: most recently placed order
         profit: calculation of profit through trade
         orderSize: amount of bitcoin to trade on each in USD
+        latestPrice: holds the latest price recieved from server
         
     Functions: 
         buy(): buy bitcoin
@@ -22,6 +23,7 @@ class Trader:
         self.orderSize = 500.00;
         self.order = None;
         self.profit = 0.00;
+        self.latestPrice = 0.00;
     
     
     # Place purchase order function
@@ -43,6 +45,8 @@ class Trader:
             
             # Mark order as placed
             self.orderPlaced = True;
+
+            print "Bought $" + str(buyPrice) + " USD - " + str(self.orderSize / buyPrice) + " BTC";
                    
                    
     # Sell placed order function
@@ -65,6 +69,9 @@ class Trader:
             # Mark order as not placed
             self.orderPlaced = False;
 
+            print "Sold $" + str(sellPrice) + " USD - " + str(self.orderAmount / sellPrice) + " BTC";
+
+
     
     # Request latest price from GDAX API 
     def getPrice(self):
@@ -78,6 +85,9 @@ class Trader:
         # Validate request returned
         if (ticker):
             if (ticker['price']):
+                
+                
                 price = float(ticker['price']);
+                self.latestPrice = price;
                 
         return price;
