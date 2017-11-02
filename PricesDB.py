@@ -16,7 +16,7 @@ class PricesDB:
         self.dBCursor = self.dBConn.cursor()
 
     
-    # Adds price onto array
+    # Adds price onto database
     def addPrice(self, price):
         
         query = "INSERT INTO BTC (Price, Timestamp) VALUES (" + str(price) + "," + str(time.time()) + ");";
@@ -35,7 +35,7 @@ class PricesDB:
 
     def marginAverage(self):
 
-        timeThreshold = 10 * 60;
+        timeThreshold = 5 * 60;
         self.dBCursor.execute("SELECT price FROM BTC WHERE Timestamp > " + str(time.time()-timeThreshold) + ";");
         rows = self.dBCursor.fetchall();
 
@@ -45,11 +45,12 @@ class PricesDB:
         if (numOfPrices > 0):
 
             marginSum = 0;
-            
-            for i in range(0, len(rows)-1):
-                margin = rows[i][0] - rows[i+1][0];
+            average = self.average();
 
-            marginAverage = marginSum / numOfPrices - 1;
+            for r in rows:
+                marginSum += average - r[0];
+
+            marginAverage = marginSum / numOfPrices;
 
         return marginAverage;
 

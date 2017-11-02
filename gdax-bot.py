@@ -45,6 +45,7 @@ def methodTwo():
     while (start):
 
         sellMode = False;
+        safeMode = False;
 
         # Wait 5 secodns
         time.sleep(5);
@@ -61,17 +62,23 @@ def methodTwo():
              # Calculate the average market value from prices db for past x time (10 min)
             average = pricesDB.average(); 
 
-            if (average > buyPrice * 1.05):
+            if (average > buyPrice * 1.02):
                 sellMode = True;
 
-            if (sellMode and priceDB.marginAverage < 0):
+            if (average < buyPrice * 0.995):
+                safeMode = True;
+
+            if (sellMode and pricesDB.marginAverage() < 0):
                 trader.sell();
                 methodTwo();
 
+            elif (safeMode and pricesDB.marginAverage() > 0):
+                trader.sell();
+                methodTwo();
 
-                    
-            print "New average: " + str(average);
-            print "New price: " + str(price);
+            print "Order Price: $" + str(buyPrice) + "USD - " + str(500/buyPrice) + " BTC";        
+            print "[AVG, MarginAVG]: [" + str(average) + ", " + str(pricesDB.marginAverage()) + "]";
+            print "Latest Price: " + str(price);
             print "Profit: " + str(trader.profit);
 
         except Exception as excep:
