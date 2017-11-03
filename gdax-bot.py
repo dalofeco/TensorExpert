@@ -39,6 +39,10 @@ def saveProgress():
 def methodTwo():
 
     buyPrice = trader.getPrice();
+    avg = pricesDB.marginAverage(buyPrice);
+    while (avg < 0):
+         buyPrice = trader.getPrice()
+         avg = pricesDB.marginAverage(buyPrice)    
     trader.buy();
 
     # Loop infinitely
@@ -62,22 +66,22 @@ def methodTwo():
              # Calculate the average market value from prices db for past x time (10 min)
             average = pricesDB.average(); 
 
-            if (average > buyPrice * 1.02):
+            if (average > buyPrice * 1.005):
                 sellMode = True;
 
             if (average < buyPrice * 0.995):
                 safeMode = True;
 
-            if (sellMode and pricesDB.marginAverage() < 0):
+            if (sellMode and pricesDB.marginAverage(price) < 0):
                 trader.sell();
                 methodTwo();
 
-            elif (safeMode and pricesDB.marginAverage() > 0):
+            elif (safeMode and pricesDB.marginAverage(price) > 0):
                 trader.sell();
                 methodTwo();
 
             print "Order Price: $" + str(buyPrice) + "USD - " + str(500/buyPrice) + " BTC";        
-            print "[AVG, MarginAVG]: [" + str(average) + ", " + str(pricesDB.marginAverage()) + "]";
+            print "[AVG, MarginAVG]: [" + str(average) + ", " + str(pricesDB.marginAverage(price)) + "]";
             print "Latest Price: " + str(price);
             print "Profit: " + str(trader.profit);
 
@@ -105,7 +109,7 @@ def methodOne():
             pricesList.addPrice(price); 
             
             # Calculate the average market value from prices array
-            marginAverage = pricesList.marginAverage(); 
+            marginAverage = pricesList.marginAverage(price); 
             
             print "New average: " + str(marginAverage);
             print "New price: " + str(price);

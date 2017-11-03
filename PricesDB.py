@@ -33,9 +33,9 @@ class PricesDB:
             print str(r[1]) + " on " + str(time.ctime(r[2]));
             
 
-    def marginAverage(self):
+    def marginAverage(self, price):
 
-        timeThreshold = 5 * 60;
+        timeThreshold = 2 * 60;
         self.dBCursor.execute("SELECT price FROM BTC WHERE Timestamp > " + str(time.time()-timeThreshold) + ";");
         rows = self.dBCursor.fetchall();
 
@@ -45,10 +45,9 @@ class PricesDB:
         if (numOfPrices > 0):
 
             marginSum = 0;
-            average = self.average();
 
             for r in rows:
-                marginSum += average - r[0];
+                marginSum += price - r[0];
 
             marginAverage = marginSum / numOfPrices;
 

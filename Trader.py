@@ -69,7 +69,7 @@ class Trader:
             # Mark order as not placed
             self.orderPlaced = False;
 
-            print "Sold $" + str(sellPrice) + " USD - " + str(self.orderAmount / sellPrice) + " BTC";
+            print "Sold $" + str(sellPrice) + " USD - " + str(orderAmount / sellPrice) + " BTC";
 
 
     
