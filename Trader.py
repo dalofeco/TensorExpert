@@ -1,11 +1,16 @@
 import gdax
+import time
+import PricesDB
+import OrdersDB
 
 class Trader: 
     """Trader class that allows to buy, sell, and request prices
 
     Attributes:
         publicClient: GDAX PublicClient object for requests
+        authClient: GDAX Authenticated client object for requests & buy/sell
         orderPlaced: boolean holding value of whether current order was placed
+        money: amount of USD money held
         order: most recently placed order
         profit: calculation of profit through trade
         orderSize: amount of bitcoin to trade on each in USD
@@ -14,17 +19,109 @@ class Trader:
     Functions: 
         buy(): buy bitcoin
         sell(): sell bitcoin
-        getPrice(): get latest price and return
+        fetchPrice(): get latest price and return
     """
     
-    def __init__(self):
+    # Constructor takes in starting $$$ (float) and minProfitPercentage ()
+    def __init__(self, startingCash):
         self.publicClient = gdax.PublicClient();
         self.orderPlaced = False;
-        self.orderSize = 500.00;
+        self.startingMoney = startingCash;
+        self.money = startingCash;
         self.order = None;
         self.profit = 0.00;
         self.latestPrice = 0.00;
+
+        # Create GDAX authenitcalted client for price pulling, buying and selling orders, with 
+        #self.authClient = gdax.AuthenticatedClient(key, b64secret, passphrase, product_id="BTC-USD")
+
+        # Create pricesDB class
+        self.pricesDB = PricesDB.PricesDB();
+
+        # Create ordersDB class
+        self.ordersDB = OrdersDB.OrdersDB();
+
+    def printStatus(self):
+        if (self.orderPlaced):
+            print "Order Price: $" + str(self.order['price']) + "USD - " + str(self.order['amount']) + " BTC";        
+        print "[AVG, MarginAVG]: [" + str(self.pricesDB.average()) + ", " + str(self.pricesDB.marginAverage(self.latestPrice    )) + "]";
+        print "Latest Price: " + str(self.latestPrice);
+        print "Profit: " + str(self.profit);
+
+    def buyMode(self):
+
+        # Fetch latest price and calculate margin average
+        avg = self.pricesDB.marginAverage(self.fetchPrice());
+
+        # While the marginal average is negative, keep refreshing prices
+        while (avg < 0):
+            self.printStatus();
+            # Sleep five seconds
+            time.sleep(5);
+            avg = self.pricesDB.marginAverage(self.fetchPrice());
+
+        # Buy once marginal average is positive
+        self.buy();
+
+        return;
+
+    def sellMode(self):
+        sold = False;
+
+        # Loop until sold
+        while (not sold):
+
+            # Wait 5 secodns
+            time.sleep(5);
+
+            # Catch all exceptions for later printing
+            try:
+                # Get price, auto added to DB
+                price = self.fetchPrice();
+
+                 # Calculate the average market value from prices db for past x time (2 min)
+                average = self.pricesDB.average(); 
+
+                # If average is lower than 99.7% of original buy price
+                if (average < price * 0.997):
+                    # And price margin average still negative (price going down)
+                    if (self.pricesDB.marginAverage(price) < 0):
+                        # Then sell and mark as sold
+                        self.sell();
+                        sold = True;
+
+                # If the average is higher than minimum profit
+                if (average > price * (1 + self.minPercentProfit)):
+                    # If margin average is negative (price won't keep going up)
+                    if (self.pricesDB.marginAverage(price) < 0):
+                        # Then sell and mark as sold
+                        self.sell();
+                        sold = True;
+
+                self.printStatus();
+
+            except Exception as excep:
+                print excep;
+
+        return;
+
     
+
+
+    # Starts the Trader using Margin Average algorithm
+    def startMA(self, minPercentProfit):
+        if (1 > minPercentProfit and 0 < minPercentProfit):
+            self.minPercentProfit = minPercentProfit;
+
+            while (True):
+                self.buyMode();
+                self.sellMode();
+
+        else:
+            print "Invalid value for minPercentProfit: value should be between 0 and 1";
+
+        return;
+        
     
     # Place purchase order function
     def buy(self):
@@ -35,18 +132,20 @@ class Trader:
         
         if (not self.orderPlaced):
         
-            buyPrice = self.getPrice();
+            buyPrice = self.fetchPrice();
             
             # Save order
-            self.order = {'price': buyPrice, 'amount': self.orderSize / buyPrice};
+            self.order = {'price': buyPrice, 'amount': self.money / buyPrice};
             
-            # Subtract investment from profit
-            self.profit = self.profit - self.orderSize;
+            # Subtract investment from money
+            self.money = 0;
             
             # Mark order as placed
             self.orderPlaced = True;
 
-            print "Bought $" + str(buyPrice) + " USD - " + str(self.orderSize / buyPrice) + " BTC";
+            print "Bought $" + str(buyPrice) + " USD - " + str(self.order['amount']) + " BTC";
+
+            self.ordersDB.addOrder(self.order, True, self.calculateProfit());
                    
                    
     # Sell placed order function
@@ -58,36 +157,58 @@ class Trader:
         
         if (self.orderPlaced):
             
-            sellPrice = self.getPrice();
+            sellPrice = self.fetchPrice();
             
             # Get BTC order amount
             orderAmount = self.order['amount'];
             
-            # Subtract investment from profit
-            self.profit = self.profit + (sellPrice * orderAmount);
+            # Add money to USD wallet
+            self.money = self.money + (sellPrice * orderAmount);
             
             # Mark order as not placed
             self.orderPlaced = False;
 
             print "Sold $" + str(sellPrice) + " USD - " + str(orderAmount / sellPrice) + " BTC";
 
+            self.ordersDB.addOrder(order, False, self.calculateProfit());
 
-    
-    # Request latest price from GDAX API 
-    def getPrice(self):
-        
-        # Default return value to -1
+    # Calculates estimated money growth (profit) so far
+    def calculateProfit(self):
+        profit = self.money;
+
+        if (self.orderPlaced):
+            profit += self.order['amount'] * self.order['price'] - self.startingMoney;
+
+        return profit;
+
+
+    # Gets price from GDAX API, adds onto database, and returns it
+    def fetchPrice(self):
+
         price = -1;
+
+        # Get price from gdax, update leatest price, and add to DB
+        try:
+                
+            # Get product ticker for BTC-USD
+            ticker = self.publicClient.get_product_ticker(product_id='BTC-USD');
         
-        # Get product ticker for BTC-USD
-        ticker = self.publicClient.get_product_ticker(product_id='BTC-USD');
-        
-        # Validate request returned
-        if (ticker):
-            if (ticker['price']):
-                
-                
-                price = float(ticker['price']);
-                self.latestPrice = price;
-                
+            # Validate request returned
+            if (ticker):
+                if (ticker['price']):
+                    price = float(ticker['price']);
+                    self.latestPrice = price;
+                    self.pricesDB.addPrice(price);
+                else:
+                    print "Error fetching price (1)";
+            else:
+                print "Error fetching price (2)";
+
+
+        # If exception, probably could not connect to GDAX
+        except Exception as excep:
+            print "Failed to fetch price;";
+            print excep;
+
         return price;
+    
