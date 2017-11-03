@@ -47,6 +47,7 @@ class Trader:
         print "[AVG, MarginAVG]: [" + str(self.pricesDB.average()) + ", " + str(self.pricesDB.marginAverage(self.latestPrice    )) + "]";
         print "Latest Price: " + str(self.latestPrice);
         print "Profit: " + str(self.profit);
+        print "";
 
     def buyMode(self):
 
@@ -82,8 +83,9 @@ class Trader:
                  # Calculate the average market value from prices db for past x time (2 min)
                 average = self.pricesDB.average(); 
 
-                # If average is lower than 99.7% of original buy price
-                if (average < price * 0.997):
+                # SAFE MODE (prevent high losses)
+                # If average is lower than 99.8% of original buy price
+                if (average < price * 0.998):
                     # And price margin average still negative (price going down)
                     if (self.pricesDB.marginAverage(price) < 0):
                         # Then sell and mark as sold
@@ -91,7 +93,7 @@ class Trader:
                         sold = True;
 
                 # If the average is higher than minimum profit
-                if (average > price * (1 + self.minPercentProfit)):
+                if (average > (price * (1 + self.minPercentProfit))):
                     # If margin average is negative (price won't keep going up)
                     if (self.pricesDB.marginAverage(price) < 0):
                         # Then sell and mark as sold
@@ -170,7 +172,7 @@ class Trader:
 
             print "Sold $" + str(sellPrice) + " USD - " + str(orderAmount / sellPrice) + " BTC";
 
-            self.ordersDB.addOrder(order, False, self.calculateProfit());
+            self.ordersDB.addOrder(self.order, False, self.calculateProfit());
 
     # Calculates estimated money growth (profit) so far
     def calculateProfit(self):
