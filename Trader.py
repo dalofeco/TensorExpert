@@ -52,14 +52,14 @@ class Trader:
     def buyMode(self):
 
         # Fetch latest price and calculate margin average
-        avg = self.pricesDB.marginAverage(self.fetchPrice());
+        marginAvg = self.pricesDB.marginAverage(self.fetchPrice());
 
         # While the marginal average is negative, keep refreshing prices
-        while (avg < 0):
+        while (marginAvg < 0):
             self.printStatus();
             # Sleep five seconds
             time.sleep(5);
-            avg = self.pricesDB.marginAverage(self.fetchPrice());
+            marginAvg = self.pricesDB.marginAverage(self.fetchPrice());
 
         # Buy once marginal average is positive
         self.buy();
@@ -85,7 +85,7 @@ class Trader:
 
                 # SAFE MODE (prevent high losses)
                 # If average is lower than 99.8% of original buy price
-                if (price < price * 0.998):
+                if (average < self.order.price * 0.998):
                     # And price margin average still negative (price going down)
                     if (self.pricesDB.marginAverage(price) < 0):
                         # Then sell and mark as sold
@@ -93,7 +93,7 @@ class Trader:
                         sold = True;
 
                 # If the average is higher than minimum profit
-                if (price > (price * (1 + self.minPercentProfit))):
+                if (average > (self.order.price * (1 + self.minPercentProfit))):
                     # If margin average is negative (price won't keep going up)
                     if (self.pricesDB.marginAverage(price) < 0):
                         # Then sell and mark as sold
@@ -176,10 +176,12 @@ class Trader:
 
     # Calculates estimated money growth (profit) so far
     def calculateProfit(self):
-        profit = self.money - self.startingMoney;
 
         if (self.orderPlaced):
-            profit += (self.order['amount'] * self.order['price']);
+            profit = (self.order['amount'] * self.order['price']);
+            profit = profit - self.startingMoney;
+	else:
+	    profit = self.money - self.startingMoney;
 
         return profit;
 
