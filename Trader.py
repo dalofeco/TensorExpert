@@ -85,7 +85,7 @@ class Trader:
 
                 # SAFE MODE (prevent high losses)
                 # If average is lower than 99.8% of original buy price
-                if (average < price * 0.998):
+                if (price < price * 0.998):
                     # And price margin average still negative (price going down)
                     if (self.pricesDB.marginAverage(price) < 0):
                         # Then sell and mark as sold
@@ -93,7 +93,7 @@ class Trader:
                         sold = True;
 
                 # If the average is higher than minimum profit
-                if (average > (price * (1 + self.minPercentProfit))):
+                if (price > (price * (1 + self.minPercentProfit))):
                     # If margin average is negative (price won't keep going up)
                     if (self.pricesDB.marginAverage(price) < 0):
                         # Then sell and mark as sold
@@ -176,10 +176,10 @@ class Trader:
 
     # Calculates estimated money growth (profit) so far
     def calculateProfit(self):
-        profit = self.money;
+        profit = self.money - self.startingMoney;
 
         if (self.orderPlaced):
-            profit += self.order['amount'] * self.order['price'] - self.startingMoney;
+            profit += (self.order['amount'] * self.order['price']);
 
         return profit;
 
