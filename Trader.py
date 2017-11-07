@@ -46,7 +46,7 @@ class Trader:
             print "Order Price: $" + str(self.order['price']) + "USD - " + str(self.order['amount']) + " BTC";        
         print "[AVG, MarginAVG]: [" + str(self.pricesDB.average()) + ", " + str(self.pricesDB.marginAverage(self.latestPrice    )) + "]";
         print "Latest Price: " + str(self.latestPrice);
-        print "Profit: " + str(self.profit);
+        print "Profit: %.2f" % round(self.profit, 2);
         print "";
 
     def buyMode(self):
@@ -85,7 +85,7 @@ class Trader:
 
                 # SAFE MODE (prevent high losses)
                 # If average is lower than 99.8% of original buy price
-                if (average < self.order.price * 0.998):
+                if (average < self.order['price'] * 0.998):
                     # And price margin average still negative (price going down)
                     if (self.pricesDB.marginAverage(price) < 0):
                         # Then sell and mark as sold
@@ -93,7 +93,7 @@ class Trader:
                         sold = True;
 
                 # If the average is higher than minimum profit
-                if (average > (self.order.price * (1 + self.minPercentProfit))):
+                if (average > (self.order['price'] * (1 + self.minPercentProfit))):
                     # If margin average is negative (price won't keep going up)
                     if (self.pricesDB.marginAverage(price) < 0):
                         # Then sell and mark as sold
@@ -178,12 +178,12 @@ class Trader:
     def calculateProfit(self):
 
         if (self.orderPlaced):
-            profit = (self.order['amount'] * self.order['price']);
-            profit = profit - self.startingMoney;
+            btcWorth = (self.latestPrice * self.order['amount']);
+            self.profit = btcWorth - self.startingMoney;
 	else:
-	    profit = self.money - self.startingMoney;
+	    self.profit = self.money - self.startingMoney;
 
-        return profit;
+        return self.profit;
 
 
     # Gets price from GDAX API, adds onto database, and returns it
