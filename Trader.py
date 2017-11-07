@@ -46,7 +46,7 @@ class Trader:
             print "Order Price: $" + str(self.order['price']) + "USD - " + str(self.order['amount']) + " BTC";        
         print "[AVG, MarginAVG]: [" + str(self.pricesDB.average()) + ", " + str(self.pricesDB.marginAverage(self.latestPrice    )) + "]";
         print "Latest Price: " + str(self.latestPrice);
-        print "Profit: %.2f" % round(self.profit, 2);
+        print "Profit: %.2f" % round(self.calculateProfit(), 2);
         print "";
 
     def buyMode(self):
