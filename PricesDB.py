@@ -33,45 +33,62 @@ class PricesDB:
             print str(r[1]) + " on " + str(time.ctime(r[2]));
             
 
-    def marginAverage(self, price):
+    # Calculates the marginal average for the past number of seconds
+    def marginAverage(self, price, timeThreshold):
 
-        timeThreshold = 2 * 60;
-        self.dBCursor.execute("SELECT price FROM BTC WHERE Timestamp > " + str(time.time()-timeThreshold) + ";");
-        rows = self.dBCursor.fetchall();
+        marginAverage = -1;
 
-        marginAverage = 0;
-        numOfPrices = len(rows);
+        # Between 0 and 30 minutes
+        if (timeThreshold > 0 and timeThreshold < 60 * 30):
 
-        if (numOfPrices > 0):
+            # Execute database query and fetch values
+            self.dBCursor.execute("SELECT price FROM BTC WHERE Timestamp > " + str(time.time()-timeThreshold) + ";");
+            rows = self.dBCursor.fetchall();
 
-            marginSum = 0;
+            marginAverage = 0;
+            numOfPrices = len(rows);
 
-            for r in rows:
-                marginSum += price - r[0];
+            if (numOfPrices > 0):
 
-            marginAverage = marginSum / numOfPrices;
+                marginSum = 0;
+
+                for r in rows:
+                    marginSum += price - r[0];
+
+                marginAverage = marginSum / numOfPrices;
+
+        else:
+            print "marginAverage: [minutes has to been (0<minutes<60)]";
 
         return marginAverage;
 
         
-    # Define average function
-    def average(self):
+    # Define average function for the past number of seconds 
+    def average(self, timeThreshold):
         
-        timeThreshold = 10 * 60;
-        self.dBCursor.execute("SELECT price FROM BTC WHERE Timestamp > " + str(time.time()-timeThreshold) + ";");
-        rows = self.dBCursor.fetchall();
+        average = -1;
 
-        average = 0;
-        numOfPrices = len(rows);
+        # Seconds between 0 and 30 minutes
+        if (timeThreshold > 0 and timeThreshold < 60 * 30):
 
-        if (numOfPrices > 0):
+            # Execute database query and fetch values
+            self.dBCursor.execute("SELECT price FROM BTC WHERE Timestamp > " + str(time.time()-timeThreshold) + ";");
+            rows = self.dBCursor.fetchall();
 
-            priceSum = 0;
-            
-            for r in rows:
-                priceSum += r[0];
+            average = 0;
+            numOfPrices = len(rows);
 
-            average = priceSum / numOfPrices;
+            if (numOfPrices > 0):
+
+                priceSum = 0;
+                
+                for r in rows:
+                    priceSum += r[0];
+
+                average = priceSum / numOfPrices;
+
+        else:
+            print "average: [minutes has to been (0<minutes<60)]";
 
         return average;
 

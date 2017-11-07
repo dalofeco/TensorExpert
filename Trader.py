@@ -2,6 +2,7 @@ import gdax
 import time
 import PricesDB
 import OrdersDB
+import WiseGuy
 
 class Trader: 
     """Trader class that allows to buy, sell, and request prices
@@ -22,9 +23,16 @@ class Trader:
         fetchPrice(): get latest price and return
     """
     
-    # Constructor takes in starting $$$ (float) and minProfitPercentage ()
+    # Parameters
+    # startingCash: starting money in dollars
     def __init__(self, startingCash):
+
+        # Create GDAX public client for price pulling
         self.publicClient = gdax.PublicClient();
+
+        # Create GDAX authenitcalted client for price pulling, buying and selling orders, with 
+        #self.authClient = gdax.AuthenticatedClient(key, b64secret, passphrase, product_id="BTC-USD")
+
         self.orderPlaced = False;
         self.startingMoney = startingCash;
         self.money = startingCash;
@@ -32,8 +40,16 @@ class Trader:
         self.profit = 0.00;
         self.latestPrice = 0.00;
 
-        # Create GDAX authenitcalted client for price pulling, buying and selling orders, with 
-        #self.authClient = gdax.AuthenticatedClient(key, b64secret, passphrase, product_id="BTC-USD")
+        # Limit requests to every five minutes
+        self.requestRate = 5;
+
+        # Margin average and average lookback time in seconds
+        self._marginLookbackSeconds = 2 * 60;
+        self._averageLookbackSeconds = 2 * 60;
+
+        # Create wise guy (advisor) to define when to buy or sell
+        self.wiseGuy = WiseGuy.WiseGuy();
+
 
         # Create pricesDB class
         self.pricesDB = PricesDB.PricesDB();
@@ -42,38 +58,65 @@ class Trader:
         self.ordersDB = OrdersDB.OrdersDB();
 
     def printStatus(self):
+
         if (self.orderPlaced):
-            print "Order Price: $" + str(self.order['price']) + "USD - " + str(self.order['amount']) + " BTC";        
-        print "[AVG, MarginAVG]: [" + str(self.pricesDB.average()) + ", " + str(self.pricesDB.marginAverage(self.latestPrice    )) + "]";
+            print "Currently holding:";
+        else:
+            print "Last order was:";
+
+        if (self.order != None):
+            print "Order Price: $" + str(self.order['price']) + "USD - " + str(self.order['amount']) + " BTC"; 
+        else:
+            print "Ain't buying none o' that.";
+
+        print "Average (2,5,10) mins: (" + str(self.pricesDB.average(2*60)) + "," + str(self.pricesDB.average(5*60)) + "," + str(self.pricesDB.average(2*60)) + ")";
+        print "Margin Average (2,5,10) mins: (" + str(self.pricesDB.marginAverage(self.latestPrice, 2*60)) + "," + str(self.pricesDB.marginAverage(self.latestPrice, 5*60)) + "," + str(self.pricesDB.marginAverage(self.latestPrice, 10*60)) + ")";
         print "Latest Price: " + str(self.latestPrice);
-        print "Profit: %.2f" % round(self.calculateProfit(), 2);
+        print "Immediate Profit: %.2f" % round(self.calculateProfit(), 2);
         print "";
 
     def buyMode(self):
 
-        # Fetch latest price and calculate margin average
-        marginAvg = self.pricesDB.marginAverage(self.fetchPrice());
+        buy = False;
 
-        # While the marginal average is negative, keep refreshing prices
-        while (marginAvg < 0):
-            self.printStatus();
-            # Sleep five seconds
-            time.sleep(5);
-            marginAvg = self.pricesDB.marginAverage(self.fetchPrice());
+        while (not buy):
 
-        # Buy once marginal average is positive
+            # Sleep
+            time.sleep(self.requestRate);
+
+            try:
+
+                # Fettch price 
+                latestPrice = self.fetchPrice();
+                average = self.pricesDB.average(self._averageLookbackSeconds);
+                marginAverage = self.pricesDB.marginAverage(latestPrice, self._marginLookbackSeconds);
+                marginAverageLong = self.pricesDB.marginAverage(latestPrice, 10 * 60);
+
+                # Check if should buy
+                buy = self.wiseGuy.shouldBuy(average, marginAverage, marginAverageLong, latestPrice);
+
+                # Print out status
+                self.printStatus();
+
+            except Exception as excep:
+                print excep;
+
+
+        # Buy once wise guy decides its a good idea
         self.buy();
 
         return;
 
     def sellMode(self):
+
+        # Boolean holds loop until sold
         sold = False;
 
         # Loop until sold
         while (not sold):
 
-            # Wait 5 secodns
-            time.sleep(5);
+            # Wait defined secodns
+            time.sleep(self.requestRate);
 
             # Catch all exceptions for later printing
             try:
@@ -81,29 +124,20 @@ class Trader:
                 price = self.fetchPrice();
 
                  # Calculate the average market value from prices db for past x time (2 min)
-                average = self.pricesDB.average(); 
+                average = self.pricesDB.average(self._averageLookbackSeconds); 
+                
+                # Calculate the margin average for the past two minutes
+                marginAverage = self.pricesDB.marginAverage(price, self._marginLookbackSeconds);
 
-                # SAFE MODE (prevent high losses)
-                # If average is lower than 99.8% of original buy price
-                if (average < self.order['price'] * 0.998):
-                    # And price margin average still negative (price going down)
-                    if (self.pricesDB.marginAverage(price) < 0):
-                        # Then sell and mark as sold
-                        self.sell();
-                        sold = True;
-
-                # If the average is higher than minimum profit
-                if (average > (self.order['price'] * (1 + self.minPercentProfit))):
-                    # If margin average is negative (price won't keep going up)
-                    if (self.pricesDB.marginAverage(price) < 0):
-                        # Then sell and mark as sold
-                        self.sell();
-                        sold = True;
+                sold = self.wiseGuy.shouldSell(average, marginAverage, self.order['price'])
 
                 self.printStatus();
 
             except Exception as excep:
                 print excep;
+
+        # Sell once wise guy decides its a good idea
+        self.sell();
 
         return;
 
@@ -111,16 +145,11 @@ class Trader:
 
 
     # Starts the Trader using Margin Average algorithm
-    def startMA(self, minPercentProfit):
-        if (1 > minPercentProfit and 0 < minPercentProfit):
-            self.minPercentProfit = minPercentProfit;
+    def startMA(self):
 
-            while (True):
-                self.buyMode();
-                self.sellMode();
-
-        else:
-            print "Invalid value for minPercentProfit: value should be between 0 and 1";
+        while (True):
+            self.buyMode();
+            self.sellMode();
 
         return;
         
@@ -163,6 +192,9 @@ class Trader:
             
             # Get BTC order amount
             orderAmount = self.order['amount'];
+
+            order = {'amount': self.order['amount'], 
+                     'price': sellPrice };
             
             # Add money to USD wallet
             self.money = self.money + (sellPrice * orderAmount);
@@ -172,7 +204,7 @@ class Trader:
 
             print "Sold $" + str(sellPrice) + " USD - " + str(orderAmount / sellPrice) + " BTC";
 
-            self.ordersDB.addOrder(self.order, False, self.calculateProfit());
+            self.ordersDB.addOrder(order, False, self.calculateProfit());
 
     # Calculates estimated money growth (profit) so far
     def calculateProfit(self):
@@ -180,8 +212,8 @@ class Trader:
         if (self.orderPlaced):
             btcWorth = (self.latestPrice * self.order['amount']);
             self.profit = btcWorth - self.startingMoney;
-	else:
-	    self.profit = self.money - self.startingMoney;
+        else:
+	        self.profit = self.money - self.startingMoney;
 
         return self.profit;
 
