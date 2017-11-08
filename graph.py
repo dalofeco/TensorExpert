@@ -2,6 +2,10 @@ import sqlite3;
 import matplotlib.pyplot as plt
 import time
 
+# Define max and min prices for y axis
+maxPrice = 7900;
+minPrice = 7200;
+
 conn = sqlite3.connect("OrdersDB.db")
 cursor = conn.cursor()
 
@@ -44,5 +48,5 @@ plt.scatter(buyTimestamps, buyPrices);
 plt.scatter(sellTimestamps, sellPrices, c="red");
 plt.ylabel("BTC Order Price")
 plt.xlabel("Timestamps");
-plt.axis([time.time()-(12*60*60),time.time(),6800,7500])
+plt.axis([time.time()-(12*60*60),time.time(),minPrice,maxPrice])
 plt.show();

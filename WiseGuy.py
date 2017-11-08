@@ -3,7 +3,7 @@ class WiseGuy:
 	def __init__(self):
 	    
 		# Threshold to add onto marginAverage decisions to avoid many buy/sell on close to zero
-		self.marginAverageThreshold = 0.05;
+		self.marginAverageThreshold = 0.10;
 
 		# Threshold to add onto average decisions to buy as check as possible
 		self.averageThreshold = 2;
@@ -26,6 +26,14 @@ class WiseGuy:
 				# Then sell and mark as sold
 				return True;
 
+		# Sell if the average is currently lower for 
+		if (orderPrice > average):
+			# And the margin average is negative
+			if (marginAverage < 0 - self.marginAverageThreshold and marginAverageLong < 0 - self.marginAverageThreshold):
+				# Then sell and mark as sold
+				return True;
+
+
 
         # If the average is higher than minimum profit
 		if (average > (orderPrice * (1.0 + self._minPercentProfit))):
@@ -41,8 +49,8 @@ class WiseGuy:
 	def shouldBuy(self, average, marginAverage, marginAverageLong, latestPrice):
 	# marignAverageLong is a 10 minute marginal average
 
-		# IF the marginal average (minus threshold) is negative (within threshold)
-		if (marginAverage < 0 - self.marginAverageThreshold):
+		# If the marginal average (minus threshold) is negative (within threshold)
+		if ((marginAverage < 0 - self.marginAverageThreshold) or (marginAverageLong > 0)):
 
 			# If the average - threshold is greater than the latestPrice OR long term average is fairly positive
 			if (average - self.averageThreshold > latestPrice or marginAverageLong > 0.5):
