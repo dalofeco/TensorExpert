@@ -3,6 +3,9 @@ import time
 import OrdersDB
 import WiseGuy
 
+# Define request rate (in seconds)
+REQUEST_RATE = 2;
+
 class Trader: 
     """Trader class that allows to buy, sell, and request prices
 
@@ -47,8 +50,8 @@ class Trader:
         self.profit = 0.00;
         self.latestPrice = 0.00;
 
-        # Limit requests to every five minutes
-        self.requestRate = 5;
+        # Limit requests to every defined minutes
+        self.requestRate = REQUEST_RATE;
 
         # Create ordersDB class
         self.ordersDB = OrdersDB.OrdersDB();
@@ -174,6 +177,8 @@ class Trader:
             print "Sold $" + str(sellPrice) + " USD - " + str(orderAmount / sellPrice) + " BTC";
 
             self.ordersDB.addOrder(order, False, self.calculateProfit());
+
+
 
     # Calculates estimated money growth (profit) so far
     def calculateProfit(self):

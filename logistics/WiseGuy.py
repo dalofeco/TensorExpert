@@ -51,10 +51,10 @@ class WiseGuy:
 
 		# CASE A: Losing Profit
 		# If the order price is greater than latestPrice (with threshold for wiggle room)
-		if (orderPrice > latestPrice + self._priceThreshold):
+		if (orderPrice > (latestPrice + self._priceThreshold)):
 
 			# 1) SAFE MODE (prevent high losses)
-			# If average is lower than mitigation percent defined of original order price
+			# If average is lower than defined mitigation percent of original order price
 			if (average < (orderPrice * (1.0 - self._lossMitigationPercent))):
 	        	# And price margin average still negative (price going down)
 				if (marginAverage < (0 - self._marginAverageThreshold)):
@@ -63,7 +63,7 @@ class WiseGuy:
 
 		# CASE B: Gaining Profit
 		# If the order price is lower than the latest price (with threshold)
-		elif (orderPrice < latestPrice + self._priceThreshold):
+		elif (orderPrice < (latestPrice + self._priceThreshold)):
 
 			# 2) DEVAULATION PREVENTION
 			# If the order price is above average
@@ -110,7 +110,7 @@ class WiseGuy:
 						# Then, buy.
 						return True
 
-			if (marginAverage > 2 and marginAverageMid > 2 and marginAverageLong > 2):
+			if (marginAverage > 8 and marginAverageMid > 7 and marginAverageLong > 6):
 				print "Bought cause it's going uuuuup";
 				return True;
 
