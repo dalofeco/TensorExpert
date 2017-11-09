@@ -1,4 +1,4 @@
-import Trader
+from logistics import Trader
 
 marginAverage = 0;
 
