@@ -12,7 +12,7 @@ class PricesDB:
     
     def __init__(self):
 
-        self.dBConn = sqlite3.connect('CryptoPrices.db')
+        self.dBConn = sqlite3.connect('databases/CryptoPrices.db')
         self.dBCursor = self.dBConn.cursor()
 
     

@@ -1,7 +1,7 @@
 import sqlite3;
 import time
 
-conn = sqlite3.connect("OrdersDB.db")
+conn = sqlite3.connect("../databases/OrdersDB.db")
 cursor = conn.cursor()
 
 cursor.execute("SELECT BTCPrice, BTCAmount, (BTCAmount * BTCPrice), ActionType, Timestamp FROM Orders")

@@ -12,7 +12,7 @@ class OrdersDB:
     
     def __init__(self):
 
-        self.dBConn = sqlite3.connect('OrdersDB.db')
+        self.dBConn = sqlite3.connect('databases/OrdersDB.db')
         self.dBCursor = self.dBConn.cursor()
 
     

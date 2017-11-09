@@ -1,4 +1,7 @@
 import sqlite3;
+import matplotlib
+matplotlib.use('QT4Agg');
+
 import matplotlib.pyplot as plt
 import time
 
@@ -6,7 +9,7 @@ import time
 maxPrice = 7900;
 minPrice = 7200;
 
-conn = sqlite3.connect("OrdersDB.db")
+conn = sqlite3.connect("../databases/OrdersDB.db")
 cursor = conn.cursor()
 
 cursor.execute("SELECT BTCPrice, BTCAmount, (BTCAmount * BTCPrice), ActionType, Timestamp FROM Orders WHERE ActionType = 'Buy'")
@@ -15,7 +18,7 @@ buyRows = cursor.fetchall()
 sellPrices = [];
 sellTimestamps = [];
 
-cursor.execute("SELECT BTCPrice, TimeStamp, ActionType  FROM Orders WHERE ActionType = 'Sell'")
+cursor.execute("SELECT BTCPrice, TimeStamp, ActionType FROM Orders WHERE ActionType = 'Sell'")
 sellRows = cursor.fetchall()
 
 buyPrices = [];
@@ -24,7 +27,7 @@ buyTimestamps = [];
 prices = []
 timestamps = []
 
-conn2 = sqlite3.connect("CryptoPrices.db")
+conn2 = sqlite3.connect("../databases/CryptoPrices.db")
 cursorPrices = conn2.cursor()
 
 cursorPrices.execute("SELECT Price, Timestamp FROM BTC")
