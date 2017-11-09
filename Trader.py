@@ -43,19 +43,9 @@ class Trader:
         # Limit requests to every five minutes
         self.requestRate = 5;
 
-        # Margin average and average lookback time in seconds
-        self._marginLookbackSeconds = 2 * 60;
-        self._averageLookbackSeconds = 2 * 60;
 
         # Create wise guy (advisor) to define when to buy or sell
         self.wiseGuy = WiseGuy.WiseGuy();
-
-
-        # Create pricesDB class
-        self.pricesDB = PricesDB.PricesDB();
-
-        # Create ordersDB class
-        self.ordersDB = OrdersDB.OrdersDB();
 
     def printStatus(self):
 
@@ -93,7 +83,7 @@ class Trader:
                 marginAverageLong = self.pricesDB.marginAverage(latestPrice, 10 * 60);
 
                 # Check if should buy
-                buy = self.wiseGuy.shouldBuy(average, marginAverage, marginAverageLong, latestPrice);
+                buy = self.wiseGuy.shouldBuy(latestPrice);
 
                 # Print out status
                 self.printStatus();
@@ -130,7 +120,7 @@ class Trader:
                 marginAverage = self.pricesDB.marginAverage(price, self._marginLookbackSeconds);
                 marginAverageLong = self.pricesDB.marginAverage(price, 10 * 60);
 
-                sold = self.wiseGuy.shouldSell(average, marginAverage, marginAverageLong, self.order['price'])
+                sold = self.wiseGuy.shouldSell(self.order['price'], price);s
 
                 self.printStatus();
 
