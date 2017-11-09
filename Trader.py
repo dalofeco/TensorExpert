@@ -126,10 +126,11 @@ class Trader:
                  # Calculate the average market value from prices db for past x time (2 min)
                 average = self.pricesDB.average(self._averageLookbackSeconds); 
                 
-                # Calculate the margin average for the past two minutes
+                # Calculate the margin average for the past two minutes and ten
                 marginAverage = self.pricesDB.marginAverage(price, self._marginLookbackSeconds);
+                marginAverageLong = self.pricesDB.marginAverage(price, 10 * 60);
 
-                sold = self.wiseGuy.shouldSell(average, marginAverage, self.order['price'])
+                sold = self.wiseGuy.shouldSell(average, marginAverage, marginAverageLong, self.order['price'])
 
                 self.printStatus();
 

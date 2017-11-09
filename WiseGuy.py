@@ -16,7 +16,7 @@ class WiseGuy:
 
 
 	# Function returns true if should sell according to parameters
-	def shouldSell(self, average, marginAverage, orderPrice):
+	def shouldSell(self, average, marginAverage, marginAverageLong, orderPrice):
 
 		# SAFE MODE (prevent high losses)
 		# If average is lower than 99.8% of original buy price
@@ -36,7 +36,7 @@ class WiseGuy:
 
 
         # If the average is higher than minimum profit
-		if (average > (orderPrice * (1.0 + self._minPercentProfit))):
+		if (average > (orderPrice * (1.0))): # 1.0 * self.minPercentProfit
 			# If margin average is negative (price won't keep going up) (or price is going HIGH)
 			if (marginAverage < 0 - self.marginAverageThreshold):
 				# Then sell and mark as sold
