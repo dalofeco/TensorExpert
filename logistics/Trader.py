@@ -6,6 +6,9 @@ import WiseGuy
 # Define request rate (in seconds)
 REQUEST_RATE = 2;
 
+# Define transaction fee (for simulation)
+TRANSACTION_FEE = 0.0025;
+
 class Trader: 
     """Trader class that allows to buy, sell, and request prices
 
