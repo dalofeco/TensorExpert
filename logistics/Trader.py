@@ -136,9 +136,11 @@ class Trader:
         if (not self.orderPlaced):
         
             buyPrice = self.fetchPrice();
+
+            money = self.money * (1 - TRANSACTION_FEE);
             
             # Save order
-            self.order = {'price': buyPrice, 'amount': self.money / buyPrice};
+            self.order = {'price': buyPrice, 'amount': money / buyPrice};
             
             # Subtract investment from money
             self.money = 0;
@@ -170,6 +172,9 @@ class Trader:
             
             # Add money to USD wallet
             self.money = self.money + (sellPrice * orderAmount);
+
+            # Charge % of transaction fee
+            self.money  = self.money * (1 - TRANSACTION_FEE);
             
             # Mark order as not placed
             self.orderPlaced = False;
