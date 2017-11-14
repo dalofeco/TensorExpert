@@ -1,13 +1,23 @@
 import gdax
 import time
+import json
+import math
+import datetime
 import OrdersDB
 import WiseGuy
+
+# Import for colorful print output
+from utils import Color
+color = Color.Color;
 
 # Define request rate (in seconds)
 REQUEST_RATE = 2;
 
 # Define transaction fee (for simulation)
 TRANSACTION_FEE = 0.0025;
+
+# Simulation mode ON or OFF
+SIMULATION_MODE = True;
 
 class Trader: 
     """Trader class that allows to buy, sell, and request prices
@@ -38,13 +48,30 @@ class Trader:
     
     # Parameters
     # startingCash: starting money in dollars
-    def __init__(self, startingCash):
+    def __init__(self, startingCash, currency):
 
         # Create GDAX public client for price pulling
         self.publicClient = gdax.PublicClient();
 
-        # Create GDAX authenitcalted client for price pulling, buying and selling orders, with 
-        #self.authClient = gdax.AuthenticatedClient(key, b64secret, passphrase, product_id="BTC-USD")
+        self.CURRENCY = currency;
+
+        self.authClient = None;
+
+
+        # Initialize authenticated gdax client if not in simulation mode
+        if (not SIMULATION_MODE):
+
+            with open ("credentials/sandbox-credentials.json") as credentialsFile:
+                credentials = json.load(credentialsFile);
+                key = credentials['key'];
+                b64secret = credentials['secret'];
+                passphrase = credentials['passphrase'];
+
+                # Create GDAX authenitcalted client for price pulling, buying and selling orders, with 
+                self.authClient = gdax.AuthenticatedClient(key, 
+                                                        b64secret, 
+                                                        passphrase,
+                                                        api_url="https://api-public.sandbox.gdax.com");
 
         self.orderPlaced = False;
         self.startingMoney = startingCash;
@@ -60,7 +87,7 @@ class Trader:
         self.ordersDB = OrdersDB.OrdersDB();
 
         # Create wise guy (advisor) to define when to buy or sell
-        self.wiseGuy = WiseGuy.WiseGuy();
+        self.wiseGuy = WiseGuy.WiseGuy(currency);
 
     # Starts the Trader using Margin Average algorithm
     def startMA(self):
@@ -78,15 +105,15 @@ class Trader:
         while (not buy):
 
             # Sleep
-            time.sleep(self.requestRate);
+            time.sleep(REQUEST_RATE);
 
             try:
 
-                # Fettch price 
-                latestPrice = self.fetchPrice();
+                # Fetch price 
+                self.fetchPrice();
 
                 # Check if should buy
-                buy = self.wiseGuy.shouldBuy(latestPrice);
+                buy = self.wiseGuy.shouldBuy(self.latestPrice);
 
                 # Print out status
                 self.printStatus();
@@ -96,7 +123,7 @@ class Trader:
 
 
         # Buy once wise guy decides its a good idea
-        self.buy();
+        self.buy(self.latestPrice);
 
         return;
 
@@ -109,14 +136,14 @@ class Trader:
         while (not sold):
 
             # Wait defined secodns
-            time.sleep(self.requestRate);
+            time.sleep(REQUEST_RATE);
 
             # Catch all exceptions for later printing
             try:
                 # Get price, auto added to DB
-                latestPrice = self.fetchPrice();
+                self.fetchPrice();
 
-                sold = self.wiseGuy.shouldSell(self.order['price'], latestPrice);
+                sold = self.wiseGuy.shouldSell(self.order['price'], self.latestPrice);
 
                 self.printStatus();
 
@@ -124,76 +151,162 @@ class Trader:
                 print excep;
 
         # Sell once wise guy decides its a good idea
-        self.sell();
+        self.sell(self.latestPrice);
 
         return;
         
     
     # Place purchase order function
-    def buy(self):
-        # Buy 0.01 BTC @ 100 USD
-        # auth_client.buy(price='100', #USD
-        #            size='0.01', #BTC
-        #            product_id='BTC-USD')
-        
-        if (not self.orderPlaced):
-        
-            buyPrice = self.fetchPrice();
+    # Returns true if successful, false if not
+    def buy(self, buyPrice):
 
-            money = self.money * (1 - TRANSACTION_FEE);
-            
+        # Make sure order not yet placed
+        if (not self.orderPlaced):
+
+            # Calculate max coins bought with transaction fee
+            coinsAmount = (self.money * (1 - TRANSACTION_FEE)) / buyPrice;
+        
+            # Round down to five decimal precision
+            coinsAmount *= 100000;
+            coinsAmount = math.floor(investmentAmount);
+            coinsAmount /= 100000;
+
+            # Calculate actual investment amount (w/rounded down coins amount) 
+            investmentAmount = (coinsAmount * buyPrice) / (1 - TRANSACTION_FEE);
+
             # Save order
-            self.order = {'price': buyPrice, 'amount': money / buyPrice};
+            self.order = {'price': buyPrice, 'amount': coinsAmount, 'type': 'buy'};
+
+            # Make sure not in simulation mode, and authenticated client initialized properly
+            if (not SIMULATION_MODE and self.authClient != None):
+                
+                # Place buy order using authenticated API
+                buyResponse = self.authClient.buy(price=buyPrice, size=coinsAmount, product_id=self.CURRENCY + "-USD");
+                print "Immediate response: ";
+                print buyResponse;
+
+                # Make sure response object is present
+                if (buyResponse != None):
+
+                    # If message in response, print message (buying order failed)
+                    if ('message' in buyResponse):
+                        print buyResponse['message'];
+                        return False;
+
+                    # If message not in response, then got proper response w/expected params
+                    else:
+                        if ('settled' in buyResponse):
+                            orderSettled = buyResponse['settled'];
+                            orderId = buyResponse['id'];
+                            orderStatus = buyResponse['status'];
+                            print "Placing order:";
+                            print buyResponse;
+
+                            # While the order is not settled, fetch order info
+                            while (not orderSettled):
+                                time.sleep(REQUEST_RATE);
+                                buyResponse = self.authClient.get_order(orderId);
+                                orderSettled = buyResponse['settled'];
+                                print "Order not settled, getting order info: ";
+                                print buyResponse;
+                        else:
+                            print buyResponse;
+                            return False;
+
+            else:
+                # State its being simulated (in bold)
+                print color.BOLD + "Simulation Mode (BUY)" + color.END;
             
-            # Subtract investment from money
-            self.money = 0;
-            
+            # Subtract investment amount from money
+            self.money -= investmentAmount;
+
             # Mark order as placed
             self.orderPlaced = True;
 
-            print "Bought $" + str(buyPrice) + " USD - " + str(self.order['amount']) + " BTC";
+            print "Bought $" + str(buyPrice) + " USD - " + str(coinsAmount) + " " + self.CURRENCY;
 
             self.ordersDB.addOrder(self.order, True, self.calculateProfit());
+
+            return True;
+
+        # If order is already placed..
+        else:
+            print "Trying to buy with order in place...";
+            return False;
                    
-                   
-    # Sell placed order function
-    def sell(self):
-        # Sell 0.01 BTC @ 200 USD
-        # auth_client.sell(price='200.00', #USD
-        #             size='0.01', #BTC
-        #             product_id='BTC-USD')
+    # Place sell order function
+    # Returns true if successful, false if not
+    def sell(self, sellPrice):
         
+        # Check that the order has already been place
         if (self.orderPlaced):
-            
-            sellPrice = self.fetchPrice();
             
             # Get BTC order amount
             orderAmount = self.order['amount'];
 
-            order = {'amount': self.order['amount'], 
-                     'price': sellPrice };
-            
-            # Add money to USD wallet
-            self.money = self.money + (sellPrice * orderAmount);
+            # Make sure not in simulation mode and client authenticated
+            if (not SIMULATION_MODE and self.authClient != None):
 
-            # Charge % of transaction fee
-            self.money  = self.money * (1 - TRANSACTION_FEE);
+                # Place sell order via authenticated client
+                sellResponse = self.authClient.sell(price=sellPrice, 
+                                     size=orderAmount,
+                                     product_id=(self.CURRENCY + "-USD"));
+                print "Immediate sell response: ";
+                print sellResponse;
+
+                if (sellResponse != None):
+
+                    # If message in response, print message (selling order failed)
+                    if ('message' in sellResponse):
+                        print sellResponse['message'];
+                        return False;
+
+                    else:
+                        orderId = sellResponse['id'];
+                        orderSettled = sellResponse['settled'];
+                        print "Placing order:";
+                        print sellResponse;
+
+                        while (not orderSettled):
+                            time.sleep(REQUEST_RATE);
+                            sellResponse = self.authClient.get_order(orderId);
+
+                            if ('settled' in sellResponse):
+                                orderSettled = sellResponse['settled'];
+                                print "Sell order not settled, getting order info: ";
+                                print sellResponse;
+                            else:
+                                print sellResponse;
+                                return False;
+            else:
+                print "Simulation Mode (SELL)";
+
+            order = {'amount': orderAmount, 
+                     'price': sellPrice,
+                     'type': 'sell' };
+            
+            # Calculate sell order profit and % transaction fee
+            soldProfit = (orderAmount * sellPrice) * (1 - TRANSACTION_FEE);
+
+            # Add full amount of money to local USD wallet
+            self.money += soldProfit;
             
             # Mark order as not placed
             self.orderPlaced = False;
 
-            print "Sold $" + str(sellPrice) + " USD - " + str(orderAmount / sellPrice) + " BTC";
+            print "Sold $" + str(sellPrice) + " USD - " + str(orderAmount) + " " + self.CURRENCY;
 
             self.ordersDB.addOrder(order, False, self.calculateProfit());
 
+            return True;
 
 
     # Calculates estimated money growth (profit) so far
     def calculateProfit(self):
 
         if (self.orderPlaced):
-            btcWorth = (self.latestPrice * self.order['amount']);
-            self.profit = btcWorth - self.startingMoney;
+            orderWorth = (self.latestPrice * self.order['amount']);
+            self.profit = (self.money + orderWorth) - self.startingMoney;
         else:
 	        self.profit = self.money - self.startingMoney;
 
@@ -209,7 +322,7 @@ class Trader:
         try:
                 
             # Get product ticker for BTC-USD
-            ticker = self.publicClient.get_product_ticker(product_id='BTC-USD');
+            ticker = self.publicClient.get_product_ticker(product_id=self.CURRENCY + "-USD");
         
             # Validate request returned
             if (ticker):
@@ -234,16 +347,20 @@ class Trader:
 
         if (self.orderPlaced):
             print "Currently holding:";
-        else:
-            print "Last order was:";
 
         if (self.order != None):
-            print "Order Price: $" + str(self.order['price']) + "USD - " + str(self.order['amount']) + " BTC"; 
+            if (not self.orderPlaced):
+                print "Last order was:";
+            print "Order Price: $" + str(self.order['price']) + "USD - " + str(self.order['amount']) + " " + self.CURRENCY; 
+
         else:
             print "Ain't buying none o' that.";
 
         print "Latest Price: " + str(self.latestPrice);
         print "Immediate Profit: %.2f" % round(self.calculateProfit(), 2);
+        print color.BOLD + str(datetime.datetime.now()) + color.END;
         print "";
+
+
 
     

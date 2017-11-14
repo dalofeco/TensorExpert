@@ -8,40 +8,47 @@ MARGIN_LONG_LOOKBACK_MINS = 10;
 
 # Average lookback time in minutes
 AVG_LOOKBACK_MINS = 4;
+AVG_SHORT_LOOKBACK_MINS = 0.5;
 
 
 class WiseGuy:
 
-	def __init__(self):
+	def __init__(self, currency="BTC"):
+
+		# Define type of currency that is to be traded
+		self.CURRENCY = currency;
 	
 		# Threshold to add onto prices when comparing to order price
-		self._priceThreshold = 2;
+		self._priceThreshold = 0.0005;
 		# Threshold to add onto marginAverage decisions to avoid many buy/sell on close to zero
 		self._marginAverageThreshold = 0.10;
 		# Threshold to add onto average decisions to buy as check as possible
 		self._averageThreshold = 2;
 
 		# Define 0.1% percent of price drop before considering sale for loss mitigation  
-		self._lossMitigationPercent = 0.001;
-		# Minimum percentage return of 0.2% before considering sale
-		self._minPercentProfit = 0.002
+		self._lossMitigationPercent = 0.005;
+		# Minimum percentage return of 0.25% before considering sale 
+		self._minPercentProfit = 0.0025
 
 		# Margin average and average lookback time in seconds
 		self._marginLookbackSeconds = MARGIN_LOOKBACK_MINS * 60;
-		self._averageLookbackSeconds = AVG_LOOKBACK_MINS * 60;
 		self._marginLookbackMidSeconds = MARGIN_MID_LOOKBACK_MINS * 60;
 		self._marginLookbackLongSeconds = MARGIN_LONG_LOOKBACK_MINS * 60;
+		self._shortAverageLookbackSeconds = AVG_SHORT_LOOKBACK_MINS * 60;
+		self._averageLookbackSeconds = AVG_LOOKBACK_MINS * 60;
 
+		# Holds the latest market price
 		self.latestPrice = 0;
 
 		# Create pricesDB class
-		self.pricesDB = PricesDB.PricesDB();
+		self.pricesDB = PricesDB.PricesDB(currency);
 
 	# Function returns true if should sell according to parameters
 	def shouldSell(self, orderPrice, latestPrice):
 
 		# Calculate average and margin averages for different lenghts of time
 		average = self.pricesDB.average(self._averageLookbackSeconds);
+		shortAverage = self.pricesDB.average(self._shortAverageLookbackSeconds);
 		marginAverage = self.pricesDB.marginAverage(latestPrice, self._marginLookbackSeconds);
 		marginAverageMid = self.pricesDB.marginAverage(latestPrice, self._marginLookbackMidSeconds);
 		marginAverageLong = self.pricesDB.marginAverage(latestPrice,self._marginLookbackLongSeconds);
@@ -50,8 +57,8 @@ class WiseGuy:
 		print "Margin Average (2,5,10) mins: (" + str(marginAverage) + "," + str(marginAverageMid) + "," + str(marginAverageLong) + ")";
 
 		# CASE A: Losing Profit
-		# If the order price is greater than latestPrice (with threshold for wiggle room)
-		if (orderPrice > (latestPrice + self._priceThreshold)):
+		# If the order price is greater than short term average (with threshold for wiggle room)
+		if (orderPrice > (shortAverage * (1 - self._priceThreshold))):
 
 			# 1) SAFE MODE (prevent high losses)
 			# If average is lower than defined mitigation percent of original order price
@@ -62,23 +69,23 @@ class WiseGuy:
 					return True;
 
 		# CASE B: Gaining Profit
-		# If the order price is lower than the latest price (with threshold)
-		elif (orderPrice < (latestPrice + self._priceThreshold)):
+		# If the order price is lower than the short term average (with threshold)
+		elif (orderPrice < (shortAverage * (1 + self._priceThreshold))):
 
 			# 2) DEVAULATION PREVENTION
 			# If the order price is above average
 			if (orderPrice > average):
 				# And the margin average is negative enough
 				if (marginAverage < (0 - self._marginAverageThreshold)):
-					# And the long term margin is negative enough
+					# And the mid term margin is negative enough
 					if (marginAverageMid < (0 - self._marginAverageThreshold)):
 						# Then sell 
 						return True;
 
 
 	        # 3) PROFIT MODE 
-			# If the latest price is higher than minimum profit margin
-			if (latestPrice > (orderPrice * (1.0 + self._minPercentProfit))):
+			# If the short term average price is higher than minimum profit margin
+			if (latestPrice > (shortAverage * (1.0 + self._minPercentProfit))):
 				# If margin average is negative (price won't keep going up) 
 				if (marginAverage < (0 - self._marginAverageThreshold)):
 					# Then sell 

@@ -10,22 +10,24 @@ class PricesDB:
     Functions: 
     """
     
-    def __init__(self):
+    def __init__(self, currency):
 
         self.dBConn = sqlite3.connect('databases/CryptoPrices.db')
         self.dBCursor = self.dBConn.cursor()
+
+        self.CURRENCY = currency;
 
     
     # Adds price onto database
     def addPrice(self, price):
         
-        query = "INSERT INTO BTC (Price, Timestamp) VALUES (" + str(price) + "," + str(time.time()) + ");";
+        query = "INSERT INTO " + self.CURRENCY + " (Price, Timestamp) VALUES (" + str(price) + "," + str(time.time()) + ");";
         self.dBCursor.execute(query);
         self.dBConn.commit();
 
     def printAll(self):
 
-        query = "SELECT * FROM BTC";
+        query = "SELECT * FROM " + self.CURRENCY;
         self.dBCursor.execute(query);
         rows = self.dBCursor.fetchall();
 
@@ -42,7 +44,7 @@ class PricesDB:
         if (timeThreshold > 0 and timeThreshold < 60 * 30):
 
             # Execute database query and fetch values
-            self.dBCursor.execute("SELECT price FROM BTC WHERE Timestamp > " + str(time.time()-timeThreshold) + ";");
+            self.dBCursor.execute("SELECT price FROM " + self.CURRENCY + " WHERE Timestamp > " + str(time.time()-timeThreshold) + ";");
             rows = self.dBCursor.fetchall();
 
             marginAverage = 0;
@@ -72,7 +74,7 @@ class PricesDB:
         if (timeThreshold > 0 and timeThreshold < 60 * 30):
 
             # Execute database query and fetch values
-            self.dBCursor.execute("SELECT price FROM BTC WHERE Timestamp > " + str(time.time()-timeThreshold) + ";");
+            self.dBCursor.execute("SELECT price FROM " + self.CURRENCY + " WHERE Timestamp > " + str(time.time()-timeThreshold) + ";");
             rows = self.dBCursor.fetchall();
 
             average = 0;
