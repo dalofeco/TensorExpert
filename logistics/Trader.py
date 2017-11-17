@@ -14,7 +14,7 @@ color = Color.Color;
 REQUEST_RATE = 2;
 
 # Define transaction fee (for simulation)
-TRANSACTION_FEE = 0.0025;
+TRANSACTION_FEE = 0.00;
 
 # Simulation mode ON or OFF
 SIMULATION_MODE = True;
@@ -53,7 +53,7 @@ class Trader:
         # Create GDAX public client for price pulling
         self.publicClient = gdax.PublicClient();
 
-        self.CURRENCY = currency;
+        self._currency = currency;
 
         self.authClient = None;
 
@@ -168,7 +168,7 @@ class Trader:
         
             # Round down to five decimal precision
             coinsAmount *= 100000;
-            coinsAmount = math.floor(investmentAmount);
+            coinsAmount = math.floor(coinsAmount);
             coinsAmount /= 100000;
 
             # Calculate actual investment amount (w/rounded down coins amount) 
@@ -181,7 +181,7 @@ class Trader:
             if (not SIMULATION_MODE and self.authClient != None):
                 
                 # Place buy order using authenticated API
-                buyResponse = self.authClient.buy(price=buyPrice, size=coinsAmount, product_id=self.CURRENCY + "-USD");
+                buyResponse = self.authClient.buy(price=buyPrice, size=coinsAmount, product_id=self._currency + "-USD");
                 print "Immediate response: ";
                 print buyResponse;
 
@@ -223,7 +223,7 @@ class Trader:
             # Mark order as placed
             self.orderPlaced = True;
 
-            print "Bought $" + str(buyPrice) + " USD - " + str(coinsAmount) + " " + self.CURRENCY;
+            print "Bought $" + str(buyPrice) + " USD - " + str(coinsAmount) + " " + self._currency;
 
             self.ordersDB.addOrder(self.order, True, self.calculateProfit());
 
@@ -250,7 +250,7 @@ class Trader:
                 # Place sell order via authenticated client
                 sellResponse = self.authClient.sell(price=sellPrice, 
                                      size=orderAmount,
-                                     product_id=(self.CURRENCY + "-USD"));
+                                     product_id=(self._currency + "-USD"));
                 print "Immediate sell response: ";
                 print sellResponse;
 
@@ -294,7 +294,7 @@ class Trader:
             # Mark order as not placed
             self.orderPlaced = False;
 
-            print "Sold $" + str(sellPrice) + " USD - " + str(orderAmount) + " " + self.CURRENCY;
+            print "Sold $" + str(sellPrice) + " USD - " + str(orderAmount) + " " + self._currency;
 
             self.ordersDB.addOrder(order, False, self.calculateProfit());
 
@@ -322,18 +322,20 @@ class Trader:
         try:
                 
             # Get product ticker for BTC-USD
-            ticker = self.publicClient.get_product_ticker(product_id=self.CURRENCY + "-USD");
+            ticker = self.publicClient.get_product_ticker(product_id=self._currency + "-USD");
         
             # Validate request returned
             if (ticker):
-                if (ticker['price']):
+                if ('price' in ticker):
                     price = float(ticker['price']);
                     self.latestPrice = price;
                     self.wiseGuy.addPriceToDB(price);
                 else:
                     print "Error fetching price (1)";
+                    print ticker;
             else:
                 print "Error fetching price (2)";
+                print ticker;
 
 
         # If exception, probably could not connect to GDAX
@@ -343,6 +345,17 @@ class Trader:
 
         return price;
 
+    def fetchOrderBook(self):
+
+        orderBook = None;
+
+        # Try to get level 2 orderbook from gdax
+        try:
+
+            # Get order book
+            orderBook = self.publicClient.get_product_order_book(self._currency + "-USD", level=2);
+
+
     def printStatus(self):
 
         if (self.orderPlaced):
@@ -351,7 +364,7 @@ class Trader:
         if (self.order != None):
             if (not self.orderPlaced):
                 print "Last order was:";
-            print "Order Price: $" + str(self.order['price']) + "USD - " + str(self.order['amount']) + " " + self.CURRENCY; 
+            print "Order Price: $" + str(self.order['price']) + "USD - " + str(self.order['amount']) + " " + self._currency; 
 
         else:
             print "Ain't buying none o' that.";
