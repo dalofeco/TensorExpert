@@ -112,6 +112,8 @@ class Trader:
                 # Fetch price 
                 self.fetchPrice();
 
+                orderBook = self.fetchOrderBook();
+
                 # Check if should buy
                 buy = self.wiseGuy.shouldBuy(self.latestPrice);
 
@@ -345,6 +347,7 @@ class Trader:
 
         return price;
 
+    # Fetches level 2 order book from GDAX 
     def fetchOrderBook(self):
 
         orderBook = None;
@@ -354,6 +357,19 @@ class Trader:
 
             # Get order book
             orderBook = self.publicClient.get_product_order_book(self._currency + "-USD", level=2);
+
+            # If expected keys not in there, error
+            if (not 'asks' in orderBook or not 'bids' in orderBook):
+                print("Error getting order book.");
+                print orderBook;
+                exit();
+
+        # Exception management
+        except Exception as excep:
+            print excep;
+
+        return orderBook;
+
 
 
     def printStatus(self):
