@@ -53,8 +53,17 @@ class Trader:
         # Create GDAX public client for price pulling
         self.publicClient = gdax.PublicClient();
 
+<<<<<<< HEAD
+        # Set the currency string
+        self.CURRENCY = currency;
+=======
         self._currency = currency;
+>>>>>>> 4c76a6a91235aef445a4f5a87782184d08128b2c
 
+        # Define margin percentage of price increase/decrease for taker fee avoidance
+        self._priceMarginPercentage = .00016;
+
+        # Initialize auth gdax client to none
         self.authClient = None;
 
 
@@ -80,7 +89,7 @@ class Trader:
         self.profit = 0.00;
         self.latestPrice = 0.00;
 
-        # Limit requests to every defined minutes
+        # Limit requests to every num of defined minutes
         self.requestRate = REQUEST_RATE;
 
         # Create ordersDB class
@@ -163,16 +172,22 @@ class Trader:
         # Make sure order not yet placed
         if (not self.orderPlaced):
 
+            # Subtract margin from price to avoid taker's fees
+            buyPrice = buyPrice * (1 - self._priceMarginPercentage)
+
             # Calculate max coins bought with transaction fee
-            coinsAmount = (self.money * (1 - TRANSACTION_FEE)) / buyPrice;
-        
+            # coinsAmount = (self.money * (1 - TRANSACTION_FEE)) / buyPrice;
+            
+            # Calculate max coins w/out transaction fee
+            coinsAmount = self.money / buyPrice;
+            
             # Round down to five decimal precision
             coinsAmount *= 100000;
             coinsAmount = math.floor(coinsAmount);
             coinsAmount /= 100000;
 
             # Calculate actual investment amount (w/rounded down coins amount) 
-            investmentAmount = (coinsAmount * buyPrice) / (1 - TRANSACTION_FEE);
+            investmentAmount = (coinsAmount * buyPrice);
 
             # Save order
             self.order = {'price': buyPrice, 'amount': coinsAmount, 'type': 'buy'};
@@ -181,7 +196,16 @@ class Trader:
             if (not SIMULATION_MODE and self.authClient != None):
                 
                 # Place buy order using authenticated API
+<<<<<<< HEAD
+                buyResponse = self.authClient.buy(price=buyPrice, 
+                                                size=coinsAmount, 
+                                                product_id=self.CURRENCY + "-USD",
+                                                type="limit",
+                                                time_in_force="GTT",
+                                                cancel_after="1");
+=======
                 buyResponse = self.authClient.buy(price=buyPrice, size=coinsAmount, product_id=self._currency + "-USD");
+>>>>>>> 4c76a6a91235aef445a4f5a87782184d08128b2c
                 print "Immediate response: ";
                 print buyResponse;
 
@@ -240,6 +264,9 @@ class Trader:
         
         # Check that the order has already been place
         if (self.orderPlaced):
+
+            # Add price threshold for avoidance of taker fees
+            sellPrice = sellPrice * (1 + self._priceMarginPercentage);
             
             # Get BTC order amount
             orderAmount = self.order['amount'];
@@ -249,8 +276,16 @@ class Trader:
 
                 # Place sell order via authenticated client
                 sellResponse = self.authClient.sell(price=sellPrice, 
+<<<<<<< HEAD
+                                                    size=orderAmount,
+                                                    product_id=(self.CURRENCY + "-USD"),
+                                                    type="limit",
+                                                    time_in_force="GTT",
+                                                    cancel_after="1");
+=======
                                      size=orderAmount,
                                      product_id=(self._currency + "-USD"));
+>>>>>>> 4c76a6a91235aef445a4f5a87782184d08128b2c
                 print "Immediate sell response: ";
                 print sellResponse;
 
@@ -269,11 +304,11 @@ class Trader:
 
                         while (not orderSettled):
                             time.sleep(REQUEST_RATE);
+                            print "Sell order not settled, getting order info: ";
                             sellResponse = self.authClient.get_order(orderId);
 
                             if ('settled' in sellResponse):
                                 orderSettled = sellResponse['settled'];
-                                print "Sell order not settled, getting order info: ";
                                 print sellResponse;
                             else:
                                 print sellResponse;
@@ -285,8 +320,8 @@ class Trader:
                      'price': sellPrice,
                      'type': 'sell' };
             
-            # Calculate sell order profit and % transaction fee
-            soldProfit = (orderAmount * sellPrice) * (1 - TRANSACTION_FEE);
+            # Calculate sell order profit without % transaction fee
+            soldProfit = (orderAmount * sellPrice) # * (1 - TRANSACTION_FEE);
 
             # Add full amount of money to local USD wallet
             self.money += soldProfit;
@@ -344,6 +379,7 @@ class Trader:
             print excep;
 
         return price;
+        
 
     def fetchOrderBook(self):
 
