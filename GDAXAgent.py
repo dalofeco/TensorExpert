@@ -7,6 +7,9 @@ from pymongo import MongoClient
 # Define the URL for the MongoDB server
 # MONGO_URL = 'mongodb://192.168.0.102:27017/';
 
+# Define the currency to fetch
+CURRENCY = 'BTC';
+
 ''' This class extends the gdax.WebsocketClient class
 	to provide overridden functions for websocket events '''
 class GDAXAgent(gdax.WebsocketClient):
@@ -32,13 +35,19 @@ class GDAXAgent(gdax.WebsocketClient):
 		# 								should_print=False);
 
 		# Initialize pricesDB class
-		self.pricesDB = PricesDB.PricesDB('BTC');
+		self.pricesDB = PricesDB.PricesDB(CURRENCY);
 
-		# True constructor parameter means verbose
+		# Initialize orderBookDB class
+		# self.orderBookDB = OrderBookDB.OrderBookDB(CURRENCY);
+
+		# True constructor parameter means debugging mode
 		self.safe = Safe.Safe(True);
 
-	
-	# Override websocket client methods for events
+	##################################################
+	## Override websocket client methods for events ##
+	##################################################
+
+	# On open of websocket stream
 	def on_open(self):
 		# Superclass on_open()
 		# gdax.WebsocketClient.on_open(self);
@@ -56,137 +65,35 @@ class GDAXAgent(gdax.WebsocketClient):
 		# Superclass on_message()
 		# gdax.WebsocketClient.on_message(self, msg);
 
-		price = None;
-		orderType = None;
-		orderSize = None;
-		messageType = None;
-
 		# Count num of messages
 		self.messageCount += 1;
 
 		print "Message number: ", self.messageCount;
 
-
 		# Make sure message is proper and as expected
 		if (self.safe.keysInDict(msg, ['type', 'time'])):
 
 			messageType = msg['type'];
-			time = msg['time'];
-			price = None;
-			funds = None;
-
-			if ('price' in msg):
-				price = msg['price'];
-			elif ('funds' in msg):
-				funds = msg['funds'];
-			else:
-				print "No price or funds";
-				exit();
 
 			# DONE orders
 			if (messageType == 'done'):
-
-				if (self.safe.keysInDict(msg, ['side'])):
-
-					# Save side (buy/sell)
-					side = msg['side'];
-
-					# Get order size
-					if ('size' in msg):
-						orderSize = msg['size'];
-					elif ('remaining_size' in msg):
-						orderSize = msg['remaining_size'];
-					else:
-						print "No size found for RemainingOrder";
-						print msg;
-						exit();					
-
-
-					print "Done Order";
-					# DO STUFF
-
-				else:
-					print "Expected arguments for DONE order not found.";
+				self.handleDoneOrder(msg);
 
 			# OPEN orders
 			elif (messageType == 'open'):
-
-				# Make sure order_type, size, and side is present
-				if (self.safe.keysInDict(msg, ['side'])):
-			
-					# Get the order size and side of order (buy/sell)
-					side = msg['side'];
-
-					if ('size' in msg):
-						orderSize = msg['size'];
-					elif ('remaining_size' in msg):
-						orderSize = msg['remaining_size'];
-					else:
-						print "No size found for OpenOrder";
-						print msg;
-						exit();
-
-					print "Open Order";
-					# DO STUFF
-
-				else:
-					print "Expected arguments for OPEN order not found.";
+				self.handleOpenOrder(msg);
 
 			# RECIEVED orders
 			elif (messageType == 'received'):
-				# 
-				if (self.safe.keysInDict(msg, ['side'])):
-					if ('reason' in msg):
-						print "REASON";
-						print msg;
-						exit();
-
-					side = msg['side'];
-
-					if ('order_type' in msg):
-						orderType = msg['order_type'];
-						if ('size' in msg):
-							orderSize = msg['size'];
-						elif ('remaining_size' in msg):
-							orderSize = msg['remaining_size'];
-						else:
-							print "No size found for RecievedOrder";
-							print msg;
-							exit();
-					else:
-						print "No order type in MatchOrder";
-						print msg;
-
-					
-
-					
-
-					print "Received Order";
-
-				else:
-					print "Expected arguments for RECEIVED order not found.";
+				self.handleReceivedOrder(msg);	
 
 			# MATCH orders
 			elif (messageType == 'match'):
+				self.handleMatchOrder(msg);
 
-				if (self.safe.keysInDict(msg, ['side', 'size'])):
-
-					side = msg['side'];
-					size = msg['size'];
-					if ('order_type' in msg):
-						orderType = msg['orderType'];
-					else:
-						print "Match order without order_type";
-						print msg;
-
-					print "Match Order";
-
-				else:
-					print "Expected arguments for MATCH order not found.";
-			
-			else:
-				print "Message type unknown";
-			#print msg;
+		else:
+			print "Message type unknown";
+	#print msg;
 
 
 	# On close of websocket feed
@@ -194,6 +101,121 @@ class GDAXAgent(gdax.WebsocketClient):
 		# Superclass on_open()
 		# gdax.WebsocketClient.on_close(self);
 		print("Closing Websocket Connection");
+
+
+
+	#####################################################################
+	## METHODS to handle incoming orderbook entries of different types ##
+	#####################################################################
+	
+	# Handle OPEN order type
+	def handleOpenOrder(self, msg):
+
+		price = None;
+		orderSize = None;
+		side = None;
+
+		# Make sure order_type, size, and side is present
+		if (self.safe.keysInDict(msg, ['side', 'price'])):
+	
+			# Get the order size and side of order (buy/sell)
+			side = msg['side'];
+
+			# Get the order time
+			time = msg['time'];
+
+			# Get the price for the open order
+			price = msg['price'];
+
+			if ('size' in msg):
+				orderSize = msg['size'];
+			elif ('remaining_size' in msg):
+				orderSize = msg['remaining_size'];
+			else:
+				print "No size found for OpenOrder";
+				print msg;
+				exit();
+
+			print "Open Order";
+			self.orderBookDB.addOpenOrder(price, orderSize, side, time)
+
+		else:
+			print "Expected arguments for OPEN order not found.";
+
+	# Handle MATCH order type
+	def handleMatchOrder(self, msg):
+
+		if (self.safe.keysInDict(msg, ['side', 'size', 'price'])):
+
+			# Get side (buy/sell)
+			side = msg['side'];
+
+			# Get size of order
+			size = msg['size'];
+
+			# Get price
+			price = msg['price'];
+
+			print "Match Order";
+
+		else:
+			print "Expected arguments for MATCH order not found.";
+			exit();
+	
+	
+
+	# Handle RECIEVED order type
+	def handleReceivedOrder(self, msg):
+
+		# Make sure required keys in dict
+		if (self.safe.keysInDict(msg, ['side', 'order_type'])):
+
+			# Get the required data from received order
+			# price = msg['price'];
+			side = msg['side'];
+			orderType = msg['order_type'];
+
+			# If size is defined, save to order size
+			if ('size' in msg):
+				orderSize = msg['size'];
+
+			# Else, funds should be defined
+			elif ('funds' in msg):
+				funds = msg['funds'];
+
+			# Else, ABORT!
+			else:
+				print "No size found for ReceivedOrder";
+				print msg;
+				exit();
+
+			print "Received Order";
+
+		else:
+			print "Expected arguments for RECEIVED order not found.";
+			exit();
+
+	# Handle DONE order type 
+	def handleDoneOrder(self, msg):
+
+		side = None;
+		orderSize = None;
+		orderID = None;
+
+		# Make sure required keys in msg dict
+		if (self.safe.keysInDict(msg, ['side', 'order_id'])):
+
+			# Save side (buy/sell)
+			side = msg['side'];
+
+			# Get order id
+			orderID = msg['order_id'];		
+
+			print "Done Order";
+			# DO STUFF
+
+		else:
+			print "Expected arguments for DONE order not found.";
 
 
 	# Start the websocket client on a background thread
