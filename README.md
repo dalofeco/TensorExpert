@@ -10,7 +10,7 @@ CryptoExpert is a system that collects and analyzes data from live market feeds 
 
 ### Components
 
-#####Agents
+##### Agents
 
 ​	An agent for each data source is defined to collect data and use a database helper to store it. 
 
@@ -36,7 +36,7 @@ CryptoExpert is a system that collects and analyzes data from live market feeds 
 
 
 
-###Python Dependencies
+### Python Dependencies
 
 - Python 3.5+
 - Asyncio
