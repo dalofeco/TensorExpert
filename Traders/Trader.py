@@ -1,9 +1,7 @@
-import gdax
 import time
 import json
 import math
 import datetime
-import OrdersDB
 import WiseGuy
 
 # Import for colorful print output
