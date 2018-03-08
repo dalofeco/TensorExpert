@@ -16,9 +16,9 @@ class WiseGuy:
 	def __init__(self, currency="BTC"):
 
 		# Define type of currency that is to be traded
-		self.CURRENCY = currency;
+		self._currency = currency;
 	
-		# Threshold to add onto prices when comparing to order price
+		# Threshold % to add onto prices when comparing to order price
 		self._priceThreshold = 0.0005;
 		# Threshold to add onto marginAverage decisions to avoid many buy/sell on close to zero
 		self._marginAverageThreshold = 0.10;
@@ -117,7 +117,7 @@ class WiseGuy:
 						# Then, buy.
 						return True
 
-			if (marginAverage > 8 and marginAverageMid > 7 and marginAverageLong > 6):
+			if (marginAverage > 5 and marginAverageMid > 6 and marginAverageLong > 6):
 				print "Bought cause it's going uuuuup";
 				return True;
 
