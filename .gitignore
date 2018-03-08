@@ -4,3 +4,4 @@ datasets/*.csv
 scripts
 credentials/
 *credentials.json
+deprecated
