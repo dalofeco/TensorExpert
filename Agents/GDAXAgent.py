@@ -89,10 +89,10 @@ class GDAXAgent(Agent):
 
                     
             else:
-                print("Ignoring non-ticker message")
+                print("GDAX: Ignoring non-ticker message")
                 
         else:
-            print("Message type unknown");
+            print("GDAX: Message type unknown");
         
     
 

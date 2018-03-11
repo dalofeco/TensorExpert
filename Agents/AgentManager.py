@@ -9,8 +9,8 @@ class AgentManager():
     
     def __init__(self, exchanges):
         
-        # init empty agents array
-        self.agents = []
+        # init empty agents assoc array
+        self.agents = {}
         
         # if exchanges are not accepted
         if (not Safe.keysInDict(Exchanges, exchanges)):

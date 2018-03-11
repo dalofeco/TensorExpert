@@ -28,7 +28,7 @@ class BinanceAgent(Agent):
         # Remove trailing "/"
         feed_url = feed_url[:-1]
         
-        print("Connecting to:", feed_url)
+        print("BIN: Connecting to:", feed_url)
     
         # Connect websocket 
         async with websockets.connect(feed_url) as binanceWebsocket:
@@ -36,7 +36,7 @@ class BinanceAgent(Agent):
             # Send subscription msg
             await binanceWebsocket.send("Hello World!")
             
-            print("Sent message.. Listening..")
+            print("BIN: Sent message.. Listening..")
             
             # Mark as active for looping stop
             self.active = True
@@ -44,7 +44,7 @@ class BinanceAgent(Agent):
             # Loop until inactive is flagged
             while self.active:
 
-                print("Recieving..")
+                print("BIN: Recieving..")
                 
                 # Recieve messages
                 msg = await binanceWebsocket.recv()
@@ -58,7 +58,7 @@ class BinanceAgent(Agent):
         try:
             msg = json.loads(msg)
         except ValueError:
-            print("Invalid json response recieved: ")
+            print("BIN: Invalid json response recieved: ")
             print(msg)
             return False
         
@@ -95,15 +95,15 @@ class BinanceAgent(Agent):
                     # Add data to mongo db
                     self.mongoHelpers[pair].addPriceEntry(data)
                     
-                    print("Added entry to:" + pair + " - {}".format(data['avgPrice']))
+                    print("BIN: Added entry to:" + pair + " - {}".format(data['avgPrice']))
                     
                     return
                 
-            print("Currency pair not found")
+            print("BIN: Currency pair not found")
                     
                     
         else:
-            print("Stream and Data fields not in socket stream")
+            print("BIN: Stream and Data fields not in socket stream")
             return False
                     
                 

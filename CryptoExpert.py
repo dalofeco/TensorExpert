@@ -1,6 +1,6 @@
 from Agents.AgentManager import AgentManager
 
-EXCHANGES = ["GDAX"]
+EXCHANGES = ["GDAX", "BINANCE"]
 
 
 # Main function
