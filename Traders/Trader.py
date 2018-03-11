@@ -1,15 +1,15 @@
-import time
-import json
-import math
-import datetime
-import WiseGuy
+import time, datetime
+import json, math
+from Analytics.WiseGuy import WiseGuy
+from Databases.MongoHelper import MongoHelper
+from Databases.Exchanges import Exchanges
 
 # Import for colorful print output
 from utils import Color
 color = Color.Color;
 
 # Define request rate (in seconds)
-REQUEST_RATE = 2;
+REFRESH_RATE = 2;
 
 # Define transaction fee (for simulation)
 TRANSACTION_FEE = 0.00;
@@ -21,17 +21,13 @@ class Trader:
     """Trader class that allows to buy, sell, and request prices
 
     Attributes:
-        publicClient: GDAX PublicClient object for requests
-        authClient: GDAX Authenticated client object for requests & buy/sell
+        currencyPairs: array of currency pair strings
         orderPlaced: boolean holding value of whether current order was placed
         money: amount of USD money held
-        order: most recently placed order
-        profit: calculation of profit through trade
-        orderSize: amount of bitcoin to trade on each in USD
-        latestPrice: holds the latest price recieved from server
-        ordersDB: a class to manage the orders database
+                
+        mongoHelper: a class to help manage the orders database
         wiseGuy: a WiseGuy class, with the decision making rules for buy/sell decisions
-        requestRate: seconds to wait between requests
+        refresh: seconds to wait between data refresh
         
     Functions: 
         buyMode(): fetch price waiting to buy (by asking WiseGuy)
@@ -46,24 +42,35 @@ class Trader:
     
     # Parameters
     # startingCash: starting money in dollars
-    def __init__(self, startingCash, currency):
-
-        # Create GDAX public client for price pulling
-        self.publicClient = gdax.PublicClient();
-
-        # Set the currency string
-        self.CURRENCY = currency;
+    # exchange: exchange to trade on (must be supported)
+    # currencyPairs: currencyPairs to trade (must be supported)
+    def __init__(self, startingCash, exchange, currencyPairs):
         
-        # Define margin percentage of price increase/decrease for taker fee avoidance
-        self._priceMarginPercentage = .00016;
+        # Define currency pairs array
+        self.currencyPairs = []
+        
+        # Make sure exchange is acceptable
+        if (exchange not in Exchanges.keys()):
+            raise Exception("Invalid exchange supplied to Trader")
+            sys.exit()
+            
+        # Make sure currency pairs are acceptable
+        for currencyPair in currencyPairs:
+            if (currencyPair in Exchanges[exchange]['currencyPairs']):
+                self.currencyPairs.append(currencyPair)
+                
+            else:
+                raise Exception("Invalid currency pair supplied to Trader")
+                sys.exit()
+                
 
         # Initialize auth gdax client to none
         self.authClient = None;
 
-
         # Initialize authenticated gdax client if not in simulation mode
         if (not SIMULATION_MODE):
 
+            # Load credentials file
             with open ("credentials/sandbox-credentials.json") as credentialsFile:
                 credentials = json.load(credentialsFile);
                 key = credentials['key'];
@@ -76,22 +83,34 @@ class Trader:
                                                         passphrase,
                                                         api_url="https://api-public.sandbox.gdax.com");
 
-        self.orderPlaced = False;
         self.startingMoney = startingCash;
         self.money = startingCash;
-        self.order = None;
-        self.profit = 0.00;
-        self.latestPrice = 0.00;
 
         # Limit requests to every num of defined minutes
-        self.requestRate = REQUEST_RATE;
+        self.refreshRate = REFRESH_RATE;
 
         # Create ordersDB class
-        self.ordersDB = OrdersDB.OrdersDB();
+        self.mongoHelper = MongoHelper(exchange, currencyPairs)
 
         # Create wise guy (advisor) to define when to buy or sell
         self.wiseGuy = WiseGuy.WiseGuy(currency);
 
+        
+    # Starts the trading routine
+    async def startTrading(self):
+        
+        # Infinite loop while active
+        while(self.active):
+            
+            # Analyze market 
+            analysis = self.wiseGuy.analyze(self.currencyPairs)
+            
+            time.sleep(self.refreshRate)
+            
+            
+        
+        
+        
     # Starts the Trader using Margin Average algorithm
     def startMA(self):
 
@@ -99,7 +118,7 @@ class Trader:
             self.buyMode();
             self.sellMode();
 
-        return;
+        return
 
     def buyMode(self):
 

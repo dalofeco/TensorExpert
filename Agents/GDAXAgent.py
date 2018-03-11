@@ -1,16 +1,20 @@
 import asyncio, websockets
 import functools, json
 import time, datetime
-from Databases.MongoHelper import MongoHelper
 from Agents.Agent import Agent
+from utils import Safe      
+
 
 class GDAXAgent(Agent):
 
     # Starts connection and active listening
     async def start(agent):
         
+        # Define feed url
+        gdax_feed = "wss://ws-feed.gdax.com"
+        
         # Initiate websocket
-        async with websockets.connect("wss://ws-feed.gdax.com") as gdaxWebsocket:
+        async with websockets.connect(gdax_feed) as gdaxWebsocket:
         
             subscribe_msg = {
                 "type": "subscribe",
@@ -50,13 +54,13 @@ class GDAXAgent(Agent):
         msgObject = json.loads(msg)
                 
         # Make sure message is proper and as expected
-        if (self.safe.keysInDict(msgObject, ['type'])):
+        if (Safe.keysInDict(msgObject, ['type'])):
             
             # Only store ticker messages
             if (msgObject['type'] == 'ticker'):
 			
                 # Guaranteed keys sure everything else is in there
-                if (self.safe.keysInDict(msgObject, ['price', 'volume_24h', 'low_24h', 'high_24h', 'side',
+                if (Safe.keysInDict(msgObject, ['price', 'volume_24h', 'low_24h', 'high_24h', 'side',
                                                      'product_id', 'volume_30d', 'best_bid', 'last_size', 
                                                      'best_ask', 'open_24h', 'last_size', 'trade_id'])):
             

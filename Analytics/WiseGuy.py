@@ -1,4 +1,6 @@
-import PricesDB
+from utils import Safe
+from Agents.Agent import ACCEPTABLE_CURRENCY_PAIRS
+from Agents.Agent import ACCEPTABLE_EXCHANGES
 
 ### Customizable parameters ###
 # Marginal average lookback times in minutes
@@ -42,6 +44,20 @@ class WiseGuy:
 
 		# Create pricesDB class
 		self.pricesDB = PricesDB.PricesDB(currency);
+        
+    
+    # Analyzes currency pairs and return analysis results
+    def analyze(self, currencyPairs, exchange):
+        
+        if (not Safe.keysInDict(currencyPairs, ACCEPTABLE_CURRENCY_PAIRS)):
+            raise Exception("Invalid currency pair provided to WiseGuy")
+            sys.exit()
+        if (not exchange in ACCEPTABLE_EXCHANGES):
+            raise Exception("Invalid exchange provided to WiseGuy")
+            sys.exit()
+            
+        
+    
 
 	# Function returns true if should sell according to parameters
 	def shouldSell(self, orderPrice, latestPrice):

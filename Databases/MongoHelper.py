@@ -1,12 +1,9 @@
 import time, sys
 from pymongo import MongoClient
-
-# Define the acceptable currency pairs and exchanges to fetch from
-ACCEPTABLE_CURRENCY_PAIRS = ['BTC-USD', 'ETH-USD', 'LTC-USD', 'ETH-BTC', 'LTC-BTC'];
-ACCEPTABLE_EXCHANGES = ["GDAX"]
+from Databases.Exchanges import Exchanges
 
 # Define the URL for the MongoDB server
-MONGO_HOST = '127.0.0.1';
+MONGO_HOST = '192.168.0.102';
 MONGO_PORT = 27017
 
 # Helper for 
@@ -16,10 +13,16 @@ class MongoHelper():
     def __init__(self, exchange, currencyPair):
 
         # Make sure exchange is acceptable
-        if (exchange not in ACCEPTABLE_EXCHANGES or currencyPair not in ACCEPTABLE_CURRENCY_PAIRS):
-            raise Exception("Unacceptable currency pair or exchange supplied to MongoHelper")
+        if (exchange not in Exchanges.keys()):
+            raise Exception("Unacceptable exchange supplied to MongoHelper")
             sys.exit()
 
+        # Make sure currency pair is supported by exchange
+        if (currencyPair not in Exchanges[exchange]['currencyPairs']):
+            raise Exception("Unnaceptable currency pair supplied to MongoHelper")
+            sys.exit()
+            
+        
         # Initialize MongoClient
         self.client = MongoClient(MONGO_HOST, MONGO_PORT)
 
@@ -28,11 +31,30 @@ class MongoHelper():
         
         # Get the collection from the mongo db
         self.collection = self.db[currencyPair]
+                                  
         
     # Adds open order to mongodb
     def addPriceEntry(self, dbEntry):
-        
-        # Add to order mongo collection
         self.collection.insert_one(dbEntry)
         
-
+        
+    # Gets the prices from X seconds in the past until now
+    def getPricesLastSeconds(self, seconds):
+        
+        # Get current time and subtract lookback seconds for start time
+        currentTime = time.time()
+        startTime = currentTime-seconds
+        
+        # Return items in defined time range
+        return self.collection.find({"time": {'$gt': startTime, '$lt': currentTime}})
+    
+                                  
+    # Returns only the price 
+    def getLastPrice(self):
+        return self.getLastPriceEntry()[0]['price']
+    
+                                  
+    # Returns the last price entry
+    def getLastPriceEntry(self):
+        return self.collection.find().skip(self.collection.count() - 1)
+        

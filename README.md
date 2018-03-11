@@ -49,3 +49,4 @@ CryptoExpert is a system that collects and analyzes data from live market feeds 
 
 - MongoDB Server
 - Active connection to GDAX exchange
+
