@@ -19,11 +19,11 @@ class AgentManager():
             
         # GDAX Agent support
         if ("GDAX" in exchanges):
-            self.agents['GDAX'] = GDAXAgent(Exchanges["GDAX"]["currencyPairs"])
+            self.agents['GDAX'] = GDAXAgent("GDAX", Exchanges["GDAX"]["currencyPairs"])
             
         # Binance Agent support
         if ("BINANCE" in exchanges):
-            self.agents['BINANCE'] = BinanceAgent(Exchanges["BINANCE"]["currencyPairs"])
+            self.agents['BINANCE'] = BinanceAgent("BINANCE", Exchanges["BINANCE"]["currencyPairs"])
         
         
     # Starts all agents 
