@@ -2,7 +2,6 @@ from Agents.AgentManager import AgentManager
 
 EXCHANGES = ["GDAX", "BINANCE"]
 
-
 # Main function
 if __name__ == '__main__':
     
