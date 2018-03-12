@@ -1,4 +1,4 @@
-import sys
+import sys, time
 from Databases.MongoHelper import MongoHelper
 from Databases.Exchanges import Exchanges
 
@@ -34,6 +34,20 @@ class Agent():
     def __constructor__(self):
         # Override this method instead of overriding __init__ constructor 
         pass
+    
+    async def periodicRestart(self, hours):
+        
+        # Loop infinitely
+        while True:
+            
+            # Sleep defined hours (in seconds), then stop
+            time.sleep(60 * 60 * hours)
+            self.stop()
+            
+            # Wait 5 seconds, and start agent
+            time.sleep(5)
+            self.start()
+            
     
     def start(self):
         # Override this method 

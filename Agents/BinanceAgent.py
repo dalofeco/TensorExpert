@@ -40,10 +40,10 @@ class BinanceAgent(Agent):
             print("BIN: Listening..")
             
             # Mark as active for looping stop
-            active = True
+            self.active = True
             
             # Loop until inactive is flagged
-            while active:
+            while self.active:
 
                 # Recieve messages
                 msg = await binanceWebsocket.recv()
@@ -81,6 +81,7 @@ class BinanceAgent(Agent):
             data['24hrPriceChange'] = msgData['p']
             data['24hrPriceChangePct'] = msgData['P']
             data['time'] = msgData["E"]
+            data['price'] = (msgData['a'] * msgData['A']) + (msgData[b] * msgData['B']) / (msgData['A'] + msgData['B'])
             
             
             # MATCH currency pair with local currency pairs stripped without "_"

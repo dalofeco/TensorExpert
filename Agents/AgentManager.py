@@ -35,12 +35,16 @@ class AgentManager():
         # Iterate through agents
         for name, agent in self.agents.items():
             
-            # And create an async task for each
+            # And create an async task for starting agent
             tasks.append(asyncio.ensure_future(agent.start()))
+            
+            # Create async task for periodic restart every 6 hrs
+            tasks.append(asyncio.ensure_future(agent.periodicRestart(6)))
             
         # Gets event loop and runs infinitely 
         loop = asyncio.get_event_loop()
         loop.run_forever()
-            
+        
+
 
     

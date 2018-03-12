@@ -4,13 +4,15 @@ import os, sys
 import base64, json
 
 from Traders.Wallet import Wallet
+from Databases.Exchanges import Exchanges
+from Databases.MongoHelper import MongoHelper
 
 BASE_PATH = os.getcwd() + "/WebInterface/"
 
 class CryptoExpertServer():
     
     # Constructor
-    def __init__(self, port=8080):
+    def __init__(self, port=443):
         
         self.PORT = port
         self.BASE_PATH = BASE_PATH
@@ -27,10 +29,14 @@ class CryptoExpertServer():
             (r'/balances', CryptoExpertServer.WalletHandler),
             (r'/transactions', CryptoExpertServer.WalletHandler),
             (r'/newTransaction', CryptoExpertServer.WalletHandler),
+            (r'/latestPrices', CryptoExpertServer.WalletHandler),
             (r'/(.*)', CryptoExpertServer.HTMLHandler),
         ])
         
-        self.http_server = tornado.httpserver.HTTPServer(application)
+        self.http_server = tornado.httpserver.HTTPServer(application, ssl_options={
+            "certfile": self.BASE_PATH + "/crt/ce.crt",
+            "keyfile": self.BASE_PATH + "/crt/ce.key"
+        })
         
 
     # Starts server listening
@@ -50,11 +56,10 @@ class CryptoExpertServer():
         # GET handler for Wallet requests
         def get(self):
             
-            # Logging
-            print("WALLET GET:", self.request.uri)
+            print("GET:", self.request.uri)
             
             # Balance requests
-            if (self.request.uri == "/balances"):
+            if (self.request.uri[0:9] == "/balances"):
                 
                 # Create wallet and get data
                 wallet = Wallet("CryptoWal", os.getcwd() + "/Traders/TradeBook.csv")
@@ -64,7 +69,7 @@ class CryptoExpertServer():
                 self.write(json.dumps(data))
                 
             # Transactions request
-            elif (self.request.uri == "/transactions"):
+            elif (self.request.uri[0:13] == "/transactions"):
                 
                 # Create wallet and get transactions data
                 wallet = Wallet("CryptoWal", os.getcwd() + "/Traders/TradeBook.csv")
@@ -72,6 +77,27 @@ class CryptoExpertServer():
                 
                 # Send json dump of data
                 self.write(json.dumps(data))
+                
+            elif (self.request.uri == "/latestPrices"):
+                
+                latestPrices = {}
+                
+                # For each exchange
+                for name in Exchanges.keys():
+                    
+                    latestPrices[name] = {}
+                    
+                    # For each currency pair
+                    for currencyPair in Exchanges[name]['currencyPairs']:
+                        
+                        # Define a mongo helper and fetch the last price
+                        mongoHelper = MongoHelper(name, currencyPair)
+                        latestPrices[name][currencyPair] = mongoHelper.getLastPrice()
+                        
+                print("Sent latest prices")
+                # Send JSON dump of latestPrices dict
+                self.write(json.dumps(latestPrices))
+                    
                 
             # 404: Not found
             else:

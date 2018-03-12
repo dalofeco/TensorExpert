@@ -2,7 +2,7 @@
 MongoHelper.py by Dalofeco
 
 The MongoHelper class provides helper functions for accessing data stored
-within the MongoDB instance. 
+within the MongoDB instance. Specific for a single exchange and currency pair.
 
 March 2018
 '''
@@ -60,10 +60,24 @@ class MongoHelper():
                                   
     # Returns only the price 
     def getLastPrice(self):
-        return self.getLastPriceEntry()[0]['price']
+        return self.getLastNPrices(1)[0]
     
+    # Returns only the price
+    def getLastNPrices(self, N):
+        priceEntries = self.getLastNPriceEntries(N)
+        prices = []
+        
+        
+        # Get price and append to array
+        for priceEntry in priceEntries:
+        
+            print(priceEntry)
+        
+            prices.append(priceEntry['price'])
+    
+        return prices
                                   
-    # Returns the last price entry
-    def getLastPriceEntry(self):
-        return self.collection.find().skip(self.collection.count() - 1)
+    # Returns the last price entries
+    def getLastNPriceEntries(self, N):        
+        return self.collection.find().skip(self.collection.count() - N)
         

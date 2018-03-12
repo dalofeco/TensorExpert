@@ -17,8 +17,6 @@ function getBalances() {
     
     $.get('/balances', function(responseText) {
         
-        console.log(responseText)
-        
         response = JSON.parse(responseText)
         
         table = generateBalancesTable(response['balances'])
@@ -69,8 +67,6 @@ function generateBalancesTable(balances) {
     table.setAttribute("align", "center")
     table.setAttribute("border", "2")
     table.setAttribute("id", "balances-table")
-    
-    console.log(table)
     
     return table    
 }

@@ -8,3 +8,6 @@ credentials/
 *credentials.json
 
 test*.py
+
+*.crt
+*.key
