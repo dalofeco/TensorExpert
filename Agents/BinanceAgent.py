@@ -73,15 +73,15 @@ class BinanceAgent(Agent):
             # Get all the DATAAAA
             msgData = msg["data"]
             
-            data['bestAsk'] = {'price': msgData['a'], 'amount': msgData['A'] }
-            data['bestBid'] = {'price': msgData['b'], 'amount': msgData['B'] }
-            data['24hrLow'] = msgData['l']
-            data['24hrHigh'] = msgData['h']
-            data['24hrAvgPrice'] = msgData['w']
-            data['24hrPriceChange'] = msgData['p']
-            data['24hrPriceChangePct'] = msgData['P']
+            data['bestAsk'] = {'price': float(msgData['a']), 'amount': float(msgData['A']) }
+            data['bestBid'] = {'price': float(msgData['b']), 'amount': float(msgData['B']) }
+            data['24hrLow'] = float(msgData['l'])
+            data['24hrHigh'] = float(msgData['h'])
+            data['24hrAvgPrice'] = float(msgData['w'])
+            data['24hrPriceChange'] = float(msgData['p'])
+            data['24hrPriceChangePct'] = float(msgData['P'])
             data['time'] = msgData["E"]
-            data['price'] = (msgData['a'] * msgData['A']) + (msgData[b] * msgData['B']) / (msgData['A'] + msgData['B'])
+            data['price'] = ((float(msgData['a']) * float(msgData['A'])) + (float(msgData['b']) * float(msgData['B']))) / (float(msgData['A']) + float(msgData['B']))
             
             
             # MATCH currency pair with local currency pairs stripped without "_"
