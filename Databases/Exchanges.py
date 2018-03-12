@@ -1,3 +1,11 @@
+'''
+Exchanges.py by Dalofeco
+
+This file defines the supported exchanges and their currency pairs.
+
+March 2018
+'''
+
 from Databases import CurrencyPairs
 
 Exchanges = {

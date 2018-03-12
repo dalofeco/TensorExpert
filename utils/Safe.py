@@ -55,3 +55,12 @@ def keysInDict(dictObject, keyValues):
 
     return True;
 
+# Try to create directory, ignore if already exists
+def tryCreateDirectory(dir):
+    try:
+        os.mkdir(dir)
+        return True
+    
+    except FileExistsError:
+        return False
+        

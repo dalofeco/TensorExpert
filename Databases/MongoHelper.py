@@ -1,3 +1,12 @@
+'''
+MongoHelper.py by Dalofeco
+
+The MongoHelper class provides helper functions for accessing data stored
+within the MongoDB instance. 
+
+March 2018
+'''
+
 import time, sys
 from pymongo import MongoClient
 from Databases.Exchanges import Exchanges

@@ -1,3 +1,11 @@
+'''
+CurrencyPairs.py by Dalofeco
+
+This file contains string definitions of supported currency pairs. 
+
+March 2018
+'''
+
 # GDAX Exclusive
 BTC_USD = "BTC-USD"
 ETH_USD = "ETH-USD"

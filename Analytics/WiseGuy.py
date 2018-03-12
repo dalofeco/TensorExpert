@@ -1,3 +1,12 @@
+'''
+WiseGuy.py by Dalofeco
+
+The WiseGuy class models an interface to subclass and provide key insights
+to Traders. 
+
+March 2018
+'''
+
 from utils import Safe
 from Agents.Agent import ACCEPTABLE_CURRENCY_PAIRS
 from Agents.Agent import ACCEPTABLE_EXCHANGES

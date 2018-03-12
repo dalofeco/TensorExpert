@@ -1,3 +1,11 @@
+'''
+CryptoExpert.py by Dalofeco
+
+This file provides the main execution for the CryptoExpert system
+
+March 2018
+'''
+
 from Agents.AgentManager import AgentManager
 
 EXCHANGES = ["GDAX", "BINANCE"]

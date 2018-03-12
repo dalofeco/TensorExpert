@@ -2,9 +2,9 @@
 *.pyc
 *__pycache__
 
-datasets/*.csv
+*.csv
 
 credentials/
 *credentials.json
 
-deprecated
+test*.py

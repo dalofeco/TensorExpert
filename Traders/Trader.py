@@ -1,3 +1,13 @@
+'''
+Trader.py by Dalofeco
+
+The Trader class models a trader and their transactions, capable 
+of automatingtrading by listening to the specified subclass of
+WiseGuy for insight on data, and conducting trades.
+
+March 2018
+'''
+
 import time, datetime
 import json, math
 from Analytics.WiseGuy import WiseGuy
@@ -41,28 +51,36 @@ class Trader:
     """
     
     # Parameters
-    # startingCash: starting money in dollars
-    # exchange: exchange to trade on (must be supported)
-    # currencyPairs: currencyPairs to trade (must be supported)
-    def __init__(self, startingCash, exchange, currencyPairs):
+    def __init__(self, loadFile=None):
         
-        # Define currency pairs array
-        self.currencyPairs = []
+        # Create wallet specifying optional load file
+        self.wallet = Wallet(loadFile)
         
-        # Make sure exchange is acceptable
-        if (exchange not in Exchanges.keys()):
-            raise Exception("Invalid exchange supplied to Trader")
-            sys.exit()
-            
-        # Make sure currency pairs are acceptable
-        for currencyPair in currencyPairs:
-            if (currencyPair in Exchanges[exchange]['currencyPairs']):
-                self.currencyPairs.append(currencyPair)
-                
-            else:
-                raise Exception("Invalid currency pair supplied to Trader")
-                sys.exit()
-                
+        
+        
+#        # Define currency pairs and exchanges array
+#        self.currencyPairs = []
+#        self.exchanges = []
+#        
+#        # Check every exchange supplied
+#        for exchange in exchanges:
+#            
+#            # Make sure exchange is acceptable
+#            if (exchange not in Exchanges.keys()):
+#                raise Exception("Invalid exchange supplied to Trader")
+#                sys.exit()
+#            else:
+#                self.exchanges.append(exchange)
+#            
+#        # Make sure currency pairs are acceptable
+#        for currencyPair in currencyPairs:
+#            if (currencyPair in Exchanges[exchange]['currencyPairs']):
+#                self.currencyPairs.append(currencyPair)
+#                
+#            else:
+#                raise Exception("Invalid currency pair supplied to Trader")
+#                sys.exit()
+#                
 
         # Initialize auth gdax client to none
         self.authClient = None;
