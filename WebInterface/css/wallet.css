@@ -1,0 +1,22 @@
+#balances-table {
+    width: 55%
+}
+
+#wallet-name {
+    text-align: center
+}
+
+#usd-profit {
+    text-align: center
+}
+#usd-value {
+    text-align: center
+}
+
+#tx-count {
+    text-align: center
+}
+
+body {
+    margin: 0
+}

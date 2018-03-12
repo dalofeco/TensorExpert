@@ -26,7 +26,7 @@ class Wallet():
         
         # Initialize transactions array and balance
         self.transactions = []
-        self.balance = {}
+        self.balances = {}
         self.latestPrices = {}
         self.profitUSD = 0
         
@@ -88,10 +88,6 @@ class Wallet():
 
             # Close the csvFile
             csvFile.close()
-
-        # Couldn't open file
-        print("Could not open file, returning None")
-        return None
     
     # Updates the balances from all transactions
     def refreshBalance(self):
@@ -135,9 +131,6 @@ class Wallet():
             
             currency = currency.upper()
             
-            print(currency)
-            print(balance)
-            
             # Make sure currency is in latest prices
             if not (currency in self.latestPrices):
                 print("Latest price for {} not found.", currency)
@@ -151,13 +144,38 @@ class Wallet():
         self.profitUSD = profitUSD
         self.portfolioValue = portfolioValue
         
+    # Returns Wallet data in object JSON friendly format
+    def getWalletData(self):
+        
+        data = {}
+        
+        data['name'] = self.name
+        data['value'] = self.portfolioValue
+        data['profitUSD'] = self.profitUSD
+        data['balances'] = {}
+        for currency, balance in self.balances.items():
+            data['balances'][currency] = balance
+        data['txCount'] = len(self.transactions)
+        
+        return data
+    
+    # Exports all transactions to array of dicts (JSON friendly)
+    def exportTransactions(self):
+        
+        transactionData = []
+        
+        for transaction in self.transactions:
+            transactionData.append(transaction.export())
+            
+        return transactionData
+        
     def output(self):
         
         print("Outputting Contents of Wallet {}".format(self.name))
         print("Portfolio Value: ${} USD".format(self.portfolioValue))
         print("Profit/Loss: ${} USD".format(self.profitUSD))
         
-        for currency, balance in self.balance.items():
+        for currency, balance in self.balances.items():
             print(currency + " Balance:{}".format(balance))
             
         print("Transaction Count:", len(self.transactions))

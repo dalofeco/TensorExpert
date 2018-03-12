@@ -39,6 +39,25 @@ class Transaction():
         else:
             raise Exception("Did not find expected keys for new transaction")
             sys.exit()
+            
+    # Export data in JSON friendly dict format
+    def export(self):
+        
+        data = {}
+        data['time'] = self.time
+        data['pairCurrency'] = self.pairCurrency
+        data['baseCurrency'] = self.baseCurrency
+        data['pairPrice'] = self.pairPrice
+        data['baseUSDValue'] = self.baseUSDValue
+        data['pairUSDPrice'] = self.pairUSDPrice
+        data['side'] = self.side
+        data['amount'] = self.amount
+        data['fee'] = self.fee
+        data['baseCost'] = self.baseCost
+        data['usdCost'] = self.usdCost
+        data['exchange'] = self.exchange
+        
+        return data
         
         
     

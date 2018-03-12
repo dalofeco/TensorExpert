@@ -1,0 +1,72 @@
+<html>
+    <head>
+        <meta charset="utf-8">
+        <meta http-equiv="X-UA-Compatible" content="IE=edge">
+        <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+        <meta name="description" content="">
+        <meta name="author" content="">
+        <title>CryptoExpert Wallet</title>
+        <!-- Bootstrap core CSS-->
+        <link href="/vendor/bootstrap/css/bootstrap.min.css" rel="stylesheet">
+        <!-- Custom fonts for this template-->
+        <link href="/vendor/font-awesome/css/font-awesome.min.css" rel="stylesheet" type="text/css">
+        <!-- Custom styles for this template-->
+        <link href="/css/sb-admin.css" rel="stylesheet">
+        
+        <!-- JS Scripts-->
+        <script src="/vendor/jquery/jquery.min.js"></script>
+        <script src="/vendor/bootstrap/js/bootstrap.min.js"></script>
+        <link href="/css/transactions.css" rel="stylesheet">
+        <script src="/js/transactions.js"></script>
+    
+    </head>
+    <body>        
+        <div id="content-container-fluid" class="container-fluid">
+            <!-- Breadcrumbs-->
+            <ol class="breadcrumb">
+                <li class="breadcrumb-item">
+                    <a target="content-frame" href="wallet.html">Wallet</a>
+                </li>
+                <li class="breadcrumb-item active" id="active-page">Transactions</li>
+                <li class="breadcrumb-item">
+                    <button class="btn btn-info btc-lg" id="add-tx-button" data-toggle="modal" data-target="#tx_modal">Add Transaction</button>
+                    <div class="modal fade" id="tx_modal">
+                        <div class="modal-dialog">
+                            <div class="modal-content">
+                                <div class="modal-header">
+                                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                                    <h4 class="modal-title">New Transaction</h4>
+                                </div>
+                                <div class="modal-body">
+                                    <form id="tx_form" action="/newTransaction">
+                                        Time: <input type=datetime name="time"><br>
+                                        Pair Currency: <input type="text" name="pairCurrency"><br>
+                                        Base Currency: <input type="text" name="baseCurrency"><br>
+                                        Pair Price: <input type="number" name="pairPrice"><br>
+                                        Base USD Value: <input type="number" name="baseUSDValue"><br>
+                                        Pair USD Value: <input type="number" name="pairUSDValue"><br>
+                                        Side: <input type="text" name="side"><br>
+                                        Amount: <input type="number" name="amount"><br>
+                                        Fee: <input type="number" name="fee"><br>
+                                        Base Cost: <input type="number" name="baseCost"><br>
+                                        USD Cost: <input type="number" name="usdCost"><br>
+                                        Exchange: <input type="text" name="exchange"><br>
+                                        <input type="submit" value="Submit TX">
+                                    </form>
+                                </div>
+                                <div class="modal-footer">
+                                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                                </div>
+                            </div>
+
+                        </div>
+
+                    </div>
+                </li>
+            </ol>
+            
+            
+            <div id="transactions-div"></div>
+        </div>
+    </body>
+<html>    
