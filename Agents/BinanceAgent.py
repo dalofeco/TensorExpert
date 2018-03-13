@@ -83,15 +83,19 @@ class BinanceAgent(Agent):
             data['time'] = msgData["E"]
             data['price'] = ((float(msgData['a']) * float(msgData['A'])) + (float(msgData['b']) * float(msgData['B']))) / (float(msgData['A']) + float(msgData['B']))
             
-            
             # MATCH currency pair with local currency pairs stripped without "_"
             for pair in self.CURRENCY_PAIRS:
                 
                 # If pair is equal to currencyPair without _
                 if (pair.replace("-", "") == currencyPair.upper()):
                     
+                    self.writeTickerJSON(data, pair)
+                    
                     # Add data to mongo db
                     self.mongoHelpers[pair].addPriceEntry(data)
+                    
+                    # Add msg counter
+                    self.msgCounter += 1
                                         
                     print("BIN: Added entry to: " + pair + " - {}".format(data['24hrAvgPrice']))
                     return True
@@ -102,6 +106,6 @@ class BinanceAgent(Agent):
         else:
             print("BIN: Stream and Data fields not in socket stream")
             return False
-                    
+
                 
         

@@ -1,6 +1,7 @@
 import sys, time
 from Databases.MongoHelper import MongoHelper
 from Databases.Exchanges import Exchanges
+import json
 
 class Agent():
     
@@ -27,6 +28,9 @@ class Agent():
         # Save currency pair and exchange
         self.EXCHANGE = exchange
         self.CURRENCY_PAIRS = currencyPairs
+        
+        # Initialize msgCounter
+        self.msgCounter = 0
         
         # Call overridable constructor
         self.__constructor__()
@@ -57,5 +61,9 @@ class Agent():
     def stop(self):
         # Can override
         self.active = False
-        
-        
+    
+    
+    def writeTickerJSON(self, data, pair):    
+        with open("WebInterface/tickers/" + self.EXCHANGE + "-" + pair + ".json", 'w') as writeFile:
+            writeFile.write(json.dumps(data))
+            writeFile.close()

@@ -70,9 +70,6 @@ class MongoHelper():
         
         # Get price and append to array
         for priceEntry in priceEntries:
-        
-            print(priceEntry)
-        
             prices.append(priceEntry['price'])
     
         return prices

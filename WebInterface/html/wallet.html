@@ -12,11 +12,12 @@
         <link href="vendor/font-awesome/css/font-awesome.min.css" rel="stylesheet" type="text/css">
         <!-- Custom styles for this template-->
         <link href="vendor/sb-admin/css/sb-admin.css" rel="stylesheet">
+        
+        <link href="/css/wallet.css" rel="stylesheet">
 
         
         <!-- JS Scripts-->
         <script src="/vendor/jquery/jquery.min.js"></script>
-        <link href="/css/wallet.css" rel="stylesheet">
         <script src="/js/wallet.js"></script>
     
     </head>
@@ -30,19 +31,21 @@
             <li class="breadcrumb-item active" id="active-page">Wallet</li>
             </ol>
             <div class="row">
-                <div class="col-4" id="wallet-balance-div">
+                <div class="col-8" id="wallet-balance-div">
                     <h1 id="wallet-name">Wallet</h1>
+                    <table id="wallet-ticker-table" class="table table-hover ticker-table" data-toggle="table" ></table>
                 </div>    
                 <div class="col-4">
-                    <br><br>
+                    <br><br><br>
                     <h4 id="usd-profit"><h4>
                     <h4 id="usd-value"></h4>
                     <h4 id="tx-count"></h4>
                 </div>
-                <div class="col-4">
-                    <p class="text-center">Some other content goes here</p>
-                </div>
             </div>
+            <div class="row" id="ticker-title-div">
+                <h4>Ticker</h4>        
+            </div>
+            <div class="row" id="wallet-ticker-div"></div>
         </div>
     </body>
 <html>    

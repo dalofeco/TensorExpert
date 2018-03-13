@@ -1,5 +1,42 @@
 #balances-table {
-    width: 55%
+    width: 80%;
+    border-width: 2;
+    border-style: solid;
+    margin: 0px auto;
+    
+}
+
+.ticker-table {
+    width: 96%;
+    border-width: 2;
+    border-style: solid;
+    margin: 1% auto;
+}
+
+.wallet-ticker-cell {
+    text-align: center;
+    border-style: dashed;
+    border-width: 1;
+}
+
+.wallet-balances-cell {
+    text-align: center;
+    width: 50%;
+    border-style: dashed;
+    border-width: 1;
+}
+
+.ticker-header-cell {
+    text-align: center;
+}
+
+#wallet-ticker-div {
+    border-top-style: solid;
+}
+
+#ticker-title-div {
+    margin-top: 2%;
+    padding-left: 3%;
 }
 
 #wallet-name {

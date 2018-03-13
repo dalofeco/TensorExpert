@@ -5,6 +5,7 @@ import base64, json
 
 from Traders.Wallet import Wallet
 from Databases.Exchanges import Exchanges
+from Databases import CurrencyPairs
 from Databases.MongoHelper import MongoHelper
 
 BASE_PATH = os.getcwd() + "/WebInterface/"
@@ -29,7 +30,7 @@ class CryptoExpertServer():
             (r'/balances', CryptoExpertServer.WalletHandler),
             (r'/transactions', CryptoExpertServer.WalletHandler),
             (r'/newTransaction', CryptoExpertServer.WalletHandler),
-            (r'/latestPrices', CryptoExpertServer.WalletHandler),
+            (r'/tickers', CryptoExpertServer.WalletHandler),
             (r'/(.*)', CryptoExpertServer.HTMLHandler),
         ])
         
@@ -45,7 +46,7 @@ class CryptoExpertServer():
         # Listen on defined port
         self.http_server.listen(self.PORT)
         
-        print("Starting to listen on port:", self.PORT)
+        print("Starting to listen on port", self.PORT)
         
         # Run current tornado io loop
         tornado.ioloop.IOLoop.current().start()
@@ -56,7 +57,7 @@ class CryptoExpertServer():
         # GET handler for Wallet requests
         def get(self):
             
-            print("GET:", self.request.uri)
+            print("WalletHandler GET:", self.request.uri)
             
             # Balance requests
             if (self.request.uri[0:9] == "/balances"):
@@ -78,23 +79,34 @@ class CryptoExpertServer():
                 # Send json dump of data
                 self.write(json.dumps(data))
                 
-            elif (self.request.uri == "/latestPrices"):
+            elif (self.request.uri == "/tickers"):
                 
                 latestPrices = {}
+                exchangesPairs = {
+                    "GDAX": [
+                        CurrencyPairs.BTC_USD,
+                        CurrencyPairs.ETH_USD,
+                        CurrencyPairs.LTC_USD,
+                        CurrencyPairs.ETH_BTC,
+                        CurrencyPairs.LTC_BTC
+                    ],
+                    "BINANCE": [
+                        CurrencyPairs.ADA_BTC
+                    ]
+                }
                 
                 # For each exchange
-                for name in Exchanges.keys():
+                for name in exchangesPairs.keys():
                     
                     latestPrices[name] = {}
                     
                     # For each currency pair
-                    for currencyPair in Exchanges[name]['currencyPairs']:
+                    for currencyPair in exchangesPairs[name]:
                         
                         # Define a mongo helper and fetch the last price
-                        mongoHelper = MongoHelper(name, currencyPair)
-                        latestPrices[name][currencyPair] = mongoHelper.getLastPrice()
+                        with open(BASE_PATH + "tickers/" + name + "-" + currencyPair + ".json", "r") as readFile:
+                            latestPrices[name][currencyPair] = json.loads(readFile.read())
                         
-                print("Sent latest prices")
                 # Send JSON dump of latestPrices dict
                 self.write(json.dumps(latestPrices))
                     
@@ -117,7 +129,7 @@ class CryptoExpertServer():
             # Define base path for html files 
             basePath = BASE_PATH + "html/"
             
-            print("HTML GET:", query)
+            print("HTMLHandler GET:", query)
             
 
             if os.path.exists(basePath + query): 

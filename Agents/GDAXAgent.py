@@ -80,6 +80,8 @@ class GDAXAgent(Agent):
                         'volume_30d': msgObject['volume_30d'],
                         'trade_id': msgObject['trade_id']
                     }
+                    
+                    self.writeTickerJSON(priceDbEntry, msgObject["product_id"])
 
                     # Get mongo helper for defined product id and add price entry
                     self.mongoHelpers[msgObject["product_id"]].addPriceEntry(priceDbEntry)
