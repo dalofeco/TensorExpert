@@ -16,8 +16,6 @@ $(document).ready(function() {
 // Sort data by specified key
 function sortTickerData(data, key) {
     
-    
-    
     for (var i = 0; i < data.length; i++) {
         for (var ii = 0; i < data[i].length; i++) {
             
@@ -27,8 +25,6 @@ function sortTickerData(data, key) {
     }
     
 }
-
-
 
 // Fetches the balances from server and updates them in page
 function getBalances() {
@@ -143,33 +139,31 @@ function generateTickersTable(tickers) {
     
     tableBody.appendChild(headerRow)
     
-    for (var exchange in tickers) {
-        for (var currencyPair in tickers[exchange]) {
-            
-            row = document.createElement("tr")
-            
-            priceTextNode = document.createTextNode(tickers[exchange][currencyPair]['price'])
-            exchangeTextNode = document.createTextNode(exchange)
-            currencyPairTextNode = document.createTextNode(currencyPair)
-            
-            priceCell = document.createElement("td")
-            exchangeCell = document.createElement("td")
-            currencyPairCell = document.createElement("td")
-            
-            priceCell.setAttribute("class", "wallet-ticker-cell")
-            exchangeCell.setAttribute("class", "wallet-ticker-cell")
-            currencyPairCell.setAttribute("class", "wallet-ticker-cell")
-            
-            priceCell.appendChild(priceTextNode)
-            exchangeCell.appendChild(exchangeTextNode)
-            currencyPairCell.appendChild(currencyPairTextNode)
-            
-            row.appendChild(currencyPairCell)
-            row.appendChild(priceCell)
-            row.appendChild(exchangeCell)
-            
-            tableBody.appendChild(row)
-        }
+    for (var currencyPair in tickers) {
+
+        row = document.createElement("tr")
+
+        priceTextNode = document.createTextNode(tickers[currencyPair][0]['price'])
+        exchangeTextNode = document.createTextNode(tickers[currencyPair][0]['exchange'])
+        currencyPairTextNode = document.createTextNode(currencyPair)
+
+        priceCell = document.createElement("td")
+        exchangeCell = document.createElement("td")
+        currencyPairCell = document.createElement("td")
+
+        priceCell.setAttribute("class", "wallet-ticker-cell")
+        exchangeCell.setAttribute("class", "wallet-ticker-cell")
+        currencyPairCell.setAttribute("class", "wallet-ticker-cell")
+
+        priceCell.appendChild(priceTextNode)
+        exchangeCell.appendChild(exchangeTextNode)
+        currencyPairCell.appendChild(currencyPairTextNode)
+
+        row.appendChild(currencyPairCell)
+        row.appendChild(priceCell)
+        row.appendChild(exchangeCell)
+
+        tableBody.appendChild(row)
     }
     
     

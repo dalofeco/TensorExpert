@@ -14,6 +14,7 @@ import csv
 
 from utils import Safe
 from Traders.Transaction import Transaction
+from Databases.MongoHelper import MongoHelper
 
 # Wallet manages a series of transactions and balances, usually for a Trader
 class Wallet():
@@ -29,11 +30,11 @@ class Wallet():
         self.balances = {}
         self.latestPrices = {}
         self.profitUSD = 0
+        self.currencyPairs = []
         
         # If load file specified, load transactions from file
         if (loadFile):
-            self.loadTransactionsFromCSV(loadFile)
-            self.refreshBalance()
+            self.load(loadFile)
             
     
     # Adds a transaction to wallet transactions
@@ -47,10 +48,28 @@ class Wallet():
         # Append transaction to transactions array
         self.transactions.append(transaction)
             
-    # Fetches the latest prices for the currencies in wallet
-    def getLatestPrices(self):
-        self.latestPrices = {"ETH": 800.0, "BTC": 9800.0, "LTC": 200.0, "USD": 1.0, "BLT": 0.6}
-            
+    # Fetches the latest prices for the currency pairs
+    def getLatestPrice(self, currencyPairs):
+        
+        # Initialize mongo helper
+        mongoHelper = MongoHelper(currencyPairs)
+        
+        # Fetch latest prices
+        self.latestPrice = mongoHelper.getLastPrice(currencyPairs)
+        
+        return self.latestPrice
+    
+    # Load from file
+    def load(self, filename):
+        # Load transactions
+        self.loadTransactionsFromCSV(filename)
+        self.refresh()
+        
+    def refresh(self):
+        self.refreshBalance()
+        self.getLatestPrice(self.currencyPairs)
+        self.refreshProfit()
+    
     # Returns an array of transactions
     def loadTransactionsFromCSV(self, filename):
 
@@ -114,17 +133,18 @@ class Wallet():
             else:
                 newBalances[baseCurrency] = -transaction.baseCost
                 
+            # Store currency pair
+            self.currencyPairs.append(pairCurrency.upper() + "-" + baseCurrency.upper())
+                
         self.balances = newBalances
-        self.refreshProfit()
+        
+
         
     # Gets the latest prices and calculates the usd value into self.usdValue
     def refreshProfit(self):
         
         profitUSD = 0
         portfolioValue = 0
-        
-        # Fetch the latest prices for each currency in wallet to usd
-        self.getLatestPrices()
         
         # For each currency and their balance
         for currency, balance in self.balances.items():
@@ -143,6 +163,7 @@ class Wallet():
                 
         self.profitUSD = profitUSD
         self.portfolioValue = portfolioValue
+        
         
     # Returns Wallet data in object JSON friendly format
     def getWalletData(self):

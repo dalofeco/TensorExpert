@@ -80,36 +80,17 @@ class CryptoExpertServer():
                 self.write(json.dumps(data))
                 
             elif (self.request.uri == "/tickers"):
+                currencyPairs = [
+                    CurrencyPairs.BTC_USD,
+                    CurrencyPairs.ETH_USD,
+                    CurrencyPairs.LTC_USD,
+                    CurrencyPairs.ETH_BTC,
+                    CurrencyPairs.LTC_BTC,
+                    CurrencyPairs.ADA_BTC
+                ]
                 
-                latestPrices = {}
-                exchangesPairs = {
-                    "GDAX": [
-                        CurrencyPairs.BTC_USD,
-                        CurrencyPairs.ETH_USD,
-                        CurrencyPairs.LTC_USD,
-                        CurrencyPairs.ETH_BTC,
-                        CurrencyPairs.LTC_BTC
-                    ],
-                    "BINANCE": [
-                        CurrencyPairs.ADA_BTC
-                    ]
-                }
-                
-                # For each exchange
-                for name in exchangesPairs.keys():
-                    
-                    latestPrices[name] = {}
-                    
-                    # For each currency pair
-                    for currencyPair in exchangesPairs[name]:
-                        
-                        # Define a mongo helper and fetch the last price
-                        with open(BASE_PATH + "tickers/" + name + "-" + currencyPair + ".json", "r") as readFile:
-                            latestPrices[name][currencyPair] = json.loads(readFile.read())
-                        
-                # Send JSON dump of latestPrices dict
-                self.write(json.dumps(latestPrices))
-                    
+                # Sends latest prices from database
+                self.sendLatestPriceFromDB(currencyPairs)
                 
             # 404: Not found
             else:
@@ -119,6 +100,48 @@ class CryptoExpertServer():
             
             print("POST")
             print(data)
+            
+        # Sends latest price for specified currency from database
+        def sendLatestPriceFromDB(self, currencyPairs):
+            # define currency pairs#
+            
+            wallet = Wallet("CryptoWal", os.getcwd() + "/Traders/TradeBook.csv")
+            data = wallet.getLatestPrice(currencyPairs)
+
+            self.write(json.dumps(data))
+            return
+            
+        # Uses JSON stores instead of database
+        def sendLatestPriceFromJSON(self, currencyPairs):
+            
+            latestPrices = {}
+            exchangesPairs = {
+                "GDAX": [
+                    CurrencyPairs.BTC_USD,
+                    CurrencyPairs.ETH_USD,
+                    CurrencyPairs.LTC_USD,
+                    CurrencyPairs.ETH_BTC,
+                    CurrencyPairs.LTC_BTC
+                ],
+                "BINANCE": [
+                    CurrencyPairs.ADA_BTC
+                ]
+            }
+
+            # For each exchange
+            for name in exchangesPairs.keys():
+
+                latestPrices[name] = {}
+
+                # For each currency pair
+                for currencyPair in exchangesPairs[name]:
+
+                    # Define a mongo helper and fetch the last price
+                    with open(BASE_PATH + "tickers/" + name + "-" + currencyPair + ".json", "r") as readFile:
+                        latestPrices[name][currencyPair] = json.loads(readFile.read())
+
+            # Send JSON dump of latestPrices dict
+            self.write(json.dumps(latestPrices))
         
     # Handle GET requests for HTML files
     class HTMLHandler(RequestHandler):

@@ -67,21 +67,25 @@ class BinanceAgent(Agent):
             # Get the first half of channel name (currencyPair)
             currencyPair = msg["stream"].split("@")[0]
             
-            # For storing data
-            data = {}
-            
             # Get all the DATAAAA
             msgData = msg["data"]
             
-            data['bestAsk'] = {'price': float(msgData['a']), 'amount': float(msgData['A']) }
-            data['bestBid'] = {'price': float(msgData['b']), 'amount': float(msgData['B']) }
-            data['24hrLow'] = float(msgData['l'])
-            data['24hrHigh'] = float(msgData['h'])
-            data['24hrAvgPrice'] = float(msgData['w'])
-            data['24hrPriceChange'] = float(msgData['p'])
-            data['24hrPriceChangePct'] = float(msgData['P'])
-            data['time'] = msgData["E"]
-            data['price'] = ((float(msgData['a']) * float(msgData['A'])) + (float(msgData['b']) * float(msgData['B']))) / (float(msgData['A']) + float(msgData['B']))
+            # Calculate weight avg price based on amount and price of split in buy/sell orders
+            price = ((float(msgData['a']) * float(msgData['A'])) + (float(msgData['b']) * float(msgData['B']))) / (float(msgData['A']) + float(msgData['B']))
+            
+            # Create db entry
+            tickerDbEntry = {
+                'time': time.time(),
+                'timeString': str(datetime.datetime.now()),
+                'price': price,
+                'best_ask': float(msgData['a']),
+                'best_bid': float(msgData['b']),
+                'high_24h': float(msgData['h']),
+                'low_24h': float(msgData['l']),
+                'volume_24h': float(msgData['q']),
+                'exchange': self.EXCHANGE,
+                'currencyPair': (currencyPair[0:-3] + "-" + currencyPair[-3:]).upper()
+            }
             
             # MATCH currency pair with local currency pairs stripped without "_"
             for pair in self.CURRENCY_PAIRS:
@@ -89,15 +93,15 @@ class BinanceAgent(Agent):
                 # If pair is equal to currencyPair without _
                 if (pair.replace("-", "") == currencyPair.upper()):
                     
-                    self.writeTickerJSON(data, pair)
+                    self.writeTickerJSON(tickerDbEntry, pair)
                     
                     # Add data to mongo db
-                    self.mongoHelpers[pair].addPriceEntry(data)
+                    self.mongoHelper.addPriceEntry(tickerDbEntry)
                     
                     # Add msg counter
                     self.msgCounter += 1
                                         
-                    print("BIN: Added entry to: " + pair + " - {}".format(data['24hrAvgPrice']))
+                    print("BIN: Added entry to: " + pair + " - {}".format(tickerDbEntry['price']))
                     return True
                 
             print("BIN: Currency pair not found")

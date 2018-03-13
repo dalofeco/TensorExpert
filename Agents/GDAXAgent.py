@@ -60,34 +60,31 @@ class GDAXAgent(Agent):
             if (msgObject['type'] == 'ticker'):
 			
                 # Guaranteed keys sure everything else is in there
-                if (Safe.keysInDict(msgObject, ['price', 'volume_24h', 'low_24h', 'high_24h', 'side',
-                                                     'product_id', 'volume_30d', 'best_bid', 'last_size', 
-                                                     'best_ask', 'open_24h', 'last_size', 'trade_id'])):
+                if (Safe.keysInDict(msgObject, ['price', 'volume_24h', 'low_24h', 'high_24h',
+                                                     'product_id', 'best_bid', 'best_ask'])):
             
                     # Create db entry
-                    priceDbEntry = {
+                    tickerDbEntry = {
                         'time': time.time(),
                         'timeString': str(datetime.datetime.now()),
-                        'side': msgObject['side'],
                         'price': msgObject['price'],
-                        'last_size': msgObject['last_size'],
                         'best_ask': msgObject['best_ask'],
                         'best_bid': msgObject['best_bid'],
-                        'open_24h': msgObject['open_24h'],
                         'high_24h': msgObject['high_24h'],
                         'low_24h': msgObject['low_24h'],
                         'volume_24h': msgObject['volume_24h'],
-                        'volume_30d': msgObject['volume_30d'],
-                        'trade_id': msgObject['trade_id']
+                        'exchange': self.EXCHANGE,
+                        'currencyPair': msgObject["product_id"]
                     }
                     
-                    self.writeTickerJSON(priceDbEntry, msgObject["product_id"])
+                    # Write ticker to JSON file for quick easy access
+                    self.writeTickerJSON(tickerDbEntry, msgObject["product_id"])
 
                     # Get mongo helper for defined product id and add price entry
-                    self.mongoHelpers[msgObject["product_id"]].addPriceEntry(priceDbEntry)
+                    self.mongoHelper.addPriceEntry(tickerDbEntry)
                     
                     # Log message
-                    print(str(priceDbEntry['timeString']) + "- " + msgObject['product_id'] + ": {}".format(priceDbEntry['price']))
+                    print(str(tickerDbEntry['timeString']) + "- " + msgObject['product_id'] + ": {}".format(tickerDbEntry['price']))
 
                     
             else:
