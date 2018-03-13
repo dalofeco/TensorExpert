@@ -10,11 +10,12 @@ March 2018
 
 import os, sys
 import time, datetime
-import csv
+import csv, json
+import re
 
 from utils import Safe
 from Traders.Transaction import Transaction
-from Databases.MongoHelper import MongoHelper
+from Databases.MongoHelper import CryptoTickerMongoHelper
 
 # Wallet manages a series of transactions and balances, usually for a Trader
 class Wallet():
@@ -52,12 +53,44 @@ class Wallet():
     def getLatestPrice(self, currencyPairs):
         
         # Initialize mongo helper
-        mongoHelper = MongoHelper(currencyPairs)
+        mongoHelper = CryptoTickerMongoHelper(currencyPairs)
         
         # Fetch latest prices
-        self.latestPrice = mongoHelper.getLastPrice(currencyPairs)
+        self.latestPrices = mongoHelper.getLastPrice(currencyPairs)
         
-        return self.latestPrice
+        return self.latestPrices
+    
+    # Gets latest prices from cached JSON files and returns them            
+    def getLatestPriceFromJSON(self, currencyPairs):
+
+        latestPrices = {}
+
+        # Define the path and get the available ticker json files
+        path = "WebInterface/tickers/"
+        filenames = os.listdir(path)
+        
+        # Iterate through all file names
+        for filename in filenames:
+            
+            # For each currency pair supplied
+            for currencyPair in currencyPairs:
+
+                # Build regex string using re.escape to avoid special chars
+                regexString = r'\w+-' + re.escape(currencyPair) + re.escape(".json")
+            
+                # Check that the currency pair matches the file
+                if (re.match(regexString, filename)): 
+                    
+                    # Open the JSON file and load the ticker data
+                    with open(path + filename, "r") as readFile:
+
+                        # NOTE: PRICES FROM DIFFERENT EXCHANGES OVERWRITE EACH OTHER
+                        
+                        # Add price data for currency pair onto latest prices dict
+                        latestPrices[currencyPair] = json.loads(readFile.read())
+
+        return latestPrices
+    
     
     # Load from file
     def load(self, filename):
@@ -66,8 +99,13 @@ class Wallet():
         self.refresh()
         
     def refresh(self):
+        # Refresh balance from transactions
         self.refreshBalance()
-        self.getLatestPrice(self.currencyPairs)
+        
+        # Get latest prices from JSON (quick)
+        self.latestPrices = self.getLatestPriceFromJSON(self.currencyPairs)
+        
+        # Recalculate profit/cost and value using new balance and prices
         self.refreshProfit()
     
     # Returns an array of transactions
@@ -123,22 +161,21 @@ class Wallet():
             
             # Update or create pair currency entry
             if pairCurrency in newBalances:
-                newBalances[pairCurrency] += transaction.amount 
+                newBalances[pairCurrency] += float(transaction.amount) 
             else:
-                newBalances[pairCurrency] = transaction.amount
+                newBalances[pairCurrency] = float(transaction.amount)
                 
             # Update or create base currency entry
             if baseCurrency in newBalances:
-                newBalances[baseCurrency] -= transaction.baseCost
+                newBalances[baseCurrency] -= float(transaction.baseCost)
             else:
-                newBalances[baseCurrency] = -transaction.baseCost
+                newBalances[baseCurrency] = float(-transaction.baseCost)
                 
             # Store currency pair
             self.currencyPairs.append(pairCurrency.upper() + "-" + baseCurrency.upper())
                 
         self.balances = newBalances
         
-
         
     # Gets the latest prices and calculates the usd value into self.usdValue
     def refreshProfit(self):
@@ -151,16 +188,41 @@ class Wallet():
             
             currency = currency.upper()
             
-            # Make sure currency is in latest prices
-            if not (currency in self.latestPrices):
-                print("Latest price for {} not found.", currency)
+            # If it's dollars, just add to profit
+            if (currency == "USD"):
+                profitUSD += float(balance)
+                
             else:
-                # Update local usd value
-                profitUSD += balance * self.latestPrices[currency]
-                
-                if (currency != "USD"):
-                    portfolioValue += balance*self.latestPrices[currency]
-                
+                # Make sure currency is in latest prices
+                for currencyPair, currencyData in self.latestPrices.items():
+
+                    # Generate the pair string with base pairs for the currency
+                    usdPair = currency + "-USD"
+                    btcPair = currency + "-BTC"
+                    ethPair = currency + "-ETH"
+
+                    # Check if USD Base Pair
+                    if (usdPair == currencyPair):
+                        
+                        # Update porfolio usd value
+                        portfolioValue += float(balance) * float(currencyData['price'])
+
+                    # Check if BTC base pair
+                    elif (btcPair == currencyPair):
+
+                        # Convert btc income to dollar for usd profit and value
+                        portfolioValue += float(self.latestPrices['BTC-USD']['price']) * float(balance) * float(currencyData['price'])
+
+
+                    # Check if ETH base pair
+                    elif (ethPair == currencyPair):
+
+                        # Convert eth income to dollar for usd profit and value
+                        portfolioValue += float(self.latestPrices['ETH-USD']['price']) * float(balance) * float(currencyData['price'])
+
+                    
+                    
+        # Once done, save as class variables
         self.profitUSD = profitUSD
         self.portfolioValue = portfolioValue
         

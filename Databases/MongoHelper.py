@@ -12,14 +12,34 @@ from pymongo import MongoClient
 from Databases.Exchanges import Exchanges
 
 # Ticker Database name
-TICKER_DB_NAME = "CryptoTicker"
+TICKER_DB_NAME = "CryptoTickers"
+ACCOUNTS_DB_NAME = "Wallets"
 
 # Define the URL for the MongoDB server
 MONGO_HOST = '192.168.0.102';
 MONGO_PORT = 27017
 
-# Helper for 
-class MongoHelper():
+
+# Helper for Wallet DB Access
+class WalletMongoHelper():
+
+    # Constructor
+    def __init__(self):
+        
+        # Initialize MongoClient
+        self.client = MongoClient(MONGO_HOST, MONGO_PORT)
+
+        # Get the database from mongo
+        self.db = self.client[ACCOUNTS_DB_NAME];
+        
+        
+        
+    def loadWallet(self):
+        pass
+        
+
+# Helper for CrpytoTicker DB Access
+class CryptoTickerMongoHelper():
     
     # Constructor
     def __init__(self, currencyPairs):
@@ -28,13 +48,14 @@ class MongoHelper():
 
         # Check all exchanges
         for exchange in Exchanges:
+            
             # Check all currency pairs
             for currencyPair in currencyPairs:
+            
                 # Make sure currency pair is supported by exchange
-                if (currencyPair not in Exchanges[exchange]['currencyPairs']):
-                    print("{0} is not supported in {1} exchange.".format(currencyPair, exchange))
-                else:
-                    # Make sure not in currency pairs
+                if (currencyPair in Exchanges[exchange]['currencyPairs']):
+                    
+                    # Make sure not adding duplicate to currency pairs
                     if not (currencyPair in self.currencyPairs):
                         self.currencyPairs.append(currencyPair)
             
@@ -43,7 +64,7 @@ class MongoHelper():
         self.client = MongoClient(MONGO_HOST, MONGO_PORT)
 
         # Get the database from mongo
-        self.db = self.client["CryptoTickers"];
+        self.db = self.client[TICKER_DB_NAME];
                                   
         
     # Adds open order to mongodb
@@ -116,6 +137,23 @@ class MongoHelper():
                           
     # Returns the price arrays
     def getLastPrice(self, currencies):
-        return self.getLastNPrices(currencies, 1)
+        prices = {}
+        
+        lastPrices = self.getLastNPrices(currencies, 1)
+        
+        for currencyPair, data in lastPrices.items():
+            
+            # Only one data entry, get first one
+            prices[currencyPair] = {
+                'currencyPair': currencyPair,
+                'price': float(data[0]['price']),
+                'time': data[0]['time'],
+                'exchange': data[0]['exchange'],
+                'low_24h': float(data[0]['low_24h']),
+                'high_24h': float(data[0]['high_24h']),
+                'volume_24h': float(data[0]['volume_24h'])
+            }
+        
+        return prices
     
         

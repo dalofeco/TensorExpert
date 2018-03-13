@@ -29,18 +29,23 @@ function sortTickerData(data, key) {
 // Fetches the balances from server and updates them in page
 function getBalances() {
     
+    // Send GET request to get wallet balance data
     $.get('/balances', function(responseText) {
         
+        // Parse JSON response
         response = JSON.parse(responseText)
         
+        // Generate balances table and replace the placeholder on HTML
         balancesTable = generateBalancesTable(response['balances'])
-        $("#wallet-balance-div").append(balancesTable)
+        $("#wallet-balance-table").replaceWith(balancesTable)
         
+        // Get extra values
         profitUSD = response['profitUSD']
         value = response['value']
         walletName = response['name']
         txCount = response['txCount']
         
+        // And display them (rounded) on appropriate label
         $("#usd-profit").text("USD Profit: " + (profitUSD).toFixed(2).toString())
         $("#usd-value").text("USD Value: " + (value).toFixed(2).toString())
         $("#wallet-name").text(walletName.toString())
@@ -49,8 +54,10 @@ function getBalances() {
     
 }
 
+// Fetches the tickers from server and updates them in page
 function getTickers() {
     
+    // Send GET request to get tickers data
     $.get('/tickers', function(responseText) {
         
         // Get balances
@@ -60,7 +67,7 @@ function getTickers() {
         tickersTable = generateTickersTable(TICKER_DATA)
         
         // Add to DOM tree
-        $("#wallet-ticker-div").append(tickersTable)
+        $("#wallet-ticker-table").replaceWith(tickersTable)
     })
 }
 
@@ -71,7 +78,34 @@ function generateBalancesTable(balances) {
     var table = document.createElement("table")
     var tableBody = document.createElement("tbody")
     
+    // Create the header row, cell, and text elements
+    var headerRow = document.createElement("tr")
+    
+    var currencyHeaderCell = document.createElement("th")
+    var balanceHeaderCell = document.createElement("th")
+    
+    var currencyText = document.createTextNode("Currency")
+    var balanceText = document.createTextNode("Balance")
+    
+    // Put em together
+    currencyHeaderCell.appendChild(currencyText)
+    balanceHeaderCell.appendChild(balanceText)
+    
+    // Set class for CSS customizations
+    currencyHeaderCell.setAttribute("class", "wallet-balances-header-cell")
+    balanceHeaderCell.setAttribute("class", "wallet-balances-header-cell")
+    
+    // Add to row
+    headerRow.append(currencyHeaderCell)
+    headerRow.append(balanceHeaderCell)
+    
+    // Append header row to table body
+    tableBody.appendChild(headerRow)
+    
+    // For each element make a new row, and add to the table body
     for (var key in balances) {
+        
+        // Create elements
         var row = document.createElement("tr")
         var currencyCell = document.createElement("td")
         var balanceCell = document.createElement("td")
@@ -79,9 +113,11 @@ function generateBalancesTable(balances) {
         var currencyText = document.createTextNode(key)
         var balanceText = document.createTextNode((balances[key]).toFixed(4))
         
+        // Append text to cells
         currencyCell.appendChild(currencyText)
         balanceCell.appendChild(balanceText)
         
+        // Set class for CSS customization
         currencyCell.setAttribute("class", "wallet-balances-cell")
         balanceCell.setAttribute("class", "wallet-balances-cell")
         
@@ -92,14 +128,18 @@ function generateBalancesTable(balances) {
         
     }
     
+    // Add body to table
     table.appendChild(tableBody)
-    table.setAttribute("id", "balances-table")
-    table.setAttribute("class", "wallet-ticker-table table tabled-striped")
+    
+    // ID and Class for CSS customizations
+    table.setAttribute("id", "wallet-balances-table")
+    table.setAttribute("class", "table table-hover")
 
     
     return table    
 }
 
+// Generates HTML table for tickers and returns it
 function generateTickersTable(tickers) {
     
     // Get table element
@@ -108,6 +148,7 @@ function generateTickersTable(tickers) {
     // Create table body
     var tableBody = document.createElement("tbody")
     
+    // Create header row and elements
     var headerRow = document.createElement("tr")
     
     var priceHText = document.createTextNode("Base Price")
@@ -122,6 +163,7 @@ function generateTickersTable(tickers) {
     exchangeHCell.appendChild(exchangeHText)
     currencyPairHCell.appendChild(currencyPairHText)
     
+    // Sortable attributes
     priceHCell.setAttribute("data-field", "Price")
     priceHCell.setAttribute("data-sortable", true)
     exchangeHCell.setAttribute("data-field", "Exchange")
@@ -139,12 +181,14 @@ function generateTickersTable(tickers) {
     
     tableBody.appendChild(headerRow)
     
+    
+    // For each currency pair, add a new row with its data
     for (var currencyPair in tickers) {
 
         row = document.createElement("tr")
 
-        priceTextNode = document.createTextNode(tickers[currencyPair][0]['price'])
-        exchangeTextNode = document.createTextNode(tickers[currencyPair][0]['exchange'])
+        priceTextNode = document.createTextNode(tickers[currencyPair]['price'])
+        exchangeTextNode = document.createTextNode(tickers[currencyPair]['exchange'])
         currencyPairTextNode = document.createTextNode(currencyPair)
 
         priceCell = document.createElement("td")
@@ -166,8 +210,12 @@ function generateTickersTable(tickers) {
         tableBody.appendChild(row)
     }
     
-    
+    // Add body to table
     table.appendChild(tableBody)
+    
+    // Set additional attributes to table 
+    table.setAttribute("id", "wallet-ticker-table")
+    table.setAttribute("class", "table table-hover")
     
     return table
 }

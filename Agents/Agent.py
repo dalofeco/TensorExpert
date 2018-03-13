@@ -1,5 +1,5 @@
 import sys, time
-from Databases.MongoHelper import MongoHelper
+from Databases.MongoHelper import CryptoTickerMongoHelper
 from Databases.Exchanges import Exchanges
 import json
 
@@ -19,7 +19,7 @@ class Agent():
                 sys.exit()
         
         # Mongo helper for all currency pairs
-        self.mongoHelper = MongoHelper(currencyPairs)
+        self.mongoHelper = CryptoTickerMongoHelper(currencyPairs)
                 
         # Save currency pairs and exchange
         self.EXCHANGE = exchange
