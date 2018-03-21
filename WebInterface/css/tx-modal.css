@@ -1,0 +1,29 @@
+.new-tx-med-label {
+    width: 30%;
+    margin: 0 auto;
+}
+
+.new-tx-med-input {
+    width: 60%;
+    margin: 0 auto;
+}
+
+.new-tx-sm-label {
+    width: 40%;
+    margin: 0 auto;
+    font-size: small;
+}
+
+.new-tx-sm-input {
+    width: 50%;
+    margin-left: 5%;
+    margin-right: 0;
+}
+
+.center-label {
+    margin: 0 auto;
+}
+
+#new-transaction-title {
+    margin: 0 auto;
+}

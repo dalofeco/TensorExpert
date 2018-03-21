@@ -1,0 +1,133 @@
+'''
+AccountManager.py by Dalofeco
+
+The AccountManager class manages multiple instances of an Account for the server. 
+
+March 2018
+'''
+
+from Accounts.Accounts import Account
+from Authenticator.Authenticator import Authenticator
+from Databases.MongoHelper import AccountsMongoHelper
+from utils import Safe
+    
+class AccountManager():
+        
+    # Constructor to create an instance of an account manager
+    def __init__(self):
+        
+        # Create an authenticator
+        self.authenticator = Authenticator()
+        
+        # Create the account mongo helper for database access
+        self.accountsMongoHelper = AccountsMongoHelper()
+        
+        # Initialize empty accounts dict storing accounts by username
+        self.accounts = {}
+        
+    
+    # Create a new account based on the given account details
+    # adding information to accounts database and local accounts
+    # 
+    # PARAMETERS:
+    #   accountDetails: { <keys in Account.EXPECTED_ACCOUNT_DETAILS> }
+    # RETURNS:
+    #   success: <boolean> - holding success value for creation of account
+    #
+    def createNewAccount(self, accountDetails):
+        
+        # Initialize success to False
+        success = False
+        
+        # Make sure all details are specified
+        if not (Safe.keysInDict(accountDetails, Account.EXPECTED_ACCOUNT_DETAILS)):
+            raise Exception("Insufficient details provided to createNewAccount()")
+        
+        # Make sure username not already taken
+        if not (self.accountsMongoHelper.getAccountForUsername(accountDetails['username'])):
+            
+            # If the database accepts and enters the data
+            if (self.accountsMongoHelper.addAccount(accountDetails)):
+            
+                # Mark success
+                success = True
+        
+        # Return success value
+        return success
+    
+    # Gets and returns the dict data for the account 
+    # related to the username provided
+    #
+    # PARAMETERS:
+    #   username: <string>
+    # RETURNS:
+    #   accountData: { <keys in Account.EXPECTED_ACCOUNT_DETAILS }
+    #       NONE if not found
+    #
+    def getAccountData(self, username):
+        
+        # Get account object, export it into dict, and return
+        return self._getAccount(username).export()
+        
+    # Gets the balances for the specified username belonging to 
+    # an account and returns them as a dict
+    #
+    # PARAMETERS:
+    #   username: <string> - containing username value
+    # RETURNS:
+    #   balances: {'BTC': 1.0, 'ETH': 2.0, ... } - dict of balances data
+    #
+    def getAccountBalances(self, username):
+        
+        # Get account wallet balances and return
+        wallet = self._getAccount(username).getWalletBalances()
+    
+    
+    # Gets the transactions for the specified username belonging to
+    # an account and returns them as an array of dicts
+    #
+    # PARAMETERS:
+    #   username: <string> - containing username value
+    # RETURNS:
+    #   transactions: [ {<transaction>} ] - array of transaction dicts
+    #
+    def getAccountTransactions(self, username):
+        
+        # Get account wallet transactions and return
+        return self._getAccount(username).getWalletTransactions();
+    
+    # Gets the latest prices for the specified username's wallet assets
+    # of an account and returns them as a dict
+    #
+    # PARAMETERS:
+    #   username: <string> - containing username value
+    # RETURNS:
+    #   latestPrices: {'BTC-USD': 8200.0, 'ETH-USD': 600.0, ... } - dict of latest prices data
+    #
+    def getAccountLatestPrices(self, username):
+        
+        # Get account wallet transactions and return
+        return self._getAccount(username).getWalletLatestPrices();
+        
+        
+    # Gets and returns the Account object for the  
+    # username associated with it
+    #
+    # PARAMETERS:
+    #   username: <string>
+    # RETURNS:
+    #   account: <Account> - Account object
+    #       NONE if not found
+    #
+    def _getAccount(self, username):
+        
+        # Initialize account to None
+        account = None
+        
+        # Try to get account from db
+        accountData = self.accountsMongoHelper.getAccountForUsername(username);
+        
+        # Try to construct new account
+        account = Account(accountData)
+            
+        return account

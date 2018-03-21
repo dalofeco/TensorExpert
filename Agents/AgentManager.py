@@ -29,21 +29,26 @@ class AgentManager():
     # Starts all agents 
     def start(self):
         
-        # Define empty tasks array
-        tasks = []
+        while(True):
         
-        # Iterate through agents
-        for name, agent in self.agents.items():
-            
-            # And create an async task for starting agent
-            tasks.append(asyncio.ensure_future(agent.start()))
-            
-            # tasks.append(asyncio.ensure_future(agent.periodicRestart(6)))
-                        
-        # Gets event loop and runs infinitely 
-        loop = asyncio.get_event_loop()
-        loop.run_until_complete(asyncio.gather(*tasks))
-        
+            try:
+
+                # Define empty tasks array
+                tasks = []
+
+                # Iterate through agents
+                for name, agent in self.agents.items():
+
+                    # And create an async task for starting agent
+                    tasks.append(asyncio.ensure_future(agent.start()))
+
+                # Gets event loop and runs infinitely 
+                loop = asyncio.get_event_loop()
+                loop.run_until_complete(asyncio.gather(*tasks))
+                
+            except websockets.connections.ConnectionClosed:
+                print("WebSocket connection closed... Restarting...")
+                time.sleep(1)
 
 
     

@@ -8,6 +8,7 @@ credentials/
 *credentials.json
 
 WebInterface/tickers/*.json
+WebInterface/secure/*.json
 
 test*.py
 

@@ -14,7 +14,7 @@ import csv, json
 import re
 
 from utils import Safe
-from Traders.Transaction import Transaction
+from Accounts.Transaction import Transaction
 from Databases.MongoHelper import CryptoTickerMongoHelper
 
 # Wallet manages a series of transactions and balances, usually for a Trader
@@ -50,20 +50,20 @@ class Wallet():
         self.transactions.append(transaction)
             
     # Fetches the latest prices for the currency pairs
-    def getLatestPrice(self, currencyPairs):
+    def getLatestPrice(self):
         
         # Initialize mongo helper
-        mongoHelper = CryptoTickerMongoHelper(currencyPairs)
+        mongoHelper = CryptoTickerMongoHelper(self.currencyPairs)
         
         # Fetch latest prices
-        self.latestPrices = mongoHelper.getLastPrice(currencyPairs)
+        self.latestPrices = mongoHelper.getLastPrice(self.currencyPairs)
         
         return self.latestPrices
     
     # Gets latest prices from cached JSON files and returns them            
-    def getLatestPriceFromJSON(self, currencyPairs):
+    def getLatestPriceFromJSON(self):
 
-        latestPrices = {}
+        self.latestPrices = {}
 
         # Define the path and get the available ticker json files
         path = "WebInterface/tickers/"
@@ -73,7 +73,7 @@ class Wallet():
         for filename in filenames:
             
             # For each currency pair supplied
-            for currencyPair in currencyPairs:
+            for currencyPair in self.currencyPairs:
 
                 # Build regex string using re.escape to avoid special chars
                 regexString = r'\w+-' + re.escape(currencyPair) + re.escape(".json")
@@ -87,9 +87,9 @@ class Wallet():
                         # NOTE: PRICES FROM DIFFERENT EXCHANGES OVERWRITE EACH OTHER
                         
                         # Add price data for currency pair onto latest prices dict
-                        latestPrices[currencyPair] = json.loads(readFile.read())
+                        self.latestPrices[currencyPair] = json.loads(readFile.read())
 
-        return latestPrices
+        return self.latestPrices
     
     
     # Load from file
@@ -103,7 +103,7 @@ class Wallet():
         self.refreshBalance()
         
         # Get latest prices from JSON (quick)
-        self.latestPrices = self.getLatestPriceFromJSON(self.currencyPairs)
+        self.getLatestPriceFromJSON(self.currencyPairs)
         
         # Recalculate profit/cost and value using new balance and prices
         self.refreshProfit()
@@ -241,6 +241,10 @@ class Wallet():
         data['txCount'] = len(self.transactions)
         
         return data
+    
+    # Convinience getter function
+    def getBalances(self):
+        return self.balances
     
     # Exports all transactions to array of dicts (JSON friendly)
     def exportTransactions(self):

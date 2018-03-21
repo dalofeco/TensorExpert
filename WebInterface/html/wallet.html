@@ -14,30 +14,33 @@
         <link href="vendor/sb-admin/css/sb-admin.css" rel="stylesheet">
         
         <link href="/css/wallet.css" rel="stylesheet">
+        <link href="/css/tx-modal.css" rel="stylesheet">
 
         
         <!-- JS Scripts-->
         <script src="/vendor/jquery/jquery.min.js"></script>
+        <script src="/vendor/bootstrap/js/bootstrap.min.js"></script>
         <script src="/js/wallet.js"></script>
     
     </head>
-    <body>        
+    <body>
         <div id="content-container-fluid" class="container-fluid">
             <!-- Breadcrumbs-->
             <ol class="breadcrumb">
-            <li class="breadcrumb-item">
-                <a target="content-frame" href="dashboard.html">Dashboard</a>
-            </li>
-            <li class="breadcrumb-item active" id="active-page">Wallet</li>
+                <li class="breadcrumb-item">
+                    <a target="content-frame" href="dashboard.html">Dashboard</a>
+                </li>
+                <li class="breadcrumb-item active" id="active-page">Wallet</li>
             </ol>
             <div class="row">
                 <div class="col-8" id="wallet-balance-div">
                     <h1 id="wallet-name">Wallet</h1>
                     <table id="wallet-balance-table"></table>
-                </div>    
+                </div>
                 <div class="col-4">
-                    <br><br><br>
-                    <h4 id="usd-profit"><h4>
+                    <button id="add-tx-button" class="btn btn-primary btn-block">Add Transaction</button>
+                    <button id="load-csv-button" class="btn btn-primary btn-block">Load TXs from CSV</button>
+                    <h4 id="usd-profit"></h4>
                     <h4 id="usd-value"></h4>
                     <h4 id="tx-count"></h4>
                 </div>
@@ -51,4 +54,113 @@
             </div>
         </div>
     </body>
+            
+   <!-- LOAD CSV Modal -->
+    <div id="load-csv-modal" class="modal fade" role="dialog">
+        <div class="modal-dialog">
+
+        <!-- load csv modal content-->
+        <div class="modal-content">
+            <div class="modal-header">
+                <button type="button" class="close" data-dismiss="modal">&times;</button>
+                <h4 class="modal-title" id="load-csv-title">Load transactions from CSV</h4>
+            </div>
+            <div class="modal-body" id="login-modal-body">
+                <div>
+                    <p>Select your CSV file below to upload it and have the CryptoExpert system import them to your wallet.</p>
+                    <label for="csv-file-picker">Upload CSV</label>
+                    <input name="tx-csv-file" type="file" id="tx-csv-file-picker" accept=".csv">
+                </div>
+                <div>
+                    <button>Submit</button>
+                </div>
+            </div>
+            <div class="modal-footer" id="load-csv-footer">
+                <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+            </div>
+            </div>
+        </div>
+    </div>
+    
+            
+    <!-- NEW TRANSACTION Modal -->
+    <div id="new-transaction-modal" class="modal fade" role="dialog">
+        <div class="modal-dialog">
+
+        <!-- Modal content-->
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h4 class="modal-title" id="new-transaction-title">New Transaction</h4>
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                </div>
+                <div class="modal-body" id="new-transaction-body">
+                    <div class="container">
+                        <div class="card card-login mx-auto mt-5">
+                            <div class="card-header">New Transaction Details:</div>
+                            <div class="card-body">
+                                <form>
+                                    <div class="form-group">
+                                        <div class="row">
+                                            <label class="new-tx-med-label" for ="new-tx-base-currency-selector">Base Currency</label>
+                                            <select class="new-tx-med-input" id="new-tx-base-currency-selector"></select>
+                                        </div>
+                                        <div class="row">
+                                            <label class="new-tx-med-label" for="new-tx-currency-selector">Currency</label>
+                                            <select class="new-tx-med-input" id="new-tx-currency-selector"></select>
+                                        </div>
+                                        <div class="row">
+                                            <label class="new-tx-med-label" for="new-tx-exchange-selector">Exchange</label>
+                                            <select class="new-tx-med-input" id="new-tx-exchange-selector"></select>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <div class="row">
+                                            <div class="col-sm-6">
+                                                <label class="new-tx-sm-label" for="new-tx-pair-price">Pair Price</label>
+                                                <input class="new-tx-sm-input" id="new-tx-pair-price" type="number">
+                                                
+                                                <label class="new-tx-sm-label" for="new-tx-base-usd-price">Base Price</label>
+                                                <input class="new-tx-sm-input" id="new-tx-base-usd-price" type="number">
+
+                                            </div>
+                                            <div class="col-sm-6">
+                                                <label class="new-tx-sm-label" for="new-tx-amount">Amount</label>
+                                                <input class="new-tx-sm-input" id="new-tx-amount" type="number">
+                                                
+                                                <label class="new-tx-sm-label" for="new-tx-fee-input">Fee</label>
+                                                <input class="new-tx-sm-input" id="new-tx-fee-input" type="number">
+                                                
+                                                <br>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="form-group">
+                                        <h6 class="center-label">Side</h6>
+                                        
+                                        <div class="row">
+                                            <div class="col-sm-12">
+                                                <div class="form-check form-check-inline">
+                                                    <input class="form-check-input" type="checkbox" id="tx-buy-side-checkbox" value="Buy">
+                                                    <label class="form-check-label" for="tx-buy-side-checkbox">Buy</label>
+                                                </div>
+                                                <div class="form-check form-check-inline">
+                                                    <input class="form-check-input" type="checkbox" id="tx-sell-side-checkbox" value="Sell">
+                                                    <label class="form-check-label" for="tx-sell-side-checkbox">Sell</label>
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer" id="new-transaction-footer">
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+            
 <html>    

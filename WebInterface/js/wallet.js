@@ -4,30 +4,246 @@
 
 */
 
-var TICKER_DATA = {}
+// Currency pairs for transactions
+var CURRENCY_PAIRS = {
+    "BTC": [
+        "ETH", "LTC", "MANA"
+    ],
+    "ETH": [
+        "BLT"
+    ],
+    "USD": [
+        "BTC", "ETH", "LTC"
+    ]
+}
+
+var EXCHANGES = ["GDAX", "Binance"]
 
 // -------------- DOCUMENT READY SCRIPT -----------------
 
 $(document).ready(function() {
-    getBalances()
-    getTickers()
+    
+    // Register add tx and load csv button handlers
+    $("#add-tx-button").click(NewTxModal.startModal)
+    $("#load-csv-button").click(LoadCSVModal.startModal)
+    
+    // Start wallet to show relevant info
+    Wallet.start()
+    
 })
 
-// Sort data by specified key
-function sortTickerData(data, key) {
+
+// ************************************************** \\
+// *************** MODAL DECLARATIONS *************** \\
+// ************************************************** \\
+
+
+// ---------------------------------------------- \\
+//  --------------- NEW TX MODAL --------------- \\
+// ---------------------------------------------- \\
+
+var NewTxModal = {}
+
+NewTxModal.selectedCheckbox = "Buy"
+
+
+// Starts a new transaction modal, 
+// prepares everything before displaying.
+NewTxModal.startModal = function() {
     
-    for (var i = 0; i < data.length; i++) {
-        for (var ii = 0; i < data[i].length; i++) {
+    // Fills in the options inside currency selectors
+    NewTxModal.populateSelectors(false)
+    
+    // Register selector change listener for re-populating selectors
+    $("#new-tx-base-currency-selector").change(NewTxModal.populateSelectors)
+    
+    // Activate the modal tx button click handler
+    $("#submit-new-tx-button").click(NewTxModal.submitNewTransaction)
+    
+    // Register checkbox listeners
+    $("#tx-buy-side-checkbox").change(NewTxModal.checkboxListener)
+    $("#tx-sell-side-checkbox").change(NewTxModal.checkboxListener)
+    
+    // Mark default buy checkbox
+    $("#tx-buy-side-checkbox").prop("selected", true)
+    
+    // Show the modal for creating a new transaction
+    $("#new-transaction-modal").modal()
+}
+
+
+// Populates currency and base currency 
+// options in the new transaction modal 
+NewTxModal.populateSelectors = function(evt) {
+    
+    var defaultPair = ""
+    
+    console.log(evt.target)
+    
+    if (evt) {
+        defaultPair = evt.target.value
+    } else {
+        // Get the first base pair as the default
+        defaultPair = Object.keys(CURRENCY_PAIRS)[0]
+        
+        // Empty out base currencies
+        $("#new-tx-base-currency-selector").empty()
+    
+        // Populate with all base currencies only first time (evt not specified) 
+        for (var baseCurrency in CURRENCY_PAIRS) {    
+
+            // Create option element, set text and attributes
+            var opt = document.createElement("option")
+            opt.setAttribute("value", baseCurrency)
+            opt.setAttribute("id", baseCurrency + "-base-option")
+            opt.innerHTML = baseCurrency
+
+            // Add as child to selector
+            $("#new-tx-base-currency-selector").append(opt)
+        } 
+        
+    }
+    
+    // Empty out all children in selectors
+    $("#new-tx-currency-selector").empty()
+    $("#new-tx-exchange-selector").empty()    
+    
+    // Add pair currencies
+    // Iterate through all again, this time, through the currencies available through the default base pair array
+    for (var i = 0; i < CURRENCY_PAIRS[defaultPair].length; i++) {
+        
+        // Create option elements and set attributes
+        var opt = document.createElement("option")
+        opt.setAttribute("value", CURRENCY_PAIRS[defaultPair][i])
+        opt.setAttribute("id", CURRENCY_PAIRS[defaultPair][i] + "-pair-option")
+        opt.innerHTML = CURRENCY_PAIRS[defaultPair][i]
+        
+        // Add as a child in selector
+        $("#new-tx-currency-selector").append(opt)
+        
+    }
+    
+    // Add all exchanges
+    for (var i = 0; i < EXCHANGES.length; i++) {
+        
+        // Create option elements and set attributes
+        var opt = document.createElement("option")
+        opt.setAttribute("value", EXCHANGES[i])
+        opt.setAttribute("id", EXCHANGES[i] + "-exchange-option")
+        opt.innerHTML = EXCHANGES[i]
+        
+        // Add as a child in selector
+        $("#new-tx-exchange-selector").append(opt) 
+    }
+}
+
+NewTxModal.checkboxListener = function() {
+        
+    // Only allow one selection
+    if (this.value == "Buy") {
+        $("#tx-sell-side-checkbox").prop('checked', false)
+        NewTxModal.selectedCheckbox = "Buy"
+    } else {
+        $("#tx-buy-side-checkbox").prop('checked', false)
+        NewTxModal.selectedCheckbox = "Sell"
+    }
+}
+
+
+// ---------------------------------------------- \\
+// --------------- LOAD CSV MODAL --------------- \\
+// ---------------------------------------------- \\
+var LoadCSVModal = {}
+
+// Prepares and displayes the modal to load transactions
+// from a csv file. Serves as a button listener.
+//
+LoadCSVModal.startModal = function() {
+    
+    // Activate the modal upload button
+    $("#upload-csv-button").click(LoadCSVModal.uploadCSVFile)
+    
+    // Show the modal for uploading csv 
+    $("#csv-upload-modal").modal()
+}
+
+LoadCSVModal.submitNewTransaction = function() {
+    
+    
+    
+}
+
+// Upload CSV file, mapped to submit upload button
+LoadCSVModal.uploadCSVFile = function() {
+    
+    // Get file from picker
+    var file = $("#tx-csv-file-picker")[0].files[0]
+
+    // Make sure file is specified
+    if (file) {
+        
+        // Create reader to read file as text
+        var reader = new FileReader()
+        reader.readAsText(file, 'UTF-8')
+        
+        // Define on load function for reader
+        reader.onload = function(event) {
             
-            currencyPair = data[i][ii]
+            // Get data and filename to upload
+            var data = event.target.result
+            var filename = $("#tx-csv-file-picker")[0].files[0].name
+            
+            $.post('/csv-tx-upload', {
+                data: result,
+                name: filename
+            }, function() {
+                console.log("Successful upload!")
+            });
             
         }
+        
     }
     
 }
 
-// Fetches the balances from server and updates them in page
-function getBalances() {
+
+// Listener for file picker change
+LoadCSVModal.onFilePickerChange = function() {
+    var file = $("#tx-csv-file-picker")[0].files[0]
+
+    $("#tx-file-name-label").text(file.name)
+    $("#tx-file-size-label").text(file.size + "KB")
+}
+
+
+
+// ************************************** \\
+// *************** WALLET *************** \\
+// *************************************** \\
+
+var Wallet = {}
+Wallet.balances = {}
+Wallet.tickerData = {}
+
+// Function to start a Wallet's normal operation
+Wallet.start = function() {
+    Wallet.getBalances(Wallet.displayBalances)
+    Wallet.getTickers(Wallet.displayTickersTable)
+}
+
+// Sort data by specified key
+Wallet.sortTickerData = function(data, key) {
+    
+    for (var i = 0; i < data.length; i++) {
+        for (var ii = 0; i < data[i].length; i++) {
+            currencyPair = data[i][ii]
+        }
+    }
+}
+
+// Fetches the balances from server and updates them 
+// in the object's variable
+Wallet.getBalances = function(callback) {
     
     // Send GET request to get wallet balance data
     $.get('/balances', function(responseText) {
@@ -35,44 +251,72 @@ function getBalances() {
         // Parse JSON response
         response = JSON.parse(responseText)
         
-        // Generate balances table and replace the placeholder on HTML
-        balancesTable = generateBalancesTable(response['balances'])
-        $("#wallet-balance-table").replaceWith(balancesTable)
-        
-        // Get extra values
-        profitUSD = response['profitUSD']
-        value = response['value']
-        walletName = response['name']
-        txCount = response['txCount']
-        
-        // And display them (rounded) on appropriate label
-        $("#usd-profit").text("USD Profit: " + (profitUSD).toFixed(2).toString())
-        $("#usd-value").text("USD Value: " + (value).toFixed(2).toString())
-        $("#wallet-name").text(walletName.toString())
-        $("#tx-count").text("TX Count: " + txCount.toString())        
+        // Make sure response is not null
+        if (response) {
+
+            // Make sure all expected fields are present
+            if (response.hasOwnProperty("balances" && response.hasOwnProperty("profitUSD"))) {
+                if (response.hasOwnProperty("value") && response.hasOwnProperty("name") && response.hasOwnProperty("txCount")) {
+                    
+                    // Get wallet balances 
+                    Wallet.balances = response['balances']
+                    
+                    // Get extra values
+                    Wallet.profitUSD = response['profitUSD']
+                    Wallet.value = response['value']
+                    Wallet.walletName = response['name']
+                    Wallet.txCount = response['txCount']
+                    
+                    callback()
+
+                } else {
+                    console.log("Unexpected data")
+                    console.log(response)
+                }
+            } else {
+                console.log("unexpected data")
+                console.log(response)
+            }
+        }
     });
     
 }
 
-// Fetches the tickers from server and updates them in page
-function getTickers() {
+// Displays the balances in table form after loading
+Wallet.displayBalances = function() {
+    
+    // Generate balances table and replace the placeholder on HTML
+    balancesTable = Wallet.generateBalancesTable(Wallet.balances)
+    $("#wallet-balance-table").replaceWith(balancesTable)
+
+    // And display them (rounded) on appropriate label
+    $("#usd-profit").text("USD Profit: " + (Wallet.profitUSD).toFixed(2).toString())
+    $("#usd-value").text("USD Value: " + (Wallet.value).toFixed(2).toString())
+    $("#wallet-name").text(Wallet.walletName.toString())
+    $("#tx-count").text("TX Count: " + Wallet.txCount.toString()) 
+}
+
+// Fetches the tickers from server and updates them in Wallet
+Wallet.getTickers = function() {
     
     // Send GET request to get tickers data
     $.get('/tickers', function(responseText) {
         
         // Get balances
-        TICKER_DATA = JSON.parse(responseText)
-        
-        // Generate tickers table from response data
-        tickersTable = generateTickersTable(TICKER_DATA)
-        
-        // Add to DOM tree
-        $("#wallet-ticker-table").replaceWith(tickersTable)
+        Wallet.tickerData = JSON.parse(responseText)
     })
 }
 
+Wallet.displayTickersTable = function() {
+    // Generate tickers table from response data
+    tickersTable = Wallet.generateTickersTable(Wallet.tickerData)
+
+    // Add to DOM tree
+    $("#wallet-ticker-table").replaceWith(tickersTable)
+}
+
 // Generates an HTML table with balances and returns it
-function generateBalancesTable(balances) {
+Wallet.generateBalancesTable = function(balances) {
     
     // Create table elements
     var table = document.createElement("table")
@@ -140,7 +384,7 @@ function generateBalancesTable(balances) {
 }
 
 // Generates HTML table for tickers and returns it
-function generateTickersTable(tickers) {
+Wallet.generateTickersTable = function(tickers) {
     
     // Get table element
     var table = document.getElementById("wallet-ticker-table")
@@ -171,9 +415,9 @@ function generateTickersTable(tickers) {
     currencyPairHCell.setAttribute("data-field", "Currency")
     currencyPairHCell.setAttribute("data-sortable", true)
 
-    priceHCell.setAttribute('class', 'ticker-header-cell')
-    exchangeHCell.setAttribute('class', 'ticker-header-cell')
-    currencyPairHCell.setAttribute('class', 'ticker-header-cell')
+    priceHCell.setAttribute('class', 'wallet-ticker-header-cell')
+    exchangeHCell.setAttribute('class', 'wallet-ticker-header-cell')
+    currencyPairHCell.setAttribute('class', 'wallet-ticker-header-cell')
     
     headerRow.appendChild(currencyPairHCell)
     headerRow.appendChild(priceHCell)

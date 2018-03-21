@@ -2,11 +2,13 @@ import tornado
 from tornado.web import RequestHandler
 import os, sys
 import base64, json
+import datetime
 
-from Traders.Wallet import Wallet
 from Databases.Exchanges import Exchanges
 from Databases import CurrencyPairs
-from Databases.MongoHelper import CryptoTickerMongoHelper
+from Accounts.AccountManager import AccountManager
+from Authenticator.Authenticator import Authenticator
+from utils import Safe
 
 BASE_PATH = os.getcwd() + "/WebInterface/"
 
@@ -15,29 +17,55 @@ class CryptoExpertServer():
     # Constructor
     def __init__(self, port=443):
         
+        # Class variables definitions
         self.PORT = port
         self.BASE_PATH = BASE_PATH
         
+        # Define the paths for static files
         jsPath = self.BASE_PATH + "js/"
         cssPath = self.BASE_PATH + "css/"
         vendorPath = self.BASE_PATH + "vendor/"
         
-        # Define tornado web application urls
-        application = tornado.web.Application([
-            (r'/js/(.*)', tornado.web.StaticFileHandler, {"path": jsPath},),
-            (r'/css/(.*)', tornado.web.StaticFileHandler, {"path": cssPath},),
-            (r'/vendor/(.*)', tornado.web.StaticFileHandler, {"path": vendorPath},),
-            (r'/balances', CryptoExpertServer.WalletHandler),
-            (r'/transactions', CryptoExpertServer.WalletHandler),
-            (r'/newTransaction', CryptoExpertServer.WalletHandler),
-            (r'/tickers', CryptoExpertServer.WalletHandler),
-            (r'/(.*)', CryptoExpertServer.HTMLHandler),
-        ])
+        # Open the cookie secret file
+        with open(BASE_PATH + "secure/cookie-secret.json") as secretFile:
+            
+            # Load the cookie secret onto a variable
+            secret = json.loads(secretFile.read())['cookie-secret'];
         
-        self.http_server = tornado.httpserver.HTTPServer(application, ssl_options={
-            "certfile": self.BASE_PATH + "/crt/ce.crt",
-            "keyfile": self.BASE_PATH + "/crt/ce.key"
-        })
+            # Define options for the web application
+            options = {
+                "cookie_secret": secret,
+                "login_url": "/login"
+            }
+
+            # Define tornado web application urls
+            application = tornado.web.Application([
+                
+                # Static files 
+                (r'/js/(.*)', tornado.web.StaticFileHandler, {"path": jsPath},),
+                (r'/css/(.*)', tornado.web.StaticFileHandler, {"path": cssPath},),
+                (r'/vendor/(.*)', tornado.web.StaticFileHandler, {"path": vendorPath},),
+                
+                # Credential login handler
+                (r'/login', CryptoExpertServer.LoginHandler),
+                (r'/logout', CryptoExpertServer.LoginHandler),
+                (r'/register', CryptoExpertServer.LoginHandler),
+                
+                # Account authentication based 
+                (r'/balances', CryptoExpertServer.AccountHandler),
+                (r'/transactions', CryptoExpertServer.AccountHandler),
+                (r'/newTransaction', CryptoExpertServer.AccountHandler),
+                (r'/tickers', CryptoExpertServer.AccountHandler),
+                
+                # And a handler for all else (*WARNING: ONLY FOR NOW*)
+                (r'/(.*)', CryptoExpertServer.HTMLHandler),
+            ], **options)
+
+            # Define the class HTTP server with defined certificates for SSL
+            self.http_server = tornado.httpserver.HTTPServer(application, ssl_options={
+                "certfile": self.BASE_PATH + "/crt/ce.crt",
+                "keyfile": self.BASE_PATH + "/crt/ce.key"
+            })
         
 
     # Starts server listening
@@ -46,89 +74,311 @@ class CryptoExpertServer():
         # Listen on defined port
         self.http_server.listen(self.PORT)
         
-        print("Starting to listen on port", self.PORT)
+        print(str(datetime.datetime.now()) + " - Starting to listen on port", self.PORT)
         
         # Run current tornado io loop
         tornado.ioloop.IOLoop.current().start()
         
-    # Handle requests for wallet info
-    class WalletHandler(RequestHandler):
+    # Handle requests for account specific info
+    
+    
+    # Base class for the ruthenticated request handlers
+    class AuthenticatedRequestHandler(RequestHandler):
         
-        # GET handler for Wallet requests
+        
+        # Custom initialization function from tornado.RequestHandler superclass __init__
+        def initialize(self):
+            
+            # Define an authenticator and account manager as class variables
+            self.authenticator = Authenticator()
+            self.accountManager = AccountManager()
+        
+        
+        
+    
+        # Authenticate a user using the defined authenticator and
+        # the token in the clients' cookies. 
+        #
+        # RETURNS:
+        #   authenticated: <string> - username of authenticated user account
+        #
+        def authenticateToken(self):
+            
+            # Initialize authenticated to False
+            authenticated = False
+            
+            # Get the cookies with tornado's xhtml escaping
+            cookieToken = tornado.escape.xhtml_escape(self.get_secure_cookie("auth-token"))
+            cookieClientID = tornado.escape.xhtml_escape(self.get_secure_cookie("client-id"))
+
+            # Make sure cookies were set
+            if (cookieToken and cookieClientID):
+
+                # Authenticate user with token
+                username = self.authenticator.authenticateToken(cookieToken, cookieClientID)
+                    
+                # Make sure username is returned to validate authentication
+                if (username):
+                    authenticated = username
+                    
+            return authenticated
+        
+        
+        # Redirects via JSON object for async js
+        def redirectJSON(self, url):
+            
+            # Write the stringified JSON object w/url
+            self.write(json.dumps({"redirect_url": url}))
+            return 
+            
+            
+        # Write message via JSON
+        def sendMessage(self, message):
+            
+            # Write out the message
+            self.write(json.dumps({"message": message}))
+            return
+        
+    
+    
+    class AccountHandler(AuthenticatedRequestHandler):
+            
+        # Handles an incoming Account related GET request and returns
+        # the requested data in JSON format to the requestor
+        # PARAMETERS:
+        #   authToken: <string> - with token value
+        #   clientID: <string> - with id under which token is stored 
+        # RETURNS to client:
+        #   <JSON data>
+        # 
         def get(self):
             
-            print("WalletHandler GET:", self.request.uri)
-            
-            # Balance requests
-            if (self.request.uri[0:9] == "/balances"):
-                
-                # Create wallet and get data
-                wallet = Wallet("CryptoWal", os.getcwd() + "/Traders/TradeBook.csv")
-                data = wallet.getWalletData()
-                
-                # Send json dump of data
-                self.write(json.dumps(data))
-                
-            # Transactions request
-            elif (self.request.uri[0:13] == "/transactions"):
-                
-                # Create wallet and get transactions data
-                wallet = Wallet("CryptoWal", os.getcwd() + "/Traders/TradeBook.csv")
-                data = wallet.exportTransactions()
-                
-                # Send json dump of data
-                self.write(json.dumps(data))
-                
-            # Ticker request
-            elif (self.request.uri[0:8] == "/tickers"):
-                
-                # Define currency pairs to send
-                currencyPairs = [
-                    CurrencyPairs.BTC_USD,
-                    CurrencyPairs.ETH_USD,
-                    CurrencyPairs.LTC_USD,
-                    CurrencyPairs.ETH_BTC,
-                    CurrencyPairs.LTC_BTC,
-                    CurrencyPairs.ADA_BTC
-                ]
-                 # Initialize wallet with no load ID
-                wallet = Wallet("Ticker", None)
-                latestPrices = wallet.getLatestPriceFromJSON(currencyPairs)
+            # LOGGING
+            print(str(datetime.datetime.now()) + " - AccountHandler GET:", self.request.uri)
+                        
+            # Attempt to authenticate user via cookie token
+            username = self.authenticateToken()
 
-                # Send JSON dump of latestPrices dict
-                self.write(json.dumps(latestPrices))
-                
-            # 404: Not found
-            else:
-                print("404:", self.request.uri)
-                self.write("404")
-                
-                
-        def post(self, data):
-            print("POST")
-            print(data)            
+            # Make sure username is not None, and was successfully authenticated
+            if (username):
+            
+                # Balance requests
+                if (self.request.uri[0:9] == "/balances"):
                     
+                    # Get the account balances dict
+                    accountBalances = self.accountManager.getAccountBalances(username)
+                
+                    # Send json dump of data
+                    self.write(json.dumps(accountBalances))
+                
+                # Transactions request
+                elif (self.request.uri[0:13] == "/transactions"):
+
+                    # Create wallet and get transactions data
+                    accountTransactions = self.accountManager.getAccountTransactions(username)
+
+                    # Send json dump of data
+                    self.write(json.dumps(accountTransactions))
+                
+                # Ticker request
+                elif (self.request.uri[0:8] == "/tickers"):
+
+                    # Define currency pairs to send
+                    currencyPairs = [
+                        CurrencyPairs.BTC_USD,
+                        CurrencyPairs.ETH_USD,
+                        CurrencyPairs.LTC_USD,
+                        CurrencyPairs.ETH_BTC,
+                        CurrencyPairs.LTC_BTC,
+                        CurrencyPairs.ADA_BTC
+                    ]
+                    
+                    # Get latest prices through user's wallet
+                    latestPrices = self.accountManager.getAccountLatestPrices(username)
+
+                    # Send JSON dump of latestPrices dict
+                    self.write(json.dumps(latestPrices))
+
+                # 404: Not found
+                else:
+                    print(str(datetime.datetime.now()) + " - 404:", self.request.uri)
+                    self.write("404")
+                    
+            # Unauthorized, redirect to login   
+            else:
+                self.redirectJSON("/login")
+                
         
         
-    # Handle GET requests for HTML files
+    
+    # Handle GET requests for unprotected HTTP requests (usually HTML files)
+    
+                
+    # Handle login/logout requests
+    class LoginHandler(AuthenticatedRequestHandler):
+        
+        # Define keys expected for registration JSON post request
+        EXPECTED_REGISTRATION_KEYS = ["username", "password", "name", "lastName", "email", "walletName"]
+
+        
+        # Handle POST requests
+        def post(self):
+            
+            print(str(datetime.datetime.now()) + " - POST" + self.request.uri);
+            
+            # Handle registration requests
+            if (self.request.uri[0:9] == "/register"):
+                
+                # Parse the incoming data
+                data = json.loads(self.request.body.decode("utf-8"))
+                
+                print(str(datetime.datetime.now()) + " - Recieved register POST request data:")
+                print(data)
+                
+                # Make sure all expected keys are specfied in data
+                if (Safe.keysInDict(data, self.EXPECTED_REGISTRATION_KEYS)):
+                    
+                    # Define account data
+                    accountData = {
+                        "name": data['name'],
+                        "lastName": data['lastName'],
+                        "username": data['username'],
+                        "email": data['email'],
+                        "walletName": data['walletName']
+                    }
+                    
+                    # Try to create the new account
+                    if (self.accountManager.createNewAccount(accountData)):
+                
+                        # Define credentials object
+                        credentials = {'username': data['username'],
+                                       'password': data['password']}
+                
+                        # Register credentials with authenticator
+                        clientID = self.authenticator.registerCredentials(credentials)
+                        
+                        # Make sure successful
+                        if (clientID):
+                            
+                            # Redirect to login if successful
+                            self.redirectJSON("/login")
+                            return
+                            
+                        else:
+                            msg = "Created account but couldn't register credentials... Uh-oh"
+                            print(str(datetime.datetime.now()) + " - " + msg)
+                            self.writeMessage(msg)
+                            
+                    else:
+                        self.writeMessage("Username or email is already taken.")
+                        return
+                            
+                # Redirect to register via JSON if registration failed
+                self.writeMessage("All fields are mandatory. Make sure you have them all correctly filled.")
+                return
+                
+                
+            # Handle login requests
+            elif (self.request.uri[0:6] == "/login"):
+                
+                # Parse incoming request body
+                data = json.loads(self.request.body.decode("utf-8"))
+                
+                # Make sure expected values are present
+                if (Safe.keysInDict(data, ['username', 'password'])):
+                    
+                    # Define credentials obj
+                    credentials = { 'username': data['username'],
+                                    'password': data['password'] }
+                    
+                    # Attempt to authenticate the user
+                    authToken, clientID = self.authenticator.authenticateCredentials(credentials)
+                    
+                    # Make sure successfully authenticated
+                    if (clientID and authToken):
+                        
+                        # Set secure cookies for authentication
+                        self.set_secure_cookie("client-id", clientID)
+                        self.set_secure_cookie("auth-token", authToken)
+                        
+                        # Redirect to index page on succesful login
+                        self.redirectJSON("/index.html")
+                        return
+                        
+                # If login failed, redirect to login with fail msg
+                self.sendMessage("Login failed!")
+                return
+                        
+                    
+                
+        # Handle GET requests
+        def get(self):
+            
+            print(str(datetime.datetime.now()) + " - GET" + self.request.uri)
+            
+            # Handle login requests
+            if (self.request.uri[0:6] == "/login"):
+                
+                # Send login.html
+                self.render(BASE_PATH + "html/login.html")
+                return
+                
+            
+            # Handle register request
+            elif (self.request.uri[0:9] == "/register"):
+                
+                # Send register html
+                self.render(BASE_PATH + "html/register.html")
+                return
+            
+            # Handle log out requests
+            elif (self.request.uri[0:7] == "/logout"):
+                
+                # Attempt authentication by token
+                if self.authenticateToken():    
+
+                    # Deauth token for future use
+                    self.authenticator.deauthTokenForClientID(self.get_secure_cookie("client-id"))
+
+                    # Clear user cookie
+                    self.set_secure_cookie("auth-token", "")
+                    self.set_secure_cookie("client-id", "")
+                        
+            # Redirect to index page
+            self.redirectJSON("/index.html")
+            return
+        
+        
+        
+                       
+    
+    # For handling files via HTTP requests
     class HTMLHandler(RequestHandler):
+        
+        # Custom RequestHandler initialization hook for subclasses
+        def initialize(self):
+
+            # Define base path for html files 
+            self.BASE_PATH = BASE_PATH
+            self.HTML_BASE_PATH = BASE_PATH + "html/"
         
         # Define get function for handling requests
         def get(self, query):
-            
-            # Define base path for html files 
-            basePath = BASE_PATH + "html/"
-            
-            print("HTMLHandler GET:", query)
-            
 
-            if os.path.exists(basePath + query): 
-                self.render(basePath + query)
+            # Logging
+            print(str(datetime.datetime.now()) + " - HTMLHandler GET:", query)
+
+            # Make sure requested file exists, and render it
+            if os.path.exists(self.HTML_BASE_PATH + query):
+                self.render(self.HTML_BASE_PATH + query)
+                
+            # If query is for favicon, send it
             elif query == "favicon.ico":
-                with open(BASE_PATH + 'resources/favicon.ico', 'rb') as iconFile:
+                with open(self.BASE_PATH + 'resources/favicon.ico', 'rb') as iconFile:
                     self.write(iconFile.read())
+                    
+            # Else, GET is not recognized
             else:
-                print("Unrecognized GET:", self.request.uri)
+                print(str(datetime.datetime.now()) + " - Unrecognized GET:", self.request.uri)
                 self.write("404")
                 
-      
