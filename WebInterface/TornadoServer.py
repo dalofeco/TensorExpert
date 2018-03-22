@@ -54,8 +54,8 @@ class CryptoExpertServer():
                 # Account authentication based 
                 (r'/balances', CryptoExpertServer.AccountHandler),
                 (r'/transactions', CryptoExpertServer.AccountHandler),
-                (r'/newTransaction', CryptoExpertServer.AccountHandler),
                 (r'/tickers', CryptoExpertServer.AccountHandler),
+                (r'/wallet/submitNewTransaction', CryptoExpertServer.AccountHandler),
                 
                 # And a handler for all else (*WARNING: ONLY FOR NOW*)
                 (r'/(.*)', CryptoExpertServer.HTMLHandler),
@@ -139,6 +139,20 @@ class CryptoExpertServer():
             self.write(json.dumps({"message": message}))
             return
         
+        # Write success msg via JSON
+        def sendSuccess(self, success):
+            
+            # Write out msg
+            self.write(json.dumps({"success": success}))
+            return
+        
+        # Write err message via JSON
+        def sendError(self, errMessage):
+            
+            # Write out the error msg
+            self.write(json.dumps({"error": errMessage}))
+            return
+        
     
     
     class AccountHandler(AuthenticatedRequestHandler):
@@ -209,12 +223,52 @@ class CryptoExpertServer():
                 self.redirectJSON("/login")
                 
         
-        
-    
-    # Handle GET requests for unprotected HTTP requests (usually HTML files)
-    
+        # Define expected keys
+        NEW_TX_EXPECTED_KEYS = ["currency", "baseCurrency", "pairPrice",
+                     "baseUSDPrice", "side", "amount", "fee", "exchange"]
                 
-    # Handle login/logout requests
+        # Handle authorized data submission requests
+        def post(self):
+
+            # Logging
+            print(str(datetime.datetime.now()) + " - AccountHandler POST:", self.request.uri)
+            
+            print(self.request.body)
+            
+            # If a new tx request
+            if (self.request.uri == "/wallet/submitNewTransaction"):
+                
+                # Parse body
+                parsedBody = json.loads(self.request.body.decode("utf-8"));
+                
+                # If body is properly parse
+                if (parsedBody):
+                    
+                    # Make sure expected values present
+                    if (Safe.keysInDict(parsedBody, self.NEW_TX_EXPECTED_KEYS)):
+                        
+                        # Authenticate user
+                        username = self.authenticateToken()
+                        
+                        # If auth successful
+                        if (username):
+                        
+                            # Create a new transaction for the user
+                            self.accountManager.createNewTransaction(username, parsedBody)
+                            self.sendSuccess(True)
+                            return
+                            
+                        self.sendError("Unauthenticated")
+                    else:
+                        self.sendError("Insufficient data provided")
+                else:
+                    self.sendError("Invalid data format supplied")
+            else:
+                print("Unrecognized request")
+                self.write("404")
+
+            
+    
     class LoginHandler(AuthenticatedRequestHandler):
         
         # Define keys expected for registration JSON post request
@@ -351,7 +405,7 @@ class CryptoExpertServer():
         
         
                        
-    
+    # Handle GET requests for unprotected HTTP requests (usually HTML files)
     # For handling files via HTTP requests
     class HTMLHandler(RequestHandler):
         

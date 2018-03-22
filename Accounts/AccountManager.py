@@ -55,6 +55,34 @@ class AccountManager():
         # Return success value
         return success
     
+    # Create a new transaction based on the provided details
+    # adding information to the specified account username
+    # 
+    # PARAMETERS:
+    #   txDetails: { <keys in Transaction.NEW_TX_DETAILS> }
+    # RETURNS:
+    #   success: <boolean> - holding success value for creation of tx
+    #
+    def createNewTransaction(self, username, txDetails):
+        
+        # Initialize success to false
+        success = False;
+        
+        # Get account data and add a new transaction
+        account = self._getAccount(username)
+        
+        # Add new transaction to account
+        if (account.addTransaction(txDetails)):
+            
+            # Export new account details
+            newAccountDetails = account.export()
+
+            # Update the account in the database
+            if (self.accountsMongoHelper.updateAccount(newAccountDetails)):
+                success = True
+            
+        return success
+    
     # Gets and returns the dict data for the account 
     # related to the username provided
     #

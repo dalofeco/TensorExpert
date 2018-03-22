@@ -30,6 +30,7 @@ class Wallet():
         self.transactions = []
         self.balances = {}
         self.latestPrices = {}
+        self.portfolioValue = 0
         self.profitUSD = 0
         self.currencyPairs = []
         
@@ -39,15 +40,21 @@ class Wallet():
             
     
     # Adds a transaction to wallet transactions
-    def addTransaction(self, transaction):
+    def addTransaction(self, txData):
         
-        # Make sure transaction is of right type
-        if (not transaction is Transaction):
-            raise Exception("Invalid type for Transaction passed to addTransaction()")
-            sys.exit()
+        # Make sure keys are present
+        if not (Safe.keysInDict(txData, Transaction.EXPECTED_KEYS)):
+            print("Incomplete data request")
+            return False
+        
+        # Create the new tx
+        newTransaction = Transaction(txData)
         
         # Append transaction to transactions array
-        self.transactions.append(transaction)
+        self.transactions.append(newTransaction)
+        
+        return True
+    
             
     # Fetches the latest prices for the currency pairs
     def getLatestPrice(self):
@@ -228,7 +235,7 @@ class Wallet():
         
         
     # Returns Wallet data in object JSON friendly format
-    def getWalletData(self):
+    def export(self):
         
         data = {}
         
@@ -239,6 +246,9 @@ class Wallet():
         for currency, balance in self.balances.items():
             data['balances'][currency] = balance
         data['txCount'] = len(self.transactions)
+        data['transactions'] = []
+        for transaction in self.transactions:
+            data['transactions'].append(transaction.export())
         
         return data
     
@@ -255,6 +265,9 @@ class Wallet():
             transactionData.append(transaction.export())
             
         return transactionData
+    
+        
+    
         
     def output(self):
         

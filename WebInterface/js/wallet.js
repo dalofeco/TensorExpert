@@ -44,7 +44,15 @@ $(document).ready(function() {
 
 var NewTxModal = {}
 
-NewTxModal.selectedCheckbox = "Buy"
+// Initialize defaults
+NewTxModal.baseCurrency = "USD"
+NewTxModal.currency = "BTC"
+NewTxModal.exchange = "GDAX"
+NewTxModal.pairPrice = 0
+NewTxModal.baseUSDPrice = 0
+NewTxModal.amount = 0
+NewTxModal.fee = 0
+NewTxModal.side = "Buy"
 
 
 // Starts a new transaction modal, 
@@ -53,6 +61,9 @@ NewTxModal.startModal = function() {
     
     // Fills in the options inside currency selectors
     NewTxModal.populateSelectors(false)
+    
+    // Set handler for input change on all inputs
+    $("#new-tx-form :input").change(NewTxModal.updateInput)
     
     // Register selector change listener for re-populating selectors
     $("#new-tx-base-currency-selector").change(NewTxModal.populateSelectors)
@@ -72,19 +83,34 @@ NewTxModal.startModal = function() {
 }
 
 
+// Listener for input change events to update local entries
+NewTxModal.updateInput = function(evt) {
+    
+    // Make sure event specified
+    if (evt) {
+        // And type is not checkbox
+        if (evt.type != "checkbox") {
+            // Get the name of field to update from event
+            var inputName = evt.target.name
+
+            // Get the value and set it to NewTxModal variable
+            NewTxModal[inputName] = evt.target.value
+        }
+    }
+}
+
 // Populates currency and base currency 
 // options in the new transaction modal 
 NewTxModal.populateSelectors = function(evt) {
-    
+
     var defaultPair = ""
-    
-    console.log(evt.target)
     
     if (evt) {
         defaultPair = evt.target.value
     } else {
-        // Get the first base pair as the default
-        defaultPair = Object.keys(CURRENCY_PAIRS)[0]
+        
+        // Get the default/currently set 
+        defaultPair = NewTxModal.baseCurrency
         
         // Empty out base currencies
         $("#new-tx-base-currency-selector").empty()
@@ -142,11 +168,54 @@ NewTxModal.checkboxListener = function() {
     // Only allow one selection
     if (this.value == "Buy") {
         $("#tx-sell-side-checkbox").prop('checked', false)
-        NewTxModal.selectedCheckbox = "Buy"
+        NewTxModal.side = "Buy"
     } else {
         $("#tx-buy-side-checkbox").prop('checked', false)
-        NewTxModal.selectedCheckbox = "Sell"
+        NewTxModal.side = "Sell"
     }
+}
+
+NewTxModal.submitNewTransaction = function() { 
+    
+    // Define data as JSON friendly format
+    var data = {
+        "baseCurrency": NewTxModal.baseCurrency,
+        "currency": NewTxModal.currency,
+        "exchange": NewTxModal.exchange,
+        "pairPrice": NewTxModal.pairPrice,
+        "baseUSDPrice": NewTxModal.baseUSDPrice,
+        "amount": NewTxModal.amount,
+        "fee": NewTxModal.fee,
+        "side": NewTxModal.side
+    }
+    
+    console.log("TX DATA to SEND")
+    console.log(data)
+    
+    // Create a POST request to server to submit new tx data
+    $.ajax({
+        type: "POST",
+        url: '/wallet/submitNewTransaction',
+        contentType: "application/json",
+        data: JSON.stringify(data),
+        dataType: "json",
+        success: function(responseText) {
+            // Parse response and make sure proper
+            var responseJSON = JSON.parse(responseText);
+            if (responseJSON) {
+
+                // React based on reply
+                if (responseJSON['success']) {
+                    window.alert("Successfully added new transaction!");
+                } else if (responseJSON['error']) {
+                    window.alert("Error:" + responseJSON['error']);
+                } else {
+                    window.alert("Some weird unknown error occured.");
+                }
+
+            }
+        }
+    });
 }
 
 

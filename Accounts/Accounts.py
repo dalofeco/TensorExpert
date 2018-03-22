@@ -37,10 +37,23 @@ class Account():
         self.lastName = accountDetails['lastName']
         self.email = accountDetails['email']
         self.walletName = accountDetails['walletName']
-        
+
         
         # Create a new wallet
         self.wallet = Wallet(self.walletName)
+        
+    # Adds a new tx to the wallet
+    #
+    # Parameters:
+    #   txData: {}
+    # Returns:
+    #   success: <boolean>
+    #
+    def addTransaction(self, txData):
+        
+        # Add a new transaction
+        return self.wallet.addTransaction(txData)
+        
         
         
     # Get wallet balance and return
@@ -84,7 +97,7 @@ class Account():
             'lastName': self.lastName,
             'email': self.email,
             'walletName': self.walletName,
-            'balances': self.getWalletBalances()
+            'wallet': self.wallet.export()
         }
         
         # Aaand return it
