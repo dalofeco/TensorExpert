@@ -60,7 +60,7 @@ class Agent():
     
     
     def writeTickerJSON(self, data, pair):    
-        with open("WebInterface/tickers/" + self.EXCHANGE + "-" + pair + ".json", 'w') as writeFile:
+        with open("WebInterface/tickers/" + self.EXCHANGE + "-" + pair + ".json", 'w+') as writeFile:
             writeFile.write(json.dumps(data))
             writeFile.close()
             
