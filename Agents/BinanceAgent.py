@@ -29,35 +29,65 @@ class BinanceAgent(Agent):
         # Remove trailing "/"
         feed_url = feed_url[:-1]
         
-        # print("BIN: Connecting to:", feed_url)
+        print(self.timeString() + " [BIN]: Connecting to:", feed_url)
+        
+        # Infinite loop
+        while True:
+            
+            try:
     
-        # Connect websocket 
-        async with websockets.connect(feed_url) as binanceWebsocket:
-            
-            # Send subscription msg
-            await binanceWebsocket.send("Hello World!")
-            
-            print("BIN: Listening..")
-            
-            # Mark as active for looping stop
-            self.active = True
-            
-            # Loop until inactive is flagged
-            while self.active:
+                # Connect websocket 
+                async with websockets.connect(feed_url) as binanceWebsocket:
 
-                # Recieve messages
-                msg = await binanceWebsocket.recv()
+                    # Send subscription msg
+                    # await binanceWebsocket.send("Hello World!")
 
-                self.handleMessage(msg)
+                    print(self.timeString() + " [BIN]: Listening..")
+
+                    # Mark as active for looping stop
+                    self.active = True
+
+                    # Loop until inactive is flagged
+                    while self.active:
+                        
+                        # Try to recieve message but listen for timeout
+                        try:
+
+                            # Recieve messages with 20 sec timeout
+                            msg = await asyncio.wait_for(binanceWebsocket.recv(), timeout=20)
+                            
+                            
+                        # No data in 20 seconds, check connection
+                        except asyncio.TimeoutError:
+                            # Disconnect
+                            self.active = False
+                            break;
+                            
+                        # Got message
+                        else:
+                            
+                            # Handle the message
+                            self.handleMessage(msg)
+                            
+                    # Gracefully sleep 2 seconds on disconnect
+                    time.sleep(2)
+
             
-
+            except Exception as ex:
+                print(ex)
+            
+        
+        
+        
+            
+            
     # Handles message recieved via socket
     def handleMessage(self, msg):
         
         try:
             msg = json.loads(msg)
         except ValueError:
-            print("BIN: Invalid json response recieved: ")
+            print(self.timeString() + " [BIN]: Invalid json response recieved: ")
             print(msg)
             return False
         
@@ -101,14 +131,14 @@ class BinanceAgent(Agent):
                     # Add msg counter
                     self.msgCounter += 1
                                         
-                    print("BIN: Added entry to: " + pair + " - {}".format(tickerDbEntry['price']))
+                    print(self.timeString() + " [BIN]: " + pair + " - {}".format(tickerDbEntry['price']))
                     return True
                 
-            print("BIN: Currency pair not found")
+            print(self.timeString() + " [BIN]: Currency pair not found")
             return False
                     
         else:
-            print("BIN: Stream and Data fields not in socket stream")
+            print(self.timeString() + "[BIN]: Stream and Data fields not in socket stream")
             return False
 
                 

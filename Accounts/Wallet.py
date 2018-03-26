@@ -20,24 +20,43 @@ from Databases.MongoHelper import CryptoTickerMongoHelper
 # Wallet manages a series of transactions and balances, usually for a Trader
 class Wallet():
     
+    # Define expected data to load from
+    EXPECTED_WALLET_KEYS = ["name", "transactions", "balances", "profitUSD", "value", "txCount"]
+    
     # Constructor
-    def __init__(self, walletName, loadFile=None):
+    def __init__(self, walletData=None):
         
-        # Define wallet name
-        self.name = walletName
-        
-        # Initialize transactions array and balance
-        self.transactions = []
-        self.balances = {}
-        self.latestPrices = {}
-        self.portfolioValue = 0
-        self.profitUSD = 0
+        # Define empty before filled by other methods
         self.currencyPairs = []
+        self.latestPrices = {}
+        self.transactions = []
+
         
-        # If load file specified, load transactions from file
-        if (loadFile):
-            self.load(loadFile)
+        # If data is specified, load from defined data
+        if (walletData and Safe.keysInDict(walletData, self.EXPECTED_WALLET_KEYS)):
             
+            # Get data from saved instance dict
+            self.name = walletData['name']
+            self.balances = walletData['balances'];
+            self.portfolioValue = walletData['value']
+            self.txCount = walletData['txCount']
+            self.profitUSD = walletData['profitUSD']
+            
+            # Create objects for transactions and append to wallet txs
+            for transaction in walletData['transactions']:
+                self.transactions.append(Transaction(transaction))
+            
+        # Initialize as a new wallet
+        else:
+            self.name = "New Wallet"
+            self.balances = {}
+            self.portfolioValue = 0
+            self.txCount = 0
+            self.profitUSD = 0
+        
+        # refresh all values
+        self.refresh();
+
     
     # Adds a transaction to wallet transactions
     def addTransaction(self, txData):
@@ -69,8 +88,6 @@ class Wallet():
     
     # Gets latest prices from cached JSON files and returns them            
     def getLatestPriceFromJSON(self):
-
-        self.latestPrices = {}
 
         # Define the path and get the available ticker json files
         path = "WebInterface/tickers/"
@@ -110,7 +127,9 @@ class Wallet():
         self.refreshBalance()
         
         # Get latest prices from JSON (quick)
-        self.getLatestPriceFromJSON(self.currencyPairs)
+        self.getLatestPriceFromJSON()
+        
+        print(self.latestPrices)
         
         # Recalculate profit/cost and value using new balance and prices
         self.refreshProfit()
@@ -126,8 +145,6 @@ class Wallet():
         # Open the file 
         with open(filename, 'r') as csvFile:
             
-            self.transactions = []
-
             # Read each line as dict object with keys as first row headers
             reader = csv.DictReader(csvFile)
 
@@ -163,7 +180,7 @@ class Wallet():
         for transaction in self.transactions:
             
             # Get pair and base currency in uppercase
-            pairCurrency = transaction.pairCurrency.upper()
+            pairCurrency = transaction.currency.upper()
             baseCurrency = transaction.baseCurrency.upper()
             
             # Update or create pair currency entry
@@ -189,6 +206,9 @@ class Wallet():
         
         profitUSD = 0
         portfolioValue = 0
+        
+        if (len(self.transactions) == 0):
+            return;
         
         # For each currency and their balance
         for currency, balance in self.balances.items():

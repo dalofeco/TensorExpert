@@ -63,8 +63,8 @@ class CryptoExpertServer():
 
             # Define the class HTTP server with defined certificates for SSL
             self.http_server = tornado.httpserver.HTTPServer(application, ssl_options={
-                "certfile": self.BASE_PATH + "/crt/ce.crt",
-                "keyfile": self.BASE_PATH + "/crt/ce.key"
+                "certfile": self.BASE_PATH + "/secure/ce.crt",
+                "keyfile": self.BASE_PATH + "/secure/ce.key"
             })
         
 
@@ -135,6 +135,9 @@ class CryptoExpertServer():
         # Write message via JSON
         def sendMessage(self, message):
             
+            # Set header type to JSON
+            self.set_header('Content-Type', 'application/json');
+            
             # Write out the message
             self.write(json.dumps({"message": message}))
             return
@@ -142,12 +145,18 @@ class CryptoExpertServer():
         # Write success msg via JSON
         def sendSuccess(self, success):
             
+            # Set header type to JSON
+            self.set_header('Content-Type', 'application/json');
+            
             # Write out msg
             self.write(json.dumps({"success": success}))
             return
         
         # Write err message via JSON
         def sendError(self, errMessage):
+            
+            # Set header type to JSON
+            self.set_header('Content-Type', 'application/json');
             
             # Write out the error msg
             self.write(json.dumps({"error": errMessage}))

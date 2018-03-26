@@ -199,9 +199,9 @@ NewTxModal.submitNewTransaction = function() {
         contentType: "application/json",
         data: JSON.stringify(data),
         dataType: "json",
-        success: function(responseText) {
+        success: function(responseJSON) {
             // Parse response and make sure proper
-            var responseJSON = JSON.parse(responseText);
+
             if (responseJSON) {
 
                 // React based on reply

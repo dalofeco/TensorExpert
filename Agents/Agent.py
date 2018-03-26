@@ -1,7 +1,7 @@
 import sys, time
 from Databases.MongoHelper import CryptoTickerMongoHelper
 from Databases.Exchanges import Exchanges
-import json
+import datetime, json
 
 class Agent():
     
@@ -63,3 +63,8 @@ class Agent():
         with open("WebInterface/tickers/" + self.EXCHANGE + "-" + pair + ".json", 'w') as writeFile:
             writeFile.write(json.dumps(data))
             writeFile.close()
+            
+            
+    # Returns a time string for logging
+    def timeString(self):
+        return datetime.datetime.today().strftime("(%m/%d/%y - %H:%M:%S)" ) 

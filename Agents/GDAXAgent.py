@@ -84,15 +84,15 @@ class GDAXAgent(Agent):
                     self.mongoHelper.addPriceEntry(tickerDbEntry)
                     
                     # Log message
-                    print(str(tickerDbEntry['timeString']) + "- " + msgObject['product_id'] + ": {}".format(tickerDbEntry['price']))
+                    print(self.timeString() + " [GDX] " + msgObject['product_id'] + ": {}".format(tickerDbEntry['price']))
 
                     
             else:
-                print("GDAX: Ignoring non-ticker message")
+                print(self.timeString() + " [GDX] Ignoring non-ticker message")
                 print(msgObject)
                 
         else:
-            print("GDAX: Message type unknown");
+            print(self.timeString() + " [GDX] Message type unknown");
         
     
 

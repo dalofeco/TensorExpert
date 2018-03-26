@@ -17,8 +17,7 @@ from utils import Safe
 class Account():
     
     # Details every account should have
-    EXPECTED_ACCOUNT_DETAILS = ["username", "name", "lastName", "email", "walletName"]
-    
+    EXPECTED_ACCOUNT_DETAILS = ["username", "name", "lastName", "email", "walletName", "wallet"]
     
     # Constructor method creates an instance of Account
     #
@@ -37,6 +36,7 @@ class Account():
         self.lastName = accountDetails['lastName']
         self.email = accountDetails['email']
         self.walletName = accountDetails['walletName']
+        self.wallet = Wallet(accountDetails['wallet'])
 
         
         # Create a new wallet
@@ -71,7 +71,7 @@ class Account():
     #   transactions: [ { <transaction> } ]
     #    
     def getWalletTransactions(self):
-        return self.wallet.getTransactions()
+        return self.wallet.exportTransactions()
     
     
     # Get the latest prices from wallet and return
