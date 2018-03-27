@@ -304,7 +304,7 @@ Wallet.start = function() {
 Wallet.getBalances = function() {
     
     // Send GET request to get wallet balance data
-    $.get('/wallet', function(responseText) {
+    $.get('/wallet/details', function(responseText) {
         
         // Parse JSON response
         response = JSON.parse(responseText)

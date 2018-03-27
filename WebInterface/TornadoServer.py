@@ -25,6 +25,7 @@ class CryptoExpertServer():
         jsPath = self.BASE_PATH + "js/"
         cssPath = self.BASE_PATH + "css/"
         vendorPath = self.BASE_PATH + "vendor/"
+        resourcesPath = self.BASE_PATH + "resources/"
         
         # Open the cookie secret file
         with open(BASE_PATH + "secure/cookie-secret.json") as secretFile:
@@ -45,25 +46,29 @@ class CryptoExpertServer():
                 (r'/js/(.*)', tornado.web.StaticFileHandler, {"path": jsPath},),
                 (r'/css/(.*)', tornado.web.StaticFileHandler, {"path": cssPath},),
                 (r'/vendor/(.*)', tornado.web.StaticFileHandler, {"path": vendorPath},),
+                (r'/favicon.ico', tornado.web.StaticFileHandler, {"path": resourcesPath},),
                 
                 # Credential login handler
                 (r'/login', CryptoExpertServer.LoginHandler),
                 (r'/logout', CryptoExpertServer.LoginHandler),
                 (r'/register', CryptoExpertServer.LoginHandler),
+                (r'/forgot-password', CryptoExpertServer.LoginHandler),
                 
                 # Account authentication based 
                 (r'/wallet', CryptoExpertServer.AccountHandler),
-                (r'/transactions', CryptoExpertServer.AccountHandler),
-                (r'/tickers', CryptoExpertServer.AccountHandler),
-                (r'/ticker', CryptoExpertServer.AccountHandler),
+                (r'/wallet/details', CryptoExpertServer.AccountHandler),
                 (r'/wallet/submitNewTransaction', CryptoExpertServer.AccountHandler),
                 (r'/wallet/csvTxUpload', CryptoExpertServer.AccountHandler),
+                
+                (r'/transactions', CryptoExpertServer.AccountHandler),
+                (r'/ticker', CryptoExpertServer.AccountHandler),                                (r'/ticker/tickers', CryptoExpertServer.AccountHandler),
+
                 (r'/', CryptoExpertServer.AccountHandler),
-                (r'/index', CryptoExpertServer.AccountHandler),
+                (r'/index.html', CryptoExpertServer.AccountHandler),
                 
                 
                 # And a handler for all else (*WARNING: ONLY FOR NOW*)
-                (r'/(.*)', CryptoExpertServer.HTMLHandler),
+                # (r'/(.*)', CryptoExpertServer.HTMLHandler),
             ], **options)
 
             # Define the class HTTP server with defined certificates for SSL
@@ -113,11 +118,14 @@ class CryptoExpertServer():
             authenticated = False
             
             # Get the cookies with tornado's xhtml escaping
-            cookieToken = tornado.escape.xhtml_escape(self.get_secure_cookie("auth-token"))
-            cookieClientID = tornado.escape.xhtml_escape(self.get_secure_cookie("client-id"))
+            cookieToken = self.get_secure_cookie("auth-token")
+            cookieClientID = self.get_secure_cookie("client-id")
 
             # Make sure cookies were set
             if (cookieToken and cookieClientID):
+                
+                cookieToken = tornado.escape.xhtml_escape(cookieToken)
+                cookieClientID = tornado.escape.xhtml_escape(cookieClientID)
 
                 # Authenticate user with token
                 username = self.authenticator.authenticateToken(cookieToken, cookieClientID)
@@ -210,9 +218,14 @@ class CryptoExpertServer():
                     # Send ticker.html file
                     self.sendHTML("ticker.html")
                     return
+                
+                elif (self.request.uri == "/wallet"):
+                    
+                    self.sendHTML("wallet.html");
+                    return
             
                 # Balance requests
-                elif (self.request.uri == "/wallet"):
+                elif (self.request.uri == "/wallet/details"):
                     
                     # Get the account wallet info
                     walletInfo = self.accountManager.getAccountWalletInfo(username)
@@ -241,7 +254,7 @@ class CryptoExpertServer():
                     return;
                 
                 # Ticker request
-                elif (self.request.uri == "/tickers"):
+                elif (self.request.uri == "/ticker/tickers"):
 
                     # Define currency pairs to send
                     currencyPairs = [
@@ -268,7 +281,7 @@ class CryptoExpertServer():
                     
             # Unauthorized, redirect to login   
             else:
-                self.redirectJSON("/login")
+                self.redirect("/login")
                 return;
                 
         
@@ -459,7 +472,7 @@ class CryptoExpertServer():
                     self.set_secure_cookie("client-id", "")
                         
             # Redirect to index page
-            self.redirectJSON("/index.html")
+            self.redirect("/")
             return
         
         

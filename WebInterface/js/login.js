@@ -4,31 +4,41 @@
 
 */
 
+var submitLogin = function() {
+        
+    // Define form data
+    var formData = { 
+        username: $("#username-input")[0].value,
+        password: $("#password-input")[0].value
+    }
+
+    // JSON stringify for sending
+    formData = JSON.stringify(formData)
+
+    // Send AJAX POST request for login
+    $.ajax({
+        type: "POST",
+        url: "/login",
+        data: formData,
+        dataType: "json",
+        contentType: "application/json",
+        success: responseHandler
+    });
+}
+
 
 $(document).ready(function() {
     
     // Set click listener for login button
-    $("#login-button").on('click', function() {
-        
-        // Define form data
-        var formData = { 
-            username: $("#username-input")[0].value,
-            password: $("#password-input")[0].value
+    //$("#login-button").on('click', submitLogin);
+    
+    // Set listener for enter key press
+    $("#password-input").on('keyup', function(e) {
+        if (e.keyCode == 13) {
+            submitLogin();
         }
-        
-        // JSON stringify for sending
-        formData = JSON.stringify(formData)
-        
-        // Send AJAX POST request for login
-        $.ajax({
-            type: "POST",
-            url: "/login",
-            data: formData,
-            dataType: "json",
-            contentType: "application/json",
-            success: responseHandler
-        });
     });
+    
 });
 
 function responseHandler(result) {

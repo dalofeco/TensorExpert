@@ -11,7 +11,7 @@ Ticker = {}
 Ticker.getTickers = function() {
     
     // Send GET request to get tickers data
-    $.get('/tickers', function(responseText) {
+    $.get('/ticker/tickers', function(responseText) {
         
         // Get balances
         tickerData = JSON.parse(responseText)
