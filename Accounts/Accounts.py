@@ -39,9 +39,6 @@ class Account():
         self.wallet = Wallet(accountDetails['wallet'])
 
         
-        # Create a new wallet
-        self.wallet = Wallet(self.walletName)
-        
     # Adds a new tx to the wallet
     #
     # Parameters:
@@ -53,6 +50,9 @@ class Account():
         
         # Add a new transaction
         return self.wallet.addTransaction(txData)
+    
+    def loadFromCSVData(self, csvData):
+        self.wallet.loadTransactionsFromCSV(csvData);
         
         
         
@@ -63,6 +63,9 @@ class Account():
     #    
     def getWalletBalances(self):
         return self.wallet.getBalances()
+    
+    def exportWalletInfo(self):
+        return self.wallet.export();
         
         
     # Get wallet transactions and return them

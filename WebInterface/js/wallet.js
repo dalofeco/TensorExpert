@@ -233,14 +233,9 @@ LoadCSVModal.startModal = function() {
     $("#upload-csv-button").click(LoadCSVModal.uploadCSVFile)
     
     // Show the modal for uploading csv 
-    $("#csv-upload-modal").modal()
+    $("#load-csv-modal").modal()
 }
 
-LoadCSVModal.submitNewTransaction = function() {
-    
-    
-    
-}
 
 // Upload CSV file, mapped to submit upload button
 LoadCSVModal.uploadCSVFile = function() {
@@ -262,13 +257,17 @@ LoadCSVModal.uploadCSVFile = function() {
             var data = event.target.result
             var filename = $("#tx-csv-file-picker")[0].files[0].name
             
-            $.post('/csv-tx-upload', {
-                data: result,
-                name: filename
-            }, function() {
-                console.log("Successful upload!")
+            $.ajax({
+                type: "POST",
+                url: '/wallet/csvTxUpload',
+                contentType: "text/html",
+                data: data,
+                encType: "multipart/form-data",
+                name: filename,
+                success: function() {
+                    alert("Successful upload!")
+                },
             });
-            
         }
         
     }
@@ -292,30 +291,20 @@ LoadCSVModal.onFilePickerChange = function() {
 
 var Wallet = {}
 Wallet.balances = {}
-Wallet.tickerData = {}
 
 // Function to start a Wallet's normal operation
 Wallet.start = function() {
-    Wallet.getBalances(Wallet.displayBalances)
-    Wallet.getTickers(Wallet.displayTickersTable)
+    Wallet.getBalances()
 }
 
-// Sort data by specified key
-Wallet.sortTickerData = function(data, key) {
-    
-    for (var i = 0; i < data.length; i++) {
-        for (var ii = 0; i < data[i].length; i++) {
-            currencyPair = data[i][ii]
-        }
-    }
-}
+
 
 // Fetches the balances from server and updates them 
 // in the object's variable
-Wallet.getBalances = function(callback) {
+Wallet.getBalances = function() {
     
     // Send GET request to get wallet balance data
-    $.get('/balances', function(responseText) {
+    $.get('/wallet', function(responseText) {
         
         // Parse JSON response
         response = JSON.parse(responseText)
@@ -324,7 +313,7 @@ Wallet.getBalances = function(callback) {
         if (response) {
 
             // Make sure all expected fields are present
-            if (response.hasOwnProperty("balances" && response.hasOwnProperty("profitUSD"))) {
+            if (response.hasOwnProperty("profitUSD")) {
                 if (response.hasOwnProperty("value") && response.hasOwnProperty("name") && response.hasOwnProperty("txCount")) {
                     
                     // Get wallet balances 
@@ -336,7 +325,7 @@ Wallet.getBalances = function(callback) {
                     Wallet.walletName = response['name']
                     Wallet.txCount = response['txCount']
                     
-                    callback()
+                    Wallet.displayBalances()
 
                 } else {
                     console.log("Unexpected data")
@@ -365,24 +354,7 @@ Wallet.displayBalances = function() {
     $("#tx-count").text("TX Count: " + Wallet.txCount.toString()) 
 }
 
-// Fetches the tickers from server and updates them in Wallet
-Wallet.getTickers = function() {
-    
-    // Send GET request to get tickers data
-    $.get('/tickers', function(responseText) {
-        
-        // Get balances
-        Wallet.tickerData = JSON.parse(responseText)
-    })
-}
 
-Wallet.displayTickersTable = function() {
-    // Generate tickers table from response data
-    tickersTable = Wallet.generateTickersTable(Wallet.tickerData)
-
-    // Add to DOM tree
-    $("#wallet-ticker-table").replaceWith(tickersTable)
-}
 
 // Generates an HTML table with balances and returns it
 Wallet.generateBalancesTable = function(balances) {
@@ -452,83 +424,3 @@ Wallet.generateBalancesTable = function(balances) {
     return table    
 }
 
-// Generates HTML table for tickers and returns it
-Wallet.generateTickersTable = function(tickers) {
-    
-    // Get table element
-    var table = document.getElementById("wallet-ticker-table")
-    
-    // Create table body
-    var tableBody = document.createElement("tbody")
-    
-    // Create header row and elements
-    var headerRow = document.createElement("tr")
-    
-    var priceHText = document.createTextNode("Base Price")
-    var exchangeHText = document.createTextNode("Exchange")
-    var currencyPairHText = document.createTextNode("Currency Pair")
-    
-    var priceHCell = document.createElement("th")
-    var exchangeHCell = document.createElement("th")
-    var currencyPairHCell = document.createElement("th")
-    
-    priceHCell.appendChild(priceHText)
-    exchangeHCell.appendChild(exchangeHText)
-    currencyPairHCell.appendChild(currencyPairHText)
-    
-    // Sortable attributes
-    priceHCell.setAttribute("data-field", "Price")
-    priceHCell.setAttribute("data-sortable", true)
-    exchangeHCell.setAttribute("data-field", "Exchange")
-    exchangeHCell.setAttribute("data-sortable", true)
-    currencyPairHCell.setAttribute("data-field", "Currency")
-    currencyPairHCell.setAttribute("data-sortable", true)
-
-    priceHCell.setAttribute('class', 'wallet-ticker-header-cell')
-    exchangeHCell.setAttribute('class', 'wallet-ticker-header-cell')
-    currencyPairHCell.setAttribute('class', 'wallet-ticker-header-cell')
-    
-    headerRow.appendChild(currencyPairHCell)
-    headerRow.appendChild(priceHCell)
-    headerRow.appendChild(exchangeHCell)
-    
-    tableBody.appendChild(headerRow)
-    
-    
-    // For each currency pair, add a new row with its data
-    for (var currencyPair in tickers) {
-
-        row = document.createElement("tr")
-
-        priceTextNode = document.createTextNode(tickers[currencyPair]['price'])
-        exchangeTextNode = document.createTextNode(tickers[currencyPair]['exchange'])
-        currencyPairTextNode = document.createTextNode(currencyPair)
-
-        priceCell = document.createElement("td")
-        exchangeCell = document.createElement("td")
-        currencyPairCell = document.createElement("td")
-
-        priceCell.setAttribute("class", "wallet-ticker-cell")
-        exchangeCell.setAttribute("class", "wallet-ticker-cell")
-        currencyPairCell.setAttribute("class", "wallet-ticker-cell")
-
-        priceCell.appendChild(priceTextNode)
-        exchangeCell.appendChild(exchangeTextNode)
-        currencyPairCell.appendChild(currencyPairTextNode)
-
-        row.appendChild(currencyPairCell)
-        row.appendChild(priceCell)
-        row.appendChild(exchangeCell)
-
-        tableBody.appendChild(row)
-    }
-    
-    // Add body to table
-    table.appendChild(tableBody)
-    
-    // Set additional attributes to table 
-    table.setAttribute("id", "wallet-ticker-table")
-    table.setAttribute("class", "table table-hover")
-    
-    return table
-}

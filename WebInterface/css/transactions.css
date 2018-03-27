@@ -6,3 +6,7 @@
 .transaction-table-cell {
     text-align: center;
 }
+
+.delete-tx-button {
+    background-color: white;
+}

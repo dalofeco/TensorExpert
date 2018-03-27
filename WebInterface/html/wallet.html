@@ -18,9 +18,11 @@
 
         
         <!-- JS Scripts-->
+        <script defer src="https://use.fontawesome.com/releases/v5.0.8/js/all.js" integrity="sha384-SlE991lGASHoBfWbelyBPLsUlwY1GwNDJo3jSJO04KZ33K2bwfV9YBauFfnzvynJ" crossorigin="anonymous"></script>
         <script src="/vendor/jquery/jquery.min.js"></script>
         <script src="/vendor/bootstrap/js/bootstrap.min.js"></script>
         <script src="/js/wallet.js"></script>
+        <script src="/js/transactions.js"></script>
     
     </head>
     <body>
@@ -40,19 +42,21 @@
                 <div class="col-4">
                     <button id="add-tx-button" class="btn btn-primary btn-block">Add Transaction</button>
                     <button id="load-csv-button" class="btn btn-primary btn-block">Load TXs from CSV</button>
+                    <br>
                     <h4 id="usd-profit"></h4>
                     <h4 id="usd-value"></h4>
                     <h4 id="tx-count"></h4>
                 </div>
             </div>
-            <div class="row" id="ticker-title-div">
-                <h4>Ticker</h4>        
+            <div class="row" id="transactions-title-div">
+                <h4>Transactions</h4>        
             </div>
-            <div class="row" id="wallet-ticker-div">
-                <table id="wallet-ticker-table"></table>
-
-            </div>
+            <div id="transactions-table-div"></div>
+            
         </div>
+        
+        
+        
         <!-- NEW TRANSACTION Modal -->
         <div id="new-transaction-modal" class="modal fade" role="dialog">
             <div class="modal-dialog">
@@ -136,25 +140,25 @@
         <div id="load-csv-modal" class="modal fade" role="dialog">
             <div class="modal-dialog">
 
-            <!-- load csv modal content-->
-            <div class="modal-content">
-                <div class="modal-header">
-                    <button type="button" class="close" data-dismiss="modal">&times;</button>
-                    <h4 class="modal-title" id="load-csv-title">Load transactions from CSV</h4>
-                </div>
-                <div class="modal-body" id="login-modal-body">
-                    <div>
-                        <p>Select your CSV file below to upload it and have the CryptoExpert system import them to your wallet.</p>
-                        <label for="csv-file-picker">Upload CSV</label>
-                        <input name="tx-csv-file" type="file" id="tx-csv-file-picker" accept=".csv">
+                <!-- load csv modal content-->
+                <div class="modal-content">
+                    <div class="modal-header">
+                        <button type="button" class="close" data-dismiss="modal">&times;</button>
+                        <h4 class="modal-title" id="load-csv-title">Load transactions from CSV</h4>
                     </div>
-                    <div>
-                        <button>Submit</button>
-                    </div>
-                </div>
-                <div class="modal-footer" id="load-csv-footer">
-                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
-                </div>
+                    <form enctype="multipart/form-data" action="/wallet/csvTxUpload" method="post">
+                        <div class="modal-body" id="login-modal-body">
+                            <div>
+                                <p>Select your CSV file below to upload it and have the CryptoExpert system import them to your wallet.</p>
+                                <label for="tx-csv-file-picker">Upload CSV</label>
+                                <input name="tx-csv-file" type="file" id="tx-csv-file-picker" accept=".csv">
+                            </div>
+                        </div>
+                        <div class="modal-footer" id="load-csv-footer">
+                            <button type="submit" id="upload-csv-button" class="btn btn-default" data-dismiss="modal">Submit</button>
+                            <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                        </div>
+                    </form>
                 </div>
             </div>
         </div>  

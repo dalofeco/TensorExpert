@@ -52,10 +52,15 @@ class CryptoExpertServer():
                 (r'/register', CryptoExpertServer.LoginHandler),
                 
                 # Account authentication based 
-                (r'/balances', CryptoExpertServer.AccountHandler),
+                (r'/wallet', CryptoExpertServer.AccountHandler),
                 (r'/transactions', CryptoExpertServer.AccountHandler),
                 (r'/tickers', CryptoExpertServer.AccountHandler),
+                (r'/ticker', CryptoExpertServer.AccountHandler),
                 (r'/wallet/submitNewTransaction', CryptoExpertServer.AccountHandler),
+                (r'/wallet/csvTxUpload', CryptoExpertServer.AccountHandler),
+                (r'/', CryptoExpertServer.AccountHandler),
+                (r'/index', CryptoExpertServer.AccountHandler),
+                
                 
                 # And a handler for all else (*WARNING: ONLY FOR NOW*)
                 (r'/(.*)', CryptoExpertServer.HTMLHandler),
@@ -123,6 +128,14 @@ class CryptoExpertServer():
                     
             return authenticated
         
+        # Sends the defined HTML file from html dir
+        def sendHTML(self, filename):
+            
+            # Make sure requested file exists, and render it
+            if os.path.exists(BASE_PATH + "html/" + filename):
+                self.render(BASE_PATH + "html/" + filename)
+            
+        
         
         # Redirects via JSON object for async js
         def redirectJSON(self, url):
@@ -184,27 +197,51 @@ class CryptoExpertServer():
 
             # Make sure username is not None, and was successfully authenticated
             if (username):
+                
+                # Index html request
+                if (self.request.uri[0:6] == "/index" or self.request.uri == "/"):
+                    
+                    # Send index.html file
+                    self.sendHTML("index.html")
+                    return
+                
+                elif (self.request.uri == "/ticker"):
+                    
+                    # Send ticker.html file
+                    self.sendHTML("ticker.html")
+                    return
             
                 # Balance requests
-                if (self.request.uri[0:9] == "/balances"):
+                elif (self.request.uri == "/wallet"):
                     
-                    # Get the account balances dict
-                    accountBalances = self.accountManager.getAccountBalances(username)
+                    # Get the account wallet info
+                    walletInfo = self.accountManager.getAccountWalletInfo(username)
+                    
+                    response = {
+                        "profitUSD": walletInfo["profitUSD"],
+                        "balances": walletInfo["balances"],
+                        "value": walletInfo["value"],
+                        "name": walletInfo["name"],
+                        "txCount": walletInfo["txCount"]
+                    }
+                    
                 
                     # Send json dump of data
-                    self.write(json.dumps(accountBalances))
+                    self.write(json.dumps(response))
+                    return;
                 
                 # Transactions request
-                elif (self.request.uri[0:13] == "/transactions"):
+                elif (self.request.uri == "/transactions"):
 
                     # Create wallet and get transactions data
                     accountTransactions = self.accountManager.getAccountTransactions(username)
 
                     # Send json dump of data
                     self.write(json.dumps(accountTransactions))
+                    return;
                 
                 # Ticker request
-                elif (self.request.uri[0:8] == "/tickers"):
+                elif (self.request.uri == "/tickers"):
 
                     # Define currency pairs to send
                     currencyPairs = [
@@ -221,15 +258,18 @@ class CryptoExpertServer():
 
                     # Send JSON dump of latestPrices dict
                     self.write(json.dumps(latestPrices))
+                    return;
 
                 # 404: Not found
                 else:
                     print(str(datetime.datetime.now()) + " - 404:", self.request.uri)
                     self.write("404")
+                    return;
                     
             # Unauthorized, redirect to login   
             else:
                 self.redirectJSON("/login")
+                return;
                 
         
         # Define expected keys
@@ -242,39 +282,50 @@ class CryptoExpertServer():
             # Logging
             print(str(datetime.datetime.now()) + " - AccountHandler POST:", self.request.uri)
             
-            print(self.request.body)
+            # Authenticate user
+            username = self.authenticateToken()
+
+            # If auth successful
+            if (username):
             
-            # If a new tx request
-            if (self.request.uri == "/wallet/submitNewTransaction"):
-                
-                # Parse body
-                parsedBody = json.loads(self.request.body.decode("utf-8"));
-                
-                # If body is properly parse
-                if (parsedBody):
-                    
-                    # Make sure expected values present
-                    if (Safe.keysInDict(parsedBody, self.NEW_TX_EXPECTED_KEYS)):
-                        
-                        # Authenticate user
-                        username = self.authenticateToken()
-                        
-                        # If auth successful
-                        if (username):
-                        
+                # If a new tx request
+                if (self.request.uri == "/wallet/submitNewTransaction"):
+
+                    # Parse body
+                    parsedBody = json.loads(self.request.body.decode("utf-8"));
+
+                    # If body is properly parse
+                    if (parsedBody):
+
+                        # Make sure expected values present
+                        if (Safe.keysInDict(parsedBody, self.NEW_TX_EXPECTED_KEYS)):
+
                             # Create a new transaction for the user
                             self.accountManager.createNewTransaction(username, parsedBody)
                             self.sendSuccess(True)
                             return
-                            
-                        self.sendError("Unauthenticated")
+
+                        else:
+                            self.sendError("Insufficient data provided")
                     else:
-                        self.sendError("Insufficient data provided")
+                        self.sendError("Invalid data format supplied")
+
+                elif self.request.uri == "/wallet/csvTxUpload":
+                    print("Recieved CSV:")
+                    
+                    csvData = self.request.body.decode();
+                    self.accountManager.addCSVTransactions(username, csvData);
+                    self.sendSuccess(True)
+                    return
+
                 else:
-                    self.sendError("Invalid data format supplied")
+                    print("Unrecognized request")
+                    print(self.request.uri)
+                    self.write("404")
+            
+            # Unauthenticated
             else:
-                print("Unrecognized request")
-                self.write("404")
+                self.sendError("Unauthenticated")
 
             
     
@@ -401,7 +452,7 @@ class CryptoExpertServer():
                 if self.authenticateToken():    
 
                     # Deauth token for future use
-                    self.authenticator.deauthTokenForClientID(self.get_secure_cookie("client-id"))
+                    self.authenticator.deauthToken(self.get_secure_cookie("client-id"))
 
                     # Clear user cookie
                     self.set_secure_cookie("auth-token", "")

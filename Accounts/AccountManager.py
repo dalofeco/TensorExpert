@@ -83,6 +83,31 @@ class AccountManager():
             
         return success
     
+    
+    # Adds CSV file data to transactions in wallet for specified
+    # user account
+    #
+    # PARAMETERS:
+    #   username: <string> - contains username
+    #   csvData: <string> - csv file data
+    #
+    # RETURNS:
+    #   success: <boolean>
+    #
+    def addCSVTransactions(self, username, csvData):
+        
+        success = False
+        
+        account = self._getAccount(username)
+        if (account):
+            account.loadFromCSVData(csvData)
+        
+            # Update account details in DB
+            if (self.accountsMongoHelper.updateAccount(account.export())):
+                success = True
+    
+        return success
+    
     # Gets and returns the dict data for the account 
     # related to the username provided
     #
@@ -108,7 +133,11 @@ class AccountManager():
     def getAccountBalances(self, username):
         
         # Get account wallet balances and return
-        wallet = self._getAccount(username).getWalletBalances()
+        return self._getAccount(username).getWalletBalances()
+    
+    def getAccountWalletInfo(self, username):
+        
+        return self._getAccount(username).exportWalletInfo()
     
     
     # Gets the transactions for the specified username belonging to

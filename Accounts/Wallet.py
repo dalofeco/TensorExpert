@@ -122,6 +122,7 @@ class Wallet():
         self.loadTransactionsFromCSV(filename)
         self.refresh()
         
+    # Refresh wallet values, including prices/profits/balances
     def refresh(self):
         # Refresh balance from transactions
         self.refreshBalance()
@@ -129,46 +130,37 @@ class Wallet():
         # Get latest prices from JSON (quick)
         self.getLatestPriceFromJSON()
         
-        print(self.latestPrices)
-        
         # Recalculate profit/cost and value using new balance and prices
         self.refreshProfit()
     
     # Returns an array of transactions
-    def loadTransactionsFromCSV(self, filename):
-
-        # Make sure file exists
-        if not os.path.exists(filename):
-            raise FileNotFoundError("File provided to load from csv does not exist.")
-            sys.exit()
-
-        # Open the file 
-        with open(filename, 'r') as csvFile:
+    def loadTransactionsFromCSV(self, csvFile):
             
-            # Read each line as dict object with keys as first row headers
-            reader = csv.DictReader(csvFile)
+        # Read each line as dict object with keys as first row headers
+        reader = csv.DictReader(csvFile.splitlines(), delimiter=",", quotechar='"')
 
-            # Count line numbers
-            lineNumber = 1
+        # Count line numbers
+        lineNumber = 1
+        
+        #print(reader)
 
-            # Iterate through every line in csv file 
-            for line in reader:
+        # Iterate through every line in csv file 
+        for line in reader:
+            
+            # Make sure expected keys are in line dict
+            if (Safe.keysInDict(line, Transaction.EXPECTED_KEYS)):
 
-                # Make sure expected keys are in line dict
-                if (Safe.keysInDict(line, Transaction.EXPECTED_KEYS)):
+                # Add new transaction with details to class transactions array
+                self.transactions.append(Transaction(line))
 
-                    # Add new transaction with details to class transactions array
-                    self.transactions.append(Transaction(line))
+            # Not all expected values, print msg
+            else:
+                print("Did not find all keys, ignoring line #{0}".format(lineNumber))
 
-                # Not all expected values, print msg
-                else:
-                    print("Did not find all keys, ignoring line #{0}", lineNumber)
+            # Update line number counter
+            lineNumber += 1
 
-                # Update line number counter
-                lineNumber += 1
-
-            # Close the csvFile
-            csvFile.close()
+        
     
     # Updates the balances from all transactions
     def refreshBalance(self):

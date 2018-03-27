@@ -24,35 +24,18 @@
     border-width: 1;
 }
 
-/* Wallet Ticker Table Options */
+/* Transactions Table */
 
-#wallet-ticker-table {
-    width: 96%;
-    border-width: 2;
-    border-style: solid;
-    margin: 1% auto;
-}
-
-.wallet-ticker-header-cell {
-    text-align: center;
-}
-
-.wallet-ticker-cell {
-    text-align: center;
-    border-style: dashed;
-    border-width: 1;
-}
-
-#wallet-ticker-div {
+#transactions-table-div {
     border-top-style: solid;
 }
 
-#ticker-title-div {
+#transactions-title-div {
     margin-top: 2%;
     padding-left: 3%;
 }
 
-/* Other wallet customizations for labels and stuff */
+/* Other wallet customizations for labels and stuff 
 
 #wallet-name {
     text-align: center

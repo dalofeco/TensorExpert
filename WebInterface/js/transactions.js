@@ -23,7 +23,7 @@ function getTransactions() {
         response = JSON.parse(responseText)
         
         table = generateTransactionsTable(response)
-        $("#transactions-div").append(table)
+        $("#transactions-table-div").append(table)
              
     });
     
@@ -32,7 +32,7 @@ function getTransactions() {
 // Generates an HTML table with transactions and returns it
 function generateTransactionsTable(transactions) {
     
-    var keys = ["Time", "Pair Currency", "Base Currency", "Side", "Amount", "Pair Price", "Base Cost", "Pair Price (USD)", "Base Price (USD)", "Fee (USD)", "Total USD Cost", "Exchange"]
+    var headers = ["Time", "Pair Currency", "Base Currency", "Side", "Amount", "Pair Price", "Base Cost", "Pair Price (USD)", "Base Price (USD)", "Fee (USD)", "Total USD Cost", "Exchange"];
     
     // Create table elements
     var table = document.createElement("table")
@@ -41,9 +41,12 @@ function generateTransactionsTable(transactions) {
     // Create and add first row of headers
     var headerRow = document.createElement("tr")
     
+    var deleteCell = document.createElement("th");
+    headerRow.appendChild(deleteCell);
+    
     // Iterate through each key
-    for (var i = 0; i < keys.length; i++) {
-        var cellText = document.createTextNode(keys[i])
+    for (var i = 0; i < headers.length; i++) {
+        var cellText = document.createTextNode(headers[i])
         var cell = document.createElement("th")
         
         cell.appendChild(cellText)
@@ -60,15 +63,26 @@ function generateTransactionsTable(transactions) {
     for (var i = 0; i < transactions.length; i++) {
         var row = document.createElement("tr")
         
+        var deleteIcon = document.createElement("i")
+        deleteIcon.setAttribute("class", "fas fa-trash-alt")
+        
+        var deleteButton = document.createElement("button");
+        deleteButton.setAttribute("class", "btn btn-default btn-sm delete-tx-button")
+        deleteButton.appendChild(deleteIcon)
+        
+        var deleteCell = document.createElement("td");
+        deleteCell.appendChild(deleteButton);
+        row.appendChild(deleteCell);
+        
         var timeTextNode = document.createTextNode(transactions[i]['time'])
-        var pairCurrencyNode = document.createTextNode(transactions[i]['pairCurrency'])
+        var pairCurrencyNode = document.createTextNode(transactions[i]['currency'])
         var baseCurrencyNode = document.createTextNode(transactions[i]['baseCurrency'])
         var sideNode = document.createTextNode(transactions[i]['side'])
         var amountNode = document.createTextNode(transactions[i]['amount'])
         var pairPriceNode = document.createTextNode(transactions[i]['pairPrice'])
         var baseCostTextNode = document.createTextNode(transactions[i]['baseCost'])
         var pairUSDPriceNode = document.createTextNode(transactions[i]['pairUSDPrice'])
-        var baseUSDPriceNode = document.createTextNode(transactions[i]['baseUSDValue'])
+        var baseUSDPriceNode = document.createTextNode(transactions[i]['baseUSDPrice'])
         var feeNode = document.createTextNode(transactions[i]['fee'])
         var usdCostNode = document.createTextNode(transactions[i]['usdCost'])
         var exchangeNode = document.createTextNode(transactions[i]['exchange'])
@@ -112,6 +126,7 @@ function generateTransactionsTable(transactions) {
         usdCostCell.appendChild(usdCostNode)
         exchangeCell.appendChild(exchangeNode)
                 
+        
         row.appendChild(timeCell)
         row.appendChild(pairCurrencyCell)
         row.appendChild(baseCurrencyCell)
