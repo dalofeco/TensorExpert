@@ -12,7 +12,7 @@ import hashlib
 import os, sys
 import base64
 
-from Databases.MongoHelper import AuthMongoHelper
+from Databases.AuthMongoHelper import AuthMongoHelper
 from utils import Safe
 
 # Authenticator class responsible for all user authentication 

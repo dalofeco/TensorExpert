@@ -4,8 +4,8 @@ import os, sys
 import base64, json
 import datetime
 
-from Databases.Exchanges import Exchanges
 from Databases import CurrencyPairs
+from Databases.Exchanges import Exchanges
 from Accounts.AccountManager import AccountManager
 from Authenticator.Authenticator import Authenticator
 from utils import Safe

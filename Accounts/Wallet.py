@@ -15,7 +15,7 @@ import re
 
 from utils import Safe
 from Accounts.Transaction import Transaction
-from Databases.MongoHelper import CryptoTickerMongoHelper
+from Databases.CryptoMongoHelper import CryptoMongoHelper
 
 # Wallet manages a series of transactions and balances, usually for a Trader
 class Wallet():
@@ -79,7 +79,7 @@ class Wallet():
     def getLatestPrice(self):
         
         # Initialize mongo helper
-        mongoHelper = CryptoTickerMongoHelper(self.currencyPairs)
+        mongoHelper = CryptoMongoHelper(self.currencyPairs)
         
         # Fetch latest prices
         self.latestPrices = mongoHelper.getLastPrice(self.currencyPairs)
