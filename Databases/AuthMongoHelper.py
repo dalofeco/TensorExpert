@@ -9,7 +9,6 @@ March 2018
 '''
 
 import time, sys
-from pymongo import MongoClient
 from Databases.Exchanges import Exchanges  
 from Databases.MongoHelper import MongoHelper
 from utils import Safe
@@ -25,15 +24,14 @@ class AuthMongoHelper(MongoHelper):
     # Constructor
     def __init__(self):
         
-        # Initialize MongoClient
-        self._client = MongoClient(self.MONGO_HOST, self.MONGO_PORT)
-
-        # Get the database and collections from mongo
-        self._db = self._client[self._ACCOUNTS_DB_NAME];
-        self._collection = self._db[self._AUTH_COLLECTION_NAME]
+        # Connect the database and define:
+        self.connectDatabase(self._ACCOUNTS_DB_NAME, self._AUTH_COLLECTION_NAME)
+        #   self.client
+        #   self.db
+        #   self.collection
         
         # Create index for client ID for performant queries
-        #self._collection.createIndex("clientID", 1)
+        #self.collection.createIndex("clientID", 1)
         
     
     # Adds the credentials entry in the database for
@@ -57,13 +55,13 @@ class AuthMongoHelper(MongoHelper):
             query = {'username': credentials['username']}
             
             # Try to find an entry in the database
-            credentialsCursor = self._collection.find_one(query)
+            credentialsCursor = self.collection.find_one(query)
 
             # Make sure no entry was found
             if not (credentialsCursor):
 
                 # Store the credentials
-                self._collection.insert_one(credentials)
+                self.collection.insert_one(credentials)
                 
                 # Mark success
                 success = True
@@ -93,7 +91,7 @@ class AuthMongoHelper(MongoHelper):
         success = False
         
         # Attempt deletion and get results
-        result = self._collection.delete_one({'clientID': clientID})
+        result = self.collection.delete_one({'clientID': clientID})
         
         # Make sure one was deleted as expected
         if (result.deleted_count == 1):
@@ -123,13 +121,13 @@ class AuthMongoHelper(MongoHelper):
             clientID = credentials['clientID']
                 
             # Find the existing entry for the client id
-            credentialsEntry = self._collection.find({'clientID': clientID}).limit(1)
+            credentialsEntry = self.collection.find({'clientID': clientID}).limit(1)
                 
             # Make sure the entry was found
             if (credentialsEntry):
                     
                 # Replace it with the new credentials information
-                self._collection.find_one_and_replace({'clientID': clientID}, credentials)
+                self.collection.find_one_and_replace({'clientID': clientID}, credentials)
                 success = True
             
             # ClientID does not have a credentials entry that exists in the db
@@ -155,7 +153,7 @@ class AuthMongoHelper(MongoHelper):
         success = False
             
         # Get the credential entry
-        credentialEntry = self._collection.find_one({'clientID': clientID})
+        credentialEntry = self.collection.find_one({'clientID': clientID})
 
         # Verify that an entry was found
         if (credentialEntry):
@@ -164,7 +162,7 @@ class AuthMongoHelper(MongoHelper):
             credentialEntry['token'] = authToken
         
             # Find it and replace it
-            self._collection.find_one_and_replace({'clientID': clientID}, credentialEntry)
+            self.collection.find_one_and_replace({'clientID': clientID}, credentialEntry)
             
         else:
             print("registerAuthToken(): No entry found for supplied clientID to register token")
@@ -182,7 +180,7 @@ class AuthMongoHelper(MongoHelper):
         success = False
             
         # Get the credential entry
-        credentialEntry = self._collection.find_one({'clientID': clientID})
+        credentialEntry = self.collection.find_one({'clientID': clientID})
 
         # Verify that an entry was found
         if (credentialEntry):
@@ -191,7 +189,7 @@ class AuthMongoHelper(MongoHelper):
             credentialEntry['token'] = ""
         
             # Find it and replace it
-            self._collection.find_one_and_replace({'clientID': clientID}, credentialEntry)
+            self.collection.find_one_and_replace({'clientID': clientID}, credentialEntry)
             
         else:
             print("unregisterAuthToken(): No entry found for supplied clientID to unregister token")
@@ -217,7 +215,7 @@ class AuthMongoHelper(MongoHelper):
         if (isinstance(clientID, str)):
             
             # Find the account entry for the specified clientID
-            accountEntry = self._collection.find_one({'clientID': clientID})
+            accountEntry = self.collection.find_one({'clientID': clientID})
             
         # If client id is not a string, raise exception
         else:
@@ -245,7 +243,7 @@ class AuthMongoHelper(MongoHelper):
         if (isinstance(username, str)):
             
             # Find the account entry for the specified clientID
-            accountEntry = self._collection.find_one({'username': username })
+            accountEntry = self.collection.find_one({'username': username })
             
         # If client id is not a string, raise exception
         else:

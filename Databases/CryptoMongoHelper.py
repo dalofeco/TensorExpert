@@ -7,7 +7,7 @@ within the CryptoPrices MongoDB instance. Contains helpers for accessing Crypto 
 March 2018
 '''
 
-import time, sys
+import time
 from pymongo import MongoClient
 from Databases.Exchanges import Exchanges  
 from Databases.MongoHelper import MongoHelper
@@ -35,37 +35,10 @@ class CryptoMongoHelper(MongoHelper):
     # Constructor for creating an instance of CryptoTickerMongoHelper
     # Initializes a connection to the MongoDB server 
     #
-    # PAREMETERS:
-    #   currencyPairs: [] array of string constants defined in Databases.CurrencyPairs
-    #
-    def __init__(self, currencyPairs):
+    def __init__(self):
         
-        # Initialize empty currency pairs
-        self.currencyPairs = []
-
-        # Check all exchanges
-        for exchange in Exchanges:
-            
-            # Check all currency pairs
-            for currencyPair in currencyPairs:
-            
-                # Make sure currency pair is supported by exchange
-                if (currencyPair in Exchanges[exchange]['currencyPairs']):
-                    
-                    # Make sure not adding duplicate to currency pairs
-                    if not (currencyPair in self.currencyPairs):
-                        self.currencyPairs.append(currencyPair)
-        
-        # Make sure at least one currency pair is added 
-        if (len(self.currencyPairs) == 0):
-            raise Exception("No acceptable currency pairs found for CryptoTickerMongoHelper")
-        
-        # Initialize MongoClient
-        self._client = MongoClient(self.MONGO_HOST, self.MONGO_PORT)
-
-        # Get the database from mongo
-        self._db = self._client[self._TICKER_DB_NAME];
-                                  
+        # Initialize all db and collection objects
+        self.connectDatabase(self._TICKER_DB_NAME, None)
     
     # Gets the last N price updates for each currencyPair
     # by querying the database and skipping the rest
@@ -73,6 +46,8 @@ class CryptoMongoHelper(MongoHelper):
     # PARAMETERS:
     #   currencyPairs: [] array of string constants defined in Databases.CurrencyPairs
     #   N: integer defining the last number of prices to fetch
+    # RETURNS:
+    #   prices - { <currencyPair> : { <entry_data> } }
     #
     def getLastNPrices(self, currencyPairs, N):
         
@@ -83,7 +58,7 @@ class CryptoMongoHelper(MongoHelper):
         startTime = time.time()
         
         # Get all names for collections (equal to currency pair names)
-        collectionNames = self._db.collection_names()
+        collectionNames = self.db.collection_names()
         
         # Iterate through all supplied currency pairs
         for currencyPair in currencyPairs:
@@ -92,7 +67,7 @@ class CryptoMongoHelper(MongoHelper):
             if (currencyPair in collectionNames):
                 
                 # Get collection for currency pair
-                collection = self._db[currencyPair]
+                collection = self.db[currencyPair]
                 
                 # Get last N prices and add to prices object
                 prices[currencyPair] = list(collection.find().skip(collection.count() - N))
@@ -108,24 +83,27 @@ class CryptoMongoHelper(MongoHelper):
                 
         return prices
                 
-    # Gets prices for the last number seconds provided
+    # Gets prices for the defined interval in seconds provided
     # as a parameter for the currency pairs supplied
     #
     # PARAMETERS:
     #   currencyPairs: [] array of string constants defined in Databases.CurrencyPairs
-    #   seconds: integer defining the number of seconds to look back in time for prices
+    #   interval - (<number>, <number>): startTime, endTime in seconds for time for prices
     #
-    def getLastSecondsPrices(self, currencyPairs, seconds):
+    # RETURNS:
+    #   prices - { <currencyPair> : {<entry_data>} }
+    #
+    def getIntervalPrices(self, currencyPairs, interval):
         
         # Intialize empty prices dict
         prices = {}
         
         # Get existing collection names
-        collectionNames = self._db.collection_names()
+        collectionNames = self.db.collection_names()
         
         # Get current time and subtract lookback seconds for start time
-        currentTime = time.time()
-        startTime = currentTime-seconds
+        endTime = interval[1]
+        startTime = interval[0]
         
         # Iterate through each currency pair
         for currencyPair in currencyPairs:
@@ -134,14 +112,11 @@ class CryptoMongoHelper(MongoHelper):
             if currencyPair in collectionNames:
         
                 # Get the collection
-                collection = self._db[currencyPair]
+                collection = self.db[currencyPair]
                 
                 # Return items in defined time range
-                prices[currencyPair] = collection.find({"time": {'$gt': startTime, '$lt': currentTime}})
+                prices[currencyPair] = collection.find({"time": {'$gt': startTime, '$lt': endTime}})
 
-        # Performance metrics logging
-        print("Got prices for {0} currencies in the last {1} seconds in {2} seconds.".format(len(currencyPairs), seconds, time.time()-startTime))
-        
         return prices
             
                           
@@ -150,6 +125,9 @@ class CryptoMongoHelper(MongoHelper):
     #
     # PARAMETERS:
     #   currencyPairs: [] array of string constants defined in Databases.CurrencyPairs
+    # RETURNS:
+    #   prices: {<currencyPair> : { <entry_data } }
+    #
     def getLastPrice(self, currencyPairs):
         
         # Initialize empty prices dict

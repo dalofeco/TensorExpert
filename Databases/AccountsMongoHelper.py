@@ -27,15 +27,15 @@ class AccountsMongoHelper(MongoHelper):
     # and connects it to the database
     def __init__(self):
         
-        # Initialize MongoClient
-        self._client = MongoClient(self.MONGO_HOST, self.MONGO_PORT)
-        
-        # Get the database and collections from mongo
-        self._db = self._client[self._ACCOUNTS_DB_NAME];
-        self._collection = self._db[self._ACCOUNT_DATA_COLLECTION_NAME]
+        # Connect the database 
+        self.connectDatabase(self._ACCOUNTS_DB_NAME, self._ACCOUNT_DATA_COLLECTION_NAME)
+        # initializes:
+        #   self.client
+        #   self.db
+        #   self.collection
         
         # Create username index for performant queries
-        # self._collection.createIndex({"username": 1})
+        # self.collection.createIndex({"username": 1})
         
         
     # Adds a new account to the accounts collection in the
@@ -55,7 +55,7 @@ class AccountsMongoHelper(MongoHelper):
         if (Safe.keysInDict(accountDetails, self.EXPECTED_ACCOUNT_DETAILS)):
 
             # If there already exists an entry with the same username
-            if (self._collection.find_one({'username': accountDetails['username']})):
+            if (self.collection.find_one({'username': accountDetails['username']})):
 
                 print("addAccount(): Account already exists")
 
@@ -63,7 +63,7 @@ class AccountsMongoHelper(MongoHelper):
             elif (Safe.keysInDict(accountDetails, self.EXPECTED_ACCOUNT_DETAILS)):
 
                 # Add to accounts collection in db and mark success
-                self._collection.insert_one(accountDetails)
+                self.collection.insert_one(accountDetails)
                 success = True
 
             # DEBUGGING LOGGING
@@ -93,7 +93,7 @@ class AccountsMongoHelper(MongoHelper):
             query = {'username': accountDetails['username']}
 
             # If there already exists an entry with the same username
-            if not (self._collection.find(query).limit(1)):
+            if not (self.collection.find(query).limit(1)):
 
                 print("updateAccount(): Account does not exist")
 
@@ -101,7 +101,7 @@ class AccountsMongoHelper(MongoHelper):
             elif (Safe.keysInDict(accountDetails, self.EXPECTED_ACCOUNT_DETAILS)):
 
                 # Replace account details in collection and mark success
-                self._collection.find_one_and_replace(query, accountDetails)
+                self.collection.find_one_and_replace(query, accountDetails)
                 success = True
 
             # DEBUGGING LOGGING
@@ -126,7 +126,7 @@ class AccountsMongoHelper(MongoHelper):
         account = None
         
         # Find entry for username
-        accountEntry = self._collection.find_one({'username': username})
+        accountEntry = self.collection.find_one({'username': username})
         
         # Make sure the account entry was found
         if (accountEntry):
@@ -149,7 +149,7 @@ class AccountsMongoHelper(MongoHelper):
         
         accounts = {}
         
-        accountEntries = self._collection.find()
+        accountEntries = self.collection.find()
         
         # Iterate through all entries
         for accountEntry in accountEntries:

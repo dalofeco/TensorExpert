@@ -13,15 +13,18 @@
         <!-- Custom styles for this template-->
         <link href="/vendor/sb-admin/css/sb-admin.css" rel="stylesheet">
         
-        <link href="/css/ticker.css" rel="stylesheet">
+        <link href="/css/chart.css" rel="stylesheet">
+        
         
         <!-- JS Scripts-->
 
         <script src="/vendor/jquery/jquery.min.js"></script>
-        <script src="/js/ticker.js"></script>
 
         <script src="/vendor/bootstrap/js/bootstrap.min.js"></script>
-    
+        
+        <script src="/vendor/chart.js/Chart.bundle.min.js"></script>
+        
+        <script src="/js/cryptoChart.js"></script>
     </head>
     <body>        
         <div id="content-container-fluid" class="container-fluid">
@@ -35,7 +38,7 @@
             
             
             <div class="row" id="chart-div">
-                <canvas id="currency-chart-canvas"></canvas>
+                <canvas width="94%" id="currency-chart-canvas"></canvas>
             </div>
         </div>
     </body>

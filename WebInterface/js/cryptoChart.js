@@ -1,48 +1,99 @@
+/* 
+    Yeah, document this properly... #TODO
+*/
+
 
 $(document).ready(function() {
     
-    var ctx = document.getElementById("crypt-chart-canvas").getContext("2d");
+    CryptoChart.fetchCryptoPrices()
     
+})
+
+var CryptoChart = {}
+
+CryptoChart.fetchCryptoPrices = function() {
+    
+    $.ajax({
+        type: "GET",
+        url: "/data/prices",
+        dataType: "json",
+        success: CryptoChart.generateChart
+    })
+    
+}
+
+
+// Handler for fetch crypto prices success 
+CryptoChart.generateChart = function(chartData) {
+    
+    // Init x and y data
+    var prices = []
+    var timeStrings = []
+    
+    var MAX_ELEMENTS = 400;
+    
+    var INTERVAL = Math.floor(chartData.length / MAX_ELEMENTS)
+    
+    // Loop through the chart data and populate X and Y datasets
+    for (var i = 0; i < chartData.length; i++) {
+        
+        if (i % INTERVAL == 0) {
+            
+            // Add price to prices
+            prices.push(chartData[i]['price'])
+            
+            // Create new date specifying time in ms
+            var date = new Date(chartData[i]['time'] * 1000)
+            timeStrings.push(date.toString())
+        }
+    }
+    
+    console.log(prices.length)
+    
+    
+    // Get the canvas' context
+    var ctx = document.getElementById("currency-chart-canvas").getContext("2d");
+    
+    // Create a new chart and define its data
     var cryptoChart = new Chart(ctx, {
         
         type: "line",
         data: {
-            labels: "",
-            datasets: {
-                label: "Price",
-                data: [1,2,3,4,5],
-                backgroundColor: [
-                    'rgba(255, 99, 132, 0.2)',
-                    'rgba(54, 162, 235, 0.2)',
-                    'rgba(255, 206, 86, 0.2)',
-                    'rgba(75, 192, 192, 0.2)',
-                    'rgba(153, 102, 255, 0.2)',
-                    'rgba(255, 159, 64, 0.2)'
-                ], borderColor: [
-                    'rgba(255,99,132,1)',
-                    'rgba(54, 162, 235, 1)',
-                    'rgba(255, 206, 86, 1)',
-                    'rgba(75, 192, 192, 1)',
-                    'rgba(153, 102, 255, 1)',
-                    'rgba(255, 159, 64, 1)'
-                ], borderWidth: 1
-            },
+            labels: timeStrings,
+            datasets: [{
+                label: "BTC-USD",
+                data: prices,
+                pointRadius: 1,
+                borderWidth: 2
+            }],
         },
         options: {
             scales: {
+                xAxes: [{
+                    time: {
+                        displayFormats: {
+                            hour: 'MMM D h:mm a'
+                        }
+                    },
+                    type: 'time',
+                    distribution: 'linear',
+                    data: {
+                        source: 'labels',
+                    }
+                    
+                }],
                 yAxes: [{
-                    ticks: {
-                        beginAtZero: true
+                    scaleLabel: {
+                        display: true,
+                        labelString: 'Price in $USD'
                     }
                 }]
             },
-            responsive: true
-        }
-                    
-        
-        
+            //responsive: true
+        }           
     })
     
     
     
-});
+    
+};

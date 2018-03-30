@@ -1,11 +1,12 @@
 import tornado
 from tornado.web import RequestHandler
-import os, sys
+import os
 import base64, json
-import datetime
+import time, datetime
 
 from Databases import CurrencyPairs
 from Databases.Exchanges import Exchanges
+from Analytics.CryptoAnalytics import CryptoAnalytics
 from Accounts.AccountManager import AccountManager
 from Authenticator.Authenticator import Authenticator
 from utils import Safe
@@ -62,7 +63,11 @@ class CryptoExpertServer():
                 
                 (r'/transactions', CryptoExpertServer.AccountHandler),
                 (r'/ticker', CryptoExpertServer.AccountHandler),                                (r'/ticker/tickers', CryptoExpertServer.AccountHandler),
+                (r'/chart', CryptoExpertServer.AccountHandler),
 
+                # Chart data authenticated endpoints
+                (r'/data/prices', CryptoExpertServer.DataHandler),
+                
                 (r'/', CryptoExpertServer.AccountHandler),
                 (r'/index.html', CryptoExpertServer.AccountHandler),
                 
@@ -101,9 +106,14 @@ class CryptoExpertServer():
             
             # Define an authenticator and account manager as class variables
             self.authenticator = Authenticator()
-            self.accountManager = AccountManager()
-        
-        
+            
+            # Call subclass constructor
+            self.constructor()
+             
+                
+        # Overrideable constructor for subclass init
+        def constructor(self):
+            pass
         
     
         # Authenticate a user using the defined authenticator and
@@ -187,6 +197,15 @@ class CryptoExpertServer():
     
     class AccountHandler(AuthenticatedRequestHandler):
             
+            
+        # Constructor from AuthenticatedRequestHandler
+        def constructor(self):
+            
+            # Define an account manager
+            self.accountManager = AccountManager()
+        
+            
+            
         # Handles an incoming Account related GET request and returns
         # the requested data in JSON format to the requestor
         # PARAMETERS:
@@ -207,7 +226,7 @@ class CryptoExpertServer():
             if (username):
                 
                 # Index html request
-                if (self.request.uri[0:6] == "/index" or self.request.uri == "/"):
+                if (self.request.uri == "/index.html" or self.request.uri == "/"):
                     
                     # Send index.html file
                     self.sendHTML("index.html")
@@ -217,6 +236,12 @@ class CryptoExpertServer():
                     
                     # Send ticker.html file
                     self.sendHTML("ticker.html")
+                    return
+                
+                elif (self.request.uri == "/chart"):
+                    
+                    # Send chart.html file
+                    self.sendHTML("chart.html")
                     return
                 
                 elif (self.request.uri == "/wallet"):
@@ -480,6 +505,53 @@ class CryptoExpertServer():
                        
     # Handle GET requests for unprotected HTTP requests (usually HTML files)
     # For handling files via HTTP requests
+    class DataHandler(AuthenticatedRequestHandler):
+        
+        # Constructor from AuthenticatedRequestHandler
+        #
+        def constructor(self):
+        
+            # Define the crypto analytics helper for data
+            # self.cryptoAnalytics = CryptoAnalyitics()
+            pass;
+        
+        # Handler for GET functions to server database data
+        #
+        def get(self):
+            
+            # LOGGING
+            print(str(datetime.datetime.now()) + " - DataHandler GET:", self.request.uri)
+            
+            # Authenticate user and get username
+            username = self.authenticateToken()
+            
+            # If a data based request
+            if (self.request.uri == "/data/prices"):
+
+                currencyPair = "BTC-USD"
+                exchange = "GDAX"
+
+                # Define start/end times to last 24 hrs * days
+                endTime = time.time()
+                startTime = endTime - (60 * 60 * 24) * 3
+
+                # Define interval tuple
+                interval = (startTime, endTime)
+
+                # Define crypto analytics helper
+                cryptoAnalytics = CryptoAnalytics(exchange, currencyPair)
+
+                # Get prices from analytics helper
+                prices = cryptoAnalytics.getIntervalPrices(currencyPair, exchange, interval)
+
+                print("Sending {} prices:".format(len(prices)))
+
+                # Write out to client
+                self.write(json.dumps(prices))
+                return
+
+                
+        
     class HTMLHandler(RequestHandler):
         
         # Custom RequestHandler initialization hook for subclasses
