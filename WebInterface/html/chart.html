@@ -31,9 +31,13 @@
             <!-- Breadcrumbs-->
             <ol class="breadcrumb">
                 <li class="breadcrumb-item">
-                    <a target="content-frame" href="wallet.html">Wallet</a>
+                    <a target="content-frame" href="wallet.html">Charts</a>
                 </li>
-                <li class="breadcrumb-item active" id="active-page">Tickers</li>
+                <li class="breadcrumb-item active" id="active-page"></li>
+                <div class="float-right">
+                    <p id="exchange-label"></p>
+                    <button class="btn btn-primary" id="currency-picker-button"></button>
+                </div>
             </ol>
             
             
@@ -42,4 +46,32 @@
             </div>
         </div>
     </body>
+    
+    <!-- Currency Picker Modal -->
+    <div id="currency-picker-modal" class="modal fade" role="dialog">
+        <div class="modal-dialog">
+
+            <!-- load csv modal content-->
+            <div class="modal-content">
+                <div class="modal-header">
+                    <button type="button" class="close" data-dismiss="modal">&times;</button>
+                    <h4 class="modal-title" id="currency-picker-title">Load transactions from CSV</h4>
+                </div>
+                <div class="modal-body" id="currency-picker-body">\
+                    
+                    <div class="row">
+                        <div class="col col-sm-6">
+                            <button class="btn btn-xs"></button>
+                        </div>
+                    </div>
+                    
+                </div>
+                <div class="modal-footer" id="load-csv-footer">
+                    <button type="submit" id="upload-csv-button" class="btn btn-default" data-dismiss="modal">Submit</button>
+                    <button type="button" class="btn btn-default" data-dismiss="modal">Close</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
 <html>    

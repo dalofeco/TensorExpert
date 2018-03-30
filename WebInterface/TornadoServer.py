@@ -526,14 +526,15 @@ class CryptoExpertServer():
             username = self.authenticateToken()
             
             # If a data based request
-            if (self.request.uri == "/data/prices"):
-
-                currencyPair = "BTC-USD"
-                exchange = "GDAX"
-
-                # Define start/end times to last 24 hrs * days
+            if (self.request.uri[0:12] == "/data/prices"):
+                
+                # Get query arguemnt or default to GDAX
+                exchange = self.get_query_argument("exchange", default="GDAX")
+                currencyPair = self.get_query_argument("currencyPair", default="BTC-USD")
+                    
+                # Define start/end times to last 12 hrs
                 endTime = time.time()
-                startTime = endTime - (60 * 60 * 24) * 3
+                startTime = endTime - (60 * 60 * 12)
 
                 # Define interval tuple
                 interval = (startTime, endTime)
@@ -544,10 +545,15 @@ class CryptoExpertServer():
                 # Get prices from analytics helper
                 prices = cryptoAnalytics.getIntervalPrices(currencyPair, exchange, interval)
 
-                print("Sending {} prices:".format(len(prices)))
+                print("Sent {0} prices in {1:.2f} seconds.".format(len(prices), time.time() - endTime))
 
                 # Write out to client
                 self.write(json.dumps(prices))
+                return
+            
+            else:
+                
+                self.write("404")
                 return
 
                 

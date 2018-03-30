@@ -3,19 +3,29 @@
 */
 
 
+AVAILABLE_CURRENCIES = ["BTC-USD", "LTC-USD", "ETH-USD"]
+
+
 $(document).ready(function() {
     
-    CryptoChart.fetchCryptoPrices()
+    // Define handler for currency picker modal
+    $("#currency-picker-button").click(CurrencyPickerModal.startModal)
+    
+    // Fetch crypto prices
+    CryptoChart.fetchCryptoPrices("GDAX", "BTC-USD")
     
 })
 
 var CryptoChart = {}
 
-CryptoChart.fetchCryptoPrices = function() {
+CryptoChart.fetchCryptoPrices = function(exchange, currencyPair) {
+    
+    CryptoChart.exchange = exchange;
+    CryptoChart.currencyPair = currencyPair;
     
     $.ajax({
         type: "GET",
-        url: "/data/prices",
+        url: "/data/prices?exchange=" + exchange + "&currencyPair= " + currencyPair,
         dataType: "json",
         success: CryptoChart.generateChart
     })
@@ -48,9 +58,6 @@ CryptoChart.generateChart = function(chartData) {
         }
     }
     
-    console.log(prices.length)
-    
-    
     // Get the canvas' context
     var ctx = document.getElementById("currency-chart-canvas").getContext("2d");
     
@@ -61,7 +68,7 @@ CryptoChart.generateChart = function(chartData) {
         data: {
             labels: timeStrings,
             datasets: [{
-                label: "BTC-USD",
+                label: CryptoChart.currencyPair,
                 data: prices,
                 pointRadius: 1,
                 borderWidth: 2
@@ -93,7 +100,49 @@ CryptoChart.generateChart = function(chartData) {
         }           
     })
     
-    
-    
+    // Update the exchange label and currency pair active page label
+    $("#exchange-label").text(CryptoChart.exchange)
+    $("#active-page").appendChild(document.createTextNode(CryptoChart.currencyPair))
     
 };
+
+
+
+var CurrencyPickerModal = {}
+
+CurrencyPickerModal.startModal = function() {
+    
+    var row = document.createElement("div")
+    row.setAttribute("class", "row")
+    
+    // For each currency
+    for (var i = 0; i < AVAILABLE_CURRENCIES.length; i++) {  
+        
+        var col = document.createElement("div")
+        col.setAttribute("class", "col col-sm-6")
+        
+        var btn = document.createElement("button")
+        btn.setAttribute("class", "btn btn-xs")
+        btn.innerHTML = AVAILABLE_CURRENCIES[i]
+        btn.value = AVAILABLE_CURRENCIES[i]
+        btn.onclick = function() {
+            
+            // Call fetch crypto prices to refresh the graph
+            CryptoChart.fetchCryptoPrices("GDAX", this.value)
+            
+        }
+        
+        // Append btn to col, col to row
+        col.appendChild(btn)
+        row.appendChild(col)
+    }
+    
+    // Append row to body
+    $("#currency-picker-body").append(row)
+    
+    // Arise modal
+    $("#currency-picker-modal").modal()
+    
+    
+    
+}
