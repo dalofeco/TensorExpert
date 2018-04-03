@@ -1,7 +1,8 @@
 import sys, time
 from Databases.AgentMongoHelper import AgentMongoHelper
 from Databases.Exchanges import Exchanges
-import datetime, json
+from utils.Logger import Logger
+import json
 
 class Agent():
     
@@ -65,6 +66,4 @@ class Agent():
             writeFile.close()
             
             
-    # Returns a time string for logging
-    def timeString(self):
-        return datetime.datetime.today().strftime("(%m/%d/%y - %H:%M:%S)" ) 
+     

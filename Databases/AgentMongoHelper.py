@@ -8,7 +8,6 @@ managing authentication and price ticker data respectively.
 March 2018
 '''
 
-import time, sys
 from Databases.Exchanges import Exchanges  
 from Databases.MongoHelper import MongoHelper
 from utils import Safe
@@ -40,6 +39,9 @@ class AgentMongoHelper(MongoHelper):
     #
     def __init__(self, currencyPairs):
         
+        # Connect to database
+        self.connectDatabase(self._TICKER_DB_NAME);
+        
         # Initialize empty currency pairs
         self.currencyPairs = []
 
@@ -59,12 +61,6 @@ class AgentMongoHelper(MongoHelper):
         # Make sure at least one currency pair is added 
         if (len(self.currencyPairs) == 0):
             raise Exception("No acceptable currency pairs found for CryptoTickerMongoHelper")
-        
-        # Initialize MongoClient
-        self._client = MongoClient(self.MONGO_HOST, self.MONGO_PORT)
-
-        # Get the database from mongo
-        self._db = self._client[self._TICKER_DB_NAME];
                                   
     
         
@@ -84,7 +80,7 @@ class AgentMongoHelper(MongoHelper):
             currencyPair = entry['currencyPair']
 
             # Entry in correct collection
-            self._db[currencyPair].insert_one(entry)
+            self.db[currencyPair].insert_one(entry)
         
         
    

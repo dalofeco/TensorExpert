@@ -15,7 +15,7 @@ class MongoHelper():
     _MONGO_PORT = 27017
     
     # Connects the mongo helper to the specified database and client
-    def connectDatabase(self, dbName, collectionName):
+    def connectDatabase(self, dbName, collectionName=None):
         
         # Define the client connection to the server and get database conn instance 
         self.client = MongoClient(self._MONGO_HOST, self._MONGO_PORT)

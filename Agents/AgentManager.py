@@ -2,7 +2,7 @@ from Agents.GDAXAgent import GDAXAgent
 from Agents.BinanceAgent import BinanceAgent
 from Databases.Exchanges import Exchanges
 from utils import Safe
-import threading, time
+import threading
 import asyncio, websockets
 
 class AgentManager():

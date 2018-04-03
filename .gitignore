@@ -4,6 +4,8 @@
 
 *.csv
 
+Logs/*.log
+
 credentials/
 *credentials.json
 

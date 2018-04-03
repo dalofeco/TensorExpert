@@ -1,11 +1,18 @@
 import asyncio, websockets
 import functools, json
-import time, datetime
+import time
 from Agents.Agent import Agent
+from utils.Logger import Logger
 from utils import Safe      
 
 
 class GDAXAgent(Agent):
+    
+    # Constructor
+    def __constructor__(self):
+        
+        # Define logger
+        self.LOGGER = Logger("GDAXAgent");
 
     # Starts connection and active listening
     async def start(agent):
@@ -36,12 +43,15 @@ class GDAXAgent(Agent):
                     msg = await gdaxWebsocket.recv()
                     agent.handleMessage(msg)
 
-                print("Agent successfully stopped.")
+                self.LOGGER.log("Agent successfully stopped.", True)
                 return
             
+            # Catch exceptions and log to file
             except KeyboardInterrupt:
-                print("Keyboard interrupt... stopping.")
+                self.LOGGER.log("Keyboard interrupt... stopping.", True)
                 return;
+            except Exception as e:
+                self.LOGGER.log(str(e), True)
             
 	##################################################
 	## Override websocket client methods for events ##
@@ -66,7 +76,6 @@ class GDAXAgent(Agent):
                     # Create db entry
                     tickerDbEntry = {
                         'time': time.time(),
-                        'timeString': str(datetime.datetime.now()),
                         'price': msgObject['price'],
                         'best_ask': msgObject['best_ask'],
                         'best_bid': msgObject['best_bid'],
@@ -84,15 +93,14 @@ class GDAXAgent(Agent):
                     self.mongoHelper.addPriceEntry(tickerDbEntry)
                     
                     # Log message
-                    print(self.timeString() + " [GDX] " + msgObject['product_id'] + ": {}".format(tickerDbEntry['price']))
+                    self.LOGGER.log(msgObject['product_id'] + ": {}".format(tickerDbEntry['price']))
 
                     
             else:
-                print(self.timeString() + " [GDX] Ignoring non-ticker message")
-                print(msgObject)
+                self.LOGGER.log("Ignoring non-ticker message: " + str(msgObject), True)
                 
         else:
-            print(self.timeString() + " [GDX] Message type unknown");
+            self.LOGGER.log("Message type unknown");
         
     
 

@@ -1,10 +1,16 @@
 import asyncio, websockets
 import functools, json
-import time, datetime
+import time
 from Agents.Agent import Agent
+from utils.Logger import Logger
 from utils import Safe
 
 class BinanceAgent(Agent):
+    
+    def __constructor__(self):
+        
+        # Create logger class
+        self.LOGGER = Logger("BinanceAgent")
     
     async def start(self):
 
@@ -29,7 +35,8 @@ class BinanceAgent(Agent):
         # Remove trailing "/"
         feed_url = feed_url[:-1]
         
-        print(self.timeString() + " [BIN]: Connecting to:", feed_url)
+        # Log to file
+        self.LOGGER.log("Connecting to: " + feed_url, True)
         
         # Infinite loop
         while True:
@@ -42,7 +49,8 @@ class BinanceAgent(Agent):
                     # Send subscription msg
                     # await binanceWebsocket.send("Hello World!")
 
-                    print(self.timeString() + " [BIN]: Listening..")
+                    # Log start to file
+                    self.LOGGER.log("Started listening..", True)
 
                     # Mark as active for looping stop
                     self.active = True
@@ -72,13 +80,9 @@ class BinanceAgent(Agent):
                     # Gracefully sleep 2 seconds on disconnect
                     time.sleep(2)
 
-            
+            # Catch exception and log tof ile
             except Exception as ex:
-                print(ex)
-            
-        
-        
-        
+                self.LOGGER.log(str(ex), True)
             
             
     # Handles message recieved via socket
@@ -87,8 +91,8 @@ class BinanceAgent(Agent):
         try:
             msg = json.loads(msg)
         except ValueError:
-            print(self.timeString() + " [BIN]: Invalid json response recieved: ")
-            print(msg)
+            self.LOGGER.log("Invalid json response recieved: ")
+            self.LOGGER.log(str(msg))
             return False
         
         # Must have stream name and data entry
@@ -106,7 +110,6 @@ class BinanceAgent(Agent):
             # Create db entry
             tickerDbEntry = {
                 'time': time.time(),
-                'timeString': str(datetime.datetime.now()),
                 'price': price,
                 'best_ask': float(msgData['a']),
                 'best_bid': float(msgData['b']),
@@ -123,6 +126,7 @@ class BinanceAgent(Agent):
                 # If pair is equal to currencyPair without _
                 if (pair.replace("-", "") == currencyPair.upper()):
                     
+                    # Write ticker data to JSON file for quick access
                     self.writeTickerJSON(tickerDbEntry, pair)
                     
                     # Add data to mongo db
@@ -130,15 +134,18 @@ class BinanceAgent(Agent):
                     
                     # Add msg counter
                     self.msgCounter += 1
-                                        
-                    print(self.timeString() + " [BIN]: " + pair + " - {}".format(tickerDbEntry['price']))
+                                 
+                    # Log to console
+                    self.LOGGER.log(pair + " - {}".format(tickerDbEntry['price']))
                     return True
                 
-            print(self.timeString() + " [BIN]: Currency pair not found")
+            # Log to file log
+            self.LOGGER.log("Currency pair not found: " + str(pair), True)
             return False
                     
         else:
-            print(self.timeString() + "[BIN]: Stream and Data fields not in socket stream")
+            # Log to file log
+            self.LOGGER.log("Stream and data fields not in socket stream", True)
             return False
 
                 
