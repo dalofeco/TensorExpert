@@ -102,7 +102,7 @@ CryptoChart.generateChart = function(chartData) {
     
     // Update the exchange label and currency pair active page label
     $("#exchange-label").text(CryptoChart.exchange)
-    $("#active-page").appendChild(document.createTextNode(CryptoChart.currencyPair))
+    $("#active-page").append(document.createTextNode(CryptoChart.currencyPair))
     
 };
 
@@ -111,6 +111,9 @@ CryptoChart.generateChart = function(chartData) {
 var CurrencyPickerModal = {}
 
 CurrencyPickerModal.startModal = function() {
+    
+    // Make sure body is empty
+    $("#currency-picker-body").empty()
     
     var row = document.createElement("div")
     row.setAttribute("class", "row")
@@ -123,6 +126,7 @@ CurrencyPickerModal.startModal = function() {
         
         var btn = document.createElement("button")
         btn.setAttribute("class", "btn btn-xs")
+        btn.setAttribute("data-dismiss", "modal")
         btn.innerHTML = AVAILABLE_CURRENCIES[i]
         btn.value = AVAILABLE_CURRENCIES[i]
         btn.onclick = function() {

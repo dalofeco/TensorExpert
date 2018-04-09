@@ -1,6 +1,6 @@
 import asyncio, websockets
-import functools, json
-import time
+import time, json
+
 from Agents.Agent import Agent
 from utils.Logger import Logger
 from utils import Safe
@@ -57,32 +57,41 @@ class BinanceAgent(Agent):
 
                     # Loop until inactive is flagged
                     while self.active:
-                        
+
                         # Try to recieve message but listen for timeout
                         try:
 
                             # Recieve messages with 20 sec timeout
                             msg = await asyncio.wait_for(binanceWebsocket.recv(), timeout=20)
-                            
-                            
+
+
                         # No data in 20 seconds, check connection
                         except asyncio.TimeoutError:
                             # Disconnect
                             self.active = False
                             break;
-                            
+
                         # Got message
                         else:
-                            
+
                             # Handle the message
                             self.handleMessage(msg)
                             
+                    # Log stop message
+                    self.LOGGER.log("Agent succesfully stopped.", True)
+
                     # Gracefully sleep 2 seconds on disconnect
                     time.sleep(2)
+                    
+            # Catch connection closed exceptions        
+            except websockets.exceptions.ConnectionClosed as ex:
+                self.LOGGER.log("Websocket disconnected.", True)
+                self.LOGGER.log(str(ex), True)
 
-            # Catch exception and log tof ile
+            # Catch exceptions and log to file
             except Exception as ex:
                 self.LOGGER.log(str(ex), True)
+                return
             
             
     # Handles message recieved via socket
@@ -91,8 +100,8 @@ class BinanceAgent(Agent):
         try:
             msg = json.loads(msg)
         except ValueError:
-            self.LOGGER.log("Invalid json response recieved: ")
-            self.LOGGER.log(str(msg))
+            self.LOGGER.log("Invalid json response recieved: ", True)
+            self.LOGGER.log(str(msg), True)
             return False
         
         # Must have stream name and data entry
@@ -107,36 +116,35 @@ class BinanceAgent(Agent):
             # Calculate weight avg price based on amount and price of split in buy/sell orders
             price = ((float(msgData['a']) * float(msgData['A'])) + (float(msgData['b']) * float(msgData['B']))) / (float(msgData['A']) + float(msgData['B']))
             
+            # Generate a currency pair string in format: [BTC-USD]
+            currencyPairString = (currencyPair[0:-3] + "-" + currencyPair[-3:]).upper()
+            
             # Create db entry
             tickerDbEntry = {
                 'time': time.time(),
                 'price': price,
                 'best_ask': float(msgData['a']),
                 'best_bid': float(msgData['b']),
-                'high_24h': float(msgData['h']),
-                'low_24h': float(msgData['l']),
                 'volume_24h': float(msgData['q']),
-                'exchange': self.EXCHANGE,
-                'currencyPair': (currencyPair[0:-3] + "-" + currencyPair[-3:]).upper()
             }
             
-            # MATCH currency pair with local currency pairs stripped without "_"
+            # MATCH currency pair with local currency pairs stripped without "-"
             for pair in self.CURRENCY_PAIRS:
                 
-                # If pair is equal to currencyPair without _
+                # If pair is equal to currencyPair without "-"
                 if (pair.replace("-", "") == currencyPair.upper()):
                     
                     # Write ticker data to JSON file for quick access
                     self.writeTickerJSON(tickerDbEntry, pair)
                     
                     # Add data to mongo db
-                    self.mongoHelper.addPriceEntry(tickerDbEntry)
+                    self.mongoHelper.addPriceEntry(tickerDbEntry, pair)
                     
                     # Add msg counter
                     self.msgCounter += 1
                                  
                     # Log to console
-                    self.LOGGER.log(pair + " - {}".format(tickerDbEntry['price']))
+                    self.LOGGER.log(pair + " - {}".format(price))
                     return True
                 
             # Log to file log

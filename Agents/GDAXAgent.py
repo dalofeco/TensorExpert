@@ -1,6 +1,5 @@
 import asyncio, websockets
-import functools, json
-import time
+import time, json
 from Agents.Agent import Agent
 from utils.Logger import Logger
 from utils import Safe      
@@ -14,51 +13,85 @@ class GDAXAgent(Agent):
         # Define logger
         self.LOGGER = Logger("GDAXAgent");
 
-    # Starts connection and active listening
-    async def start(agent):
+    # Starts connection and active listening forever
+    #
+    async def start(self):
         
         # Define feed url
         gdax_feed = "wss://ws-feed.gdax.com"
         
-        # Initiate websocket
-        async with websockets.connect(gdax_feed) as gdaxWebsocket:
-        
-            subscribe_msg = {
-                "type": "subscribe",
-                "product_ids": agent.CURRENCY_PAIRS,
-                "channels": ["ticker"]
-            }
+        # Infinite loop
+        while True:
             
-            # Send subscribe message
-            await gdaxWebsocket.send(json.dumps(subscribe_msg))
-        
-            # Set agent as active
-            agent.active = True
-            
+            # Catch connection exceptions
             try:
-            
-                # Infinite loop while active
-                while (agent.active):
-                    # Recieve a message and handle it
-                    msg = await gdaxWebsocket.recv()
-                    agent.handleMessage(msg)
 
-                self.LOGGER.log("Agent successfully stopped.", True)
-                return
-            
-            # Catch exceptions and log to file
+                # Initiate websocket
+                async with websockets.connect(gdax_feed) as gdaxWebsocket:
+
+                    # Subscribe msg for GDAX
+                    subscribe_msg = {
+                        "type": "subscribe",
+                        "product_ids": self.CURRENCY_PAIRS,
+                        "channels": ["ticker"]
+                    }
+
+                    # Send subscribe message
+                    await gdaxWebsocket.send(json.dumps(subscribe_msg))
+
+                    # Set self as active
+                    self.active = True
+
+                    # Infinite loop while active
+                    while (self.active):
+
+                        # For timeout errors
+                        try:
+
+                            # Recieve a message and handle it
+                            msg = await asyncio.wait_for(gdaxWebsocket.recv(), timeout=20)
+                            
+                        # No data in 20 sec, check connection
+                        except asyncio.TimeoutError:
+                            self.active = False;
+                            break
+                        
+                        # Got message
+                        else:
+                            # Handle message
+                            self.handleMessage(msg)
+
+                    
+                    # Log stop message
+                    self.LOGGER.log("Agent successfully stopped.", True)    
+                            
+                    # Gracefully sleep 2 seconds on disconnect
+                    time.sleep(2)
+                    
+            # Catch connection closed exceptions
+            except websockets.exceptions.ConnectionClosed as ex:
+                self.LOGGER.log("Websocket disconnected..", True)
+                self.LOGGER.log(str(ex), True)
+                    
+            # Catch keyboard interrupt and log 
             except KeyboardInterrupt:
                 self.LOGGER.log("Keyboard interrupt... stopping.", True)
                 return;
+            
+            # Catch all exceptions and log before returning
             except Exception as e:
                 self.LOGGER.log(str(e), True)
+                return
             
 	##################################################
 	## Override websocket client methods for events ##
 	##################################################
 
-    # Message handling function
-    
+    # Websocket message handling function
+    #
+    # PARAMETERS:
+    #   msg: <string> - raw incoming websocket text message 
+    #
     def handleMessage(self, msg):
         # Parse json response
         msgObject = json.loads(msg)
@@ -73,24 +106,23 @@ class GDAXAgent(Agent):
                 if (Safe.keysInDict(msgObject, ['price', 'volume_24h', 'low_24h', 'high_24h',
                                                      'product_id', 'best_bid', 'best_ask'])):
             
+                    # Get the currency pair
+                    currencyPair = msgObject['product_id']
+            
                     # Create db entry
                     tickerDbEntry = {
                         'time': time.time(),
                         'price': msgObject['price'],
                         'best_ask': msgObject['best_ask'],
                         'best_bid': msgObject['best_bid'],
-                        'high_24h': msgObject['high_24h'],
-                        'low_24h': msgObject['low_24h'],
                         'volume_24h': msgObject['volume_24h'],
-                        'exchange': self.EXCHANGE,
-                        'currencyPair': msgObject["product_id"]
                     }
                     
                     # Write ticker to JSON file for quick easy access
-                    self.writeTickerJSON(tickerDbEntry, msgObject["product_id"])
+                    self.writeTickerJSON(tickerDbEntry, currencyPair)
 
                     # Get mongo helper for defined product id and add price entry
-                    self.mongoHelper.addPriceEntry(tickerDbEntry)
+                    self.mongoHelper.addPriceEntry(tickerDbEntry, currencyPair)
                     
                     # Log message
                     self.LOGGER.log(msgObject['product_id'] + ": {}".format(tickerDbEntry['price']))

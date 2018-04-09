@@ -47,7 +47,7 @@ class CryptoExpertServer():
                 (r'/js/(.*)', tornado.web.StaticFileHandler, {"path": jsPath},),
                 (r'/css/(.*)', tornado.web.StaticFileHandler, {"path": cssPath},),
                 (r'/vendor/(.*)', tornado.web.StaticFileHandler, {"path": vendorPath},),
-                (r'/favicon.ico', tornado.web.StaticFileHandler, {"path": resourcesPath},),
+                (r'/(favicon.ico)', tornado.web.StaticFileHandler, {"path": resourcesPath},),
                 
                 # Credential login handler
                 (r'/login', CryptoExpertServer.LoginHandler),

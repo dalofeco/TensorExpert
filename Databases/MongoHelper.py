@@ -6,6 +6,7 @@ The MongoHelper file provides a base class declaration for MongoHelper Database 
 March 2018
 '''
 
+import datetime
 from pymongo import MongoClient
 
 class MongoHelper():
@@ -24,4 +25,61 @@ class MongoHelper():
         # Only load collection if it's name is specified (optional)
         if (collectionName):
             self.collection = self.db[collectionName]
+    
+    
+    # Generates the document ID based on the current timestamp
+    #
+    # PARAMETERS:
+    #   time: <float> (optional) - timestamp representing UNIX time in seconds
+    # RETURNS:
+    #   timeID: <string> 
+    #   time: <[<int>, <int>, <int>]> (hours, mins, seconds)
+    #
+    def getTimeID(self, time=None):
         
+        # Initialize to None
+        currentTime = None
+        
+        # Initialize datetime object from time if specified
+        if (time):
+            currentDate = datetime.datetime.fromtimestamp(time)
+        
+        # Or get current time if not specified
+        else:
+            currentDate = datetime.datetime.today()
+        
+        
+        timeID = currentDate.strftime("%y%m%d%H")
+        
+        return timeID
+        
+        
+    # Returns time values as integers in dictionary form
+    #
+    # PARAMETERS:
+    #   time: <float> (optional) - timestamp representing UNIX time in seconds
+    #
+    def getTimeDict(self, time=None):
+        
+        # Initialize to None
+        currentTime = None
+        
+        # Initialize datetime object from time if specified
+        if (time):
+            currentDate = datetime.datetime.fromtimestamp(time)
+        
+        # Or get current time if not specified
+        else:
+            currentDate = datetime.datetime.today()
+        
+        timeDict = {}
+        
+        # Get all components of date in integer form
+        timeDict['year'] = int(currentDate.strftime("%y"))
+        timeDict['month'] = int(currentDate.strftime("%m"))
+        timeDict['day'] = int(currentDate.strftime("%d"))
+        timeDict['hour'] = int(currentDate.strftime("%H"))
+        timeDict['minute'] = int(currentDate.strftime("%M"))
+        timeDict['second'] = int(currentDate.strftime("%S"))
+        
+        return timeDict

@@ -1,8 +1,7 @@
-import sys, time
 from Databases.AgentMongoHelper import AgentMongoHelper
 from Databases.Exchanges import Exchanges
 from utils.Logger import Logger
-import json
+import time, json
 
 class Agent():
     
@@ -11,16 +10,14 @@ class Agent():
         # Make sure exchange and currency pair are acceptable
         if (exchange not in Exchanges.keys()):
             raise Exception("Invalid exchange supplied to Agent")    
-            sys.exit()
             
         # For each currency pair, make sure they're acceptable
         for currencyPair in currencyPairs:
             if currencyPair not in Exchanges[exchange]['currencyPairs']:
                 raise Exception("Invalid currency pair supplied: " + currencyPair)
-                sys.exit()
         
         # Mongo helper for all currency pairs
-        self.mongoHelper = AgentMongoHelper(currencyPairs)
+        self.mongoHelper = AgentMongoHelper(exchange, currencyPairs)
                 
         # Save currency pairs and exchange
         self.EXCHANGE = exchange

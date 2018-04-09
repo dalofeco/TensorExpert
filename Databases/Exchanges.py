@@ -29,8 +29,6 @@ Exchanges = {
                          CurrencyPairs.ENG_ETH,
                          CurrencyPairs.EOS_BTC,
                          CurrencyPairs.EOS_ETH,
-                         CurrencyPairs.IOTA_BTC,
-                         CurrencyPairs.IOTA_ETH,
                          CurrencyPairs.LSK_BTC,
                          CurrencyPairs.LSK_ETH,
                          CurrencyPairs.LTC_BTC,
