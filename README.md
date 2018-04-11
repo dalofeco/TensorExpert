@@ -4,49 +4,94 @@ CryptoExpert is a system that collects and analyzes data from live market feeds 
 
 
 
-- GDAX Exchange Support (BTC-USD, ETH-USD, LTC-USD)
-
+- GDAX Exchange Support (Feb 2018)
+- BINANCE Exchange Support (Apr 2018)
+  ​
 
 
 ### Components
 
+##### Accounts
+
+Defines a generic extendible `Account` as a base model for every user of the UI system. A `Wallet` and `Transaction` is also defined to ease the modeling of a user's activity. The defined `AccountManager` can be used by other components to access Account information through the `AccountMongoHelper` found in the `database` directory. 
+ 
+
 ##### Agents
 
-​	An agent for each data source is defined to collect data and use a database helper to store it. 
+An agent for each data source is defined to collect data and use a database helper to store it. An `AgentManager` is defined to manage multiple agents at once. The agents implemented are listed below:
+
+- **GDAXAgent**
+
+- **BinanceAgent**
+
+  ​
 
 ##### Analytics
 
-​	Logistics for data analytics are located under the analytics package. `WiseGuy`, the "all knowing guy", is one of the key components of the decision making algorithms for trading.
+Logistics for data analytics are located under the analytics package. One of the key components of the decision making algorithms for trading is `WiseGuy` , the "all knowing guy" who makes the decision. The `CryptoAnalytics`  class provides access to stored crypto data and simple convenient data analysis functions.
 
-##### Database Helpers
 
-​	Under the `databases` folder, the database helpers provide convenient access to the databases with high level interfaces.
+##### Authenticator
+
+The `Authenticator` class provides authentication methods, and uses the `AuthMongoHelper` from `databases` to store and retrieve the data. Credentials are securely hashed and salted using `SHA-512` with 1024 iterations before storing in the MongoDB server. 
+
+
+##### Databases
+
+Under the `databases` folder, supported exchange and currency pair definitions can be found within `CurrencyPairs.py` and `Exchanges.py`. The database helpers listed below provide convenient access to the databases with high level interfaces that assure proper schema and optimal operations.
+
+- **MongoHelper**: Base class implementation for a MongoHelper
+- **AccountsMongoHelper**: Provides account database access for information update/retrieval.
+- **AgentMongoHelper**: Provides writing methods for Agents to save CryptoTicker data.
+- **AuthMongoHelper**: Provides an interface to access authentication data.
+- **CryptoMongoHelper**: Provides accessor methods for CryptoTicker data.
+  ​
+
+##### Documentation
+
+This folder provides diagrams as `.vsdx` documents for Microsoft Visio or `.pdf` documents that aid in achieving a wholesome understanding of the CryptoExpert system.
+
+
+##### Learning 
+
+Learning will provide built-in TensorFlow modeling for predictive analysis using data collected by Agents.
+
+
+##### Logs
+
+Logs are stored within this directory. No code or dependencies should be in here.
+
 
 ##### Traders
 
-​	Different types of traders are found under the `Traders` directory. 
+Different types of traders that focus on different techniques will be found under the `Traders` directory. 
+
+
+##### Web Interface
+
+`CryptoExpertServer` defines a class that uses the Tornado framework to serve an authenticated web interface.
+
 
 ##### Utils
 
-​	As the name suggests, utility classes are included within. Most importantly, the `Safe` class, which provides safe input validation, and the `Color` class, for convenient access to UNIX command line output color codes.
-
-##### Web Interface (COMING SOON)
-
-​	The web interface components for visualization of data will be under the `WebInterface` folder.
+As the name suggests, utility classes are included within. Most importantly, the `Safe` class, which provides safe input validation, the `Logger` class providing convenient console and file logging, and the `Color` class, for convenient access to UNIX command line output color codes. 
 
 
-
-### Python Dependencies
+### Dependencies
 
 - Python 3.5+
-- Asyncio
-- Websockets
-- PyMongo
-
-
-
-### External Dependencies
-
 - MongoDB Server
-- Active connection to GDAX exchange
+- MongoDB Compass (optional for visualization of data)
+  ​
 
+#### Python Dependencies
+
+Python dependencies can be installed by running `pip install -r requirements.txt` on the root folder of the repository. Nonetheless, they are listed below:
+
+- PyMongo
+- Tornado
+- Websockets
+  ​
+
+
+Last updated: Apr 11, 2018

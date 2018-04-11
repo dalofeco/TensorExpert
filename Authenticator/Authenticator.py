@@ -258,7 +258,7 @@ class Authenticator():
         
             # `SHA-512 used as pseudorandom function for pbkdf2_hmac hash`
         
-            # Generate hash
+            # Generate hash with 1024 iterations
             credentialsHashBytes = hashlib.pbkdf2_hmac('sha512', credentials.encode(), salt.encode(), 1024)
             
             # Convert into b64 string
