@@ -1,19 +1,21 @@
 '''
 CryptoExpert.py by Dalofeco
 
-This file provides the main execution for the CryptoExpert system
+This file provides the main execution for the CryptoExpert system,
+starting the AgentManager. UI is started separately for now.
 
-March 2018
+April 2018
 '''
 
 from Agents.AgentManager import AgentManager
 
-EXCHANGES = ["GDAX", "BINANCE"]
-
-# Main function
 if __name__ == '__main__':
     
-    # Define agent manager and start him
+    # Define exchanges for agent manager
+    EXCHANGES = ["GDAX", "BINANCE"]
+    
     agentManager = AgentManager(EXCHANGES)
     agentManager.start()
+    
+    
 

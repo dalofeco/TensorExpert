@@ -1,0 +1,4 @@
+# CryptoExpert Dependencies
+tornado==5.0.2
+pymongo==3.6.1
+websockets==4.0.1

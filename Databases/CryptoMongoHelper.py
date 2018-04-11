@@ -11,6 +11,7 @@ import time
 from pymongo import MongoClient
 from Databases.Exchanges import Exchanges  
 from Databases.MongoHelper import MongoHelper
+from utils.Logger import Logger
 from utils import Safe
 
 # Database helper class for accessing data stored in the CryptoTicker
@@ -54,85 +55,117 @@ class CryptoMongoHelper(MongoHelper):
         
         
     # Gets prices for the defined interval in seconds provided
-    # as a parameter for the currency pairs supplied
+    # as a parameter for the currency pairs supplied (precise to the min)
     #
     # PARAMETERS:
-    #   currencyPairs: [] array of string constants defined in Databases.CurrencyPairs
-    #   interval - (<number>, <number>): startTime, endTime in seconds for time for prices
+    #   currencyPair: <string> - contains currency pair constant defined in Databases.CurrencyPairs
+    #   timeInterval - (<number>, <number>): startTime, endTime in seconds for time for prices
     #
     # RETURNS:
-    #   prices - { <currencyPair> : {<entry_data>} }
+    #   prices - [ { price: <float>, time: <float> } ]
     #
-    def getIntervalPrices(self, currencyPairs, interval):
+    def getIntervalPrices(self, currencyPair, timeInterval):
         
-        # Intialize empty prices dict
-        prices = {}
-        
-        # Get existing collection names
-        collectionNames = self.db.collection_names()
-        
-        # Get current time and subtract lookback seconds for start time
-        startTime = interval[0]
-        endTime = interval[1]
-        
-        # Get time dictionary 
-        startTimeDict = self.getTimeDict(startTime)
-        endTimeDict = self.getTimeDict(endTime)
-        
-        # Calculate the differences for each unit
-        yearDiff = endTimeDict['year'] - startTimeDict['year']
-        monthDiff = endTimeDict['month'] - startTimeDict['month']
-        dayDiff = endTimeDict['day'] - startTimeDict['day']
-        hourDiff = endTimeDict['hour'] - startTimeDict['hour']
-        minuteDiff = endTimeDict['minute'] - startTimeDict['minute']
-        secondDiff = endTimeDict['second'] - startTimeDict['second']
-        
-        
-        # Calculate time difference
-        timeDifference = endTime - startTime
-        
-        
-        
-        
-        
-        # Iterate through each currency pair
-        for currencyPair in currencyPairs:
+        # Make sure a collection with the name exists
+        if currencyPair in self.db.collection_names():
+
+            # Intialize empty prices list
+            prices = []
+
+            # Get current time and subtract lookback seconds for start time
+            startTime = timeInterval[0]
+            endTime = timeInterval[1]
+
+            # Get time in dictionary format 
+            startTimeDict = self.getTimeDict(startTime)
+            endTimeDict = self.getTimeDict(endTime)
+
+            # Calculate the differences for each unit
+            yearDiff = endTimeDict['year'] - startTimeDict['year']
+            monthDiff = endTimeDict['month'] - startTimeDict['month']
+            dayDiff = endTimeDict['day'] - startTimeDict['day']
+            hourDiff = endTimeDict['hour'] - startTimeDict['hour']
+            minuteDiff = endTimeDict['minute'] - startTimeDict['minute']
+            secondDiff = endTimeDict['second'] - startTimeDict['second']
+
+
+            # Calculate time difference in seconds
+            timeDifference = endTime - startTime
+            timeLeft = timeDifference
             
-            # Make sure a collection with the name exists
-            if currencyPair in collectionNames:
-        
-                # Get the collection
-                collection = self.db[currencyPair]
-                
-                # Define the start and end IDs
-                startTimeID = self.getTimeID(startTime)
-                endTimeID = self.getTimeID(endTime)
-                
-                # For each of the hourly entries in defined time range
-                for hourDocument in collection.find(
+            # Get current hour and minute
+            currentHour = startTimeDict['hour']
+            currentMinute = startTimeDict['minute']
+            
+            # Define starting and ending minute
+            startMin = currentMinute
+            
+            # Define end minute
+            endMin = startMin + (timeLeft/60)        
+            
+            # Cap endMin at 60 since we're checking hourly docs
+            if endMin >= 60:
+                endMin = 60
+            
+            # Define the start and end IDs
+            startTimeID = self.getTimeID(startTime)
+            endTimeID = self.getTimeID(endTime)
+            
+            # Define minute averages array
+            minuteAverages = []
+            
+            # Get the collection
+            collection = self.db[currencyPair]
+
+            # Find and iterate the hour entries in defined time range
+            for hourDocument in collection.find(
+                {
+                    "_id": 
                     {
-                        "_id": 
-                        {
-                            '$gt': startTimeID, 
-                            '$lt': endTimeID
-                        }, 
-                    }
-                ):
- 
-                    # Get hour average
-                    hourAverage = hourDocument['average']
-        
-                    # Define minute averages
-                    minuteAverages = []
-                    
-                    # For each minute entry
-                    for minuteEntry in hourDocument['minutes']:
+                        '$gt': startTimeID, 
+                        '$lt': endTimeID
+                    }, 
+                }
+            ):   
+
+                # Loop through define minute ranges
+                for minute in range(startMin, endMin):
                 
-                        # Get minute averages
-                        minuteAverages.append(minuteEntry['average'])
+                    # Get the min avg
+                    minuteAverage = hourDocument['minutes'][minute]['average']
+                    
+                    # If not zero, save it to array
+                    if (minuteAverage != 0):
                         
-                # Add the minute averages
-                prices[currencyPair] = minuteAverages
+                        # Define price object to return
+                        priceObject = {
+                            "time": endTime - timeLeft,
+                            "price": minuteAverage
+                        }
+                        
+                        # Save object to array for future return
+                        minuteAverages.append(priceObject)
+                    
+                    # Update current minute after each minute
+                    currentMinute = (currentMinute + 1) % 60
+                    timeLeft -= 60;
+          
+                # After all hours, update current hour
+                currentHour = (currentHour + 1) % 24
+                
+                # After the hour is over, starting minute is 0
+                startMin = 0
+                
+                # Define end minute
+                endMin = startMin + (timeLeft/60)        
+
+                # Cap endMin at 60 since we're checking hourly docs
+                if endMin >= 60:
+                    endMin = 60
+                    
+
+            # Add the minute averages
+            prices = minuteAverages
                 
         return prices
     

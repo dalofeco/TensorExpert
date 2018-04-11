@@ -2,7 +2,6 @@ from Agents.GDAXAgent import GDAXAgent
 from Agents.BinanceAgent import BinanceAgent
 from Databases.Exchanges import Exchanges
 from utils import Safe
-import threading
 import asyncio, websockets
 
 class AgentManager():
@@ -27,6 +26,7 @@ class AgentManager():
         
         
     # Starts all agents 
+    #
     def start(self):
         
         # Define empty tasks array
@@ -41,7 +41,26 @@ class AgentManager():
         # Gets event loop and runs infinitely 
         loop = asyncio.get_event_loop()
         loop.run_until_complete(asyncio.gather(*tasks))
+        
+        
+    # Gets the active status of a specified agent
+    #
+    # PARAMETER:
+    #   exchange: <string> - exchange for which agent to get status of
+    # RETURNS:
+    #   active: <boolean> - True if agent is active
+    #
+    def getAgentStatus(self, exchange):
+        
+        # Assume false
+        active = False
+        
+        # Make sure exchange present in agents
+        if (exchange in self.agents.keys()):
+        
+            # Check if agent is active
+            active = self.agents[exchange].active
 
-
-
+        return active
+            
     

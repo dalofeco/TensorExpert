@@ -58,8 +58,13 @@ CryptoChart.generateChart = function(chartData) {
         }
     }
     
-    // Get the canvas' context
-    var ctx = document.getElementById("currency-chart-canvas").getContext("2d");
+    // Create a canvas element and set its attributes
+    var canvas = document.createElement("canvas")
+    canvas.setAttribute("id", "currency-chart-canvas")
+    canvas.setAttribute("width", "94%")
+    
+    // Get the canvas context
+    var ctx = canvas.getContext("2d")
     
     // Create a new chart and define its data
     var cryptoChart = new Chart(ctx, {
@@ -100,8 +105,13 @@ CryptoChart.generateChart = function(chartData) {
         }           
     })
     
+    // Delete previous and add canvas to page
+    $("#chart-div").empty()
+    $("#chart-div").append(canvas)
+    
     // Update the exchange label and currency pair active page label
     $("#exchange-label").text(CryptoChart.exchange)
+    $("#active-page").empty()
     $("#active-page").append(document.createTextNode(CryptoChart.currencyPair))
     
 };

@@ -11,7 +11,9 @@ from Accounts.AccountManager import AccountManager
 from Authenticator.Authenticator import Authenticator
 from utils import Safe
 
+# Define server base path
 BASE_PATH = os.getcwd() + "/WebInterface/"
+
 
 class CryptoExpertServer():
     
@@ -21,6 +23,7 @@ class CryptoExpertServer():
         # Class variables definitions
         self.PORT = port
         self.BASE_PATH = BASE_PATH
+        
         
         # Define the paths for static files
         jsPath = self.BASE_PATH + "js/"
@@ -93,9 +96,9 @@ class CryptoExpertServer():
         
         # Run current tornado io loop
         tornado.ioloop.IOLoop.current().start()
+
         
-    # Handle requests for account specific info
-    
+        
     
     # Base class for the ruthenticated request handlers
     class AuthenticatedRequestHandler(RequestHandler):
@@ -540,10 +543,10 @@ class CryptoExpertServer():
                 interval = (startTime, endTime)
 
                 # Define crypto analytics helper
-                cryptoAnalytics = CryptoAnalytics(exchange, currencyPair)
+                cryptoAnalytics = CryptoAnalytics(exchange)
 
                 # Get prices from analytics helper
-                prices = cryptoAnalytics.getIntervalPrices(currencyPair, exchange, interval)
+                prices = cryptoAnalytics.getIntervalPrices(currencyPair, interval)
 
                 print("Sent {0} prices in {1:.2f} seconds.".format(len(prices), time.time() - endTime))
 
