@@ -73,7 +73,6 @@ class BinanceAgent(Agent):
 
                         # Got message
                         else:
-
                             # Handle the message
                             self.handleMessage(msg)
                             

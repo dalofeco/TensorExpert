@@ -47,7 +47,6 @@ class GDAXAgent(Agent):
 
                         # For timeout errors
                         try:
-
                             # Recieve a message and handle it
                             msg = await asyncio.wait_for(gdaxWebsocket.recv(), timeout=20)
                             
