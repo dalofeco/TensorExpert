@@ -12,7 +12,7 @@ from pymongo import MongoClient
 class MongoHelper():
 
     # Define the URL and PORT for the MongoDB server
-    _MONGO_HOST = '192.168.0.102';
+    _MONGO_HOST = '192.168.0.100';
     _MONGO_PORT = 27017
     
     # Connects the mongo helper to the specified database and client
@@ -34,8 +34,9 @@ class MongoHelper():
     # RETURNS:
     #   timeID: <string> 
     #   time: <[<int>, <int>, <int>]> (hours, mins, seconds)
+    #   seconds: <boolean> - if true, output id with mins and seconds
     #
-    def getTimeID(self, time=None):
+    def getTimeID(self, time=None, seconds=False):
         
         # Initialize to None
         currentTime = None
@@ -47,9 +48,13 @@ class MongoHelper():
         # Or get current time if not specified
         else:
             currentDate = datetime.datetime.today()
+
+        timeID = ""
         
-        
-        timeID = currentDate.strftime("%y%m%d%H")
+        if (seconds):
+            timeID = currentDate.strftime("%y%m%d%H%M%S")
+        else:
+            timeID = currentDate.strftime("%y%m%d%H")
         
         return timeID
         

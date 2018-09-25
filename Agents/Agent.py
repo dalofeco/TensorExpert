@@ -1,3 +1,11 @@
+'''
+Agent.py by Dalofeco
+
+Declares an Agent base class with asynchronous functionalty with connection
+to an AgentMongoHelper instance for communication with MongoDB database.
+
+'''
+
 from Databases.AgentMongoHelper import AgentMongoHelper
 from Databases.Exchanges import Exchanges
 from utils.Logger import Logger

@@ -1,9 +1,8 @@
 '''
-MongoHelper.py by Dalofeco
+AgentMongoHelper.py by Dalofeco
 
-The MongoHelper class provides helper classes for accessing data stored
-within the MongoDB instance. Contains Auth and CryptoTicker helpers, for
-managing authentication and price ticker data respectively.
+The AgentMongoHelper class provides base functionality data access stored
+within the MongoDB instance. 
 
 March 2018
 '''
