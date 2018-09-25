@@ -374,7 +374,13 @@ class CryptoExpertServer():
         
         # Define keys expected for registration JSON post request
         EXPECTED_REGISTRATION_KEYS = ["username", "password", "name", "lastName", "email", "walletName"]
-
+                    
+        # Constructor from AuthenticatedRequestHandler
+        def constructor(self):
+            
+            # Define an account manager
+            self.accountManager = AccountManager()
+            
         
         # Handle POST requests
         def post(self):
