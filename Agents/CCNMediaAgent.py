@@ -7,7 +7,7 @@ from the CoinDesk site and actively add to the database.
 '''
 
 import asyncio, feedparser
-import datetime, time
+import datetime, time, re
 from Agents.MediaAgent import MediaAgent
 from utils.Logger import Logger
 from utils import Safe
@@ -72,11 +72,18 @@ class CCNMediaAgent(MediaAgent):
                             # Save the term as the tag
                             tags.append(tagObject['term'])
 
+                        # HTML formatted summary
+                        htmlSummary = feed.entries[i]['summary']
+                            
+                        # Remove <> tags with regex
+                        clean_html = re.compile( '<.*?>')
+                        summary = re.sub(clean_html, '', htmlSummary)
+                            
                         # Define the new entry object to store in database
                         newEntry = {
                             "title": feed.entries[i]['title'],
                             "author": feed.entries[i]['author'],
-                            "summary": feed.entries[i]['summary'],
+                            "summary": summary,
                             "tags": tags,
                             "url": feed.entries[i]['link'],
                             "published": feed.entries[i]['published'],

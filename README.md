@@ -91,6 +91,7 @@ Python dependencies can be installed by running `pip install -r requirements.txt
 - PyMongo
 - Tornado
 - Websockets
+- Feedparser
   ​
 
 
