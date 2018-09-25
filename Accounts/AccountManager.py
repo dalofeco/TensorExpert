@@ -41,7 +41,8 @@ class AccountManager():
         
         # Make sure all details are specified
         if not (Safe.keysInDict(accountDetails, Account.EXPECTED_ACCOUNT_DETAILS)):
-            raise Exception("Insufficient details provided to createNewAccount()")
+            if (not (Safe.keysInDict(accountDetails, Account.EXPECTED_NEW_ACCOUNT_DETAILS))):
+                raise Exception("Insufficient details provided to createNewAccount()")
         
         # Make sure username not already taken
         if not (self.accountsMongoHelper.getAccountForUsername(accountDetails['username'])):

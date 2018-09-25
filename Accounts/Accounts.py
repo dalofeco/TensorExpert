@@ -18,6 +18,7 @@ class Account():
     
     # Details every account should have
     EXPECTED_ACCOUNT_DETAILS = ["username", "name", "lastName", "email", "walletName", "wallet"]
+    EXPECTED_NEW_ACCOUNT_DETAILS = ["username", "name", "lastName", "email"]
     
     # Constructor method creates an instance of Account
     #
@@ -37,7 +38,27 @@ class Account():
         self.email = accountDetails['email']
         self.walletName = accountDetails['walletName']
         self.wallet = Wallet(accountDetails['wallet'])
-
+        
+     
+    # Constructor method creates a new instance of Account
+    #
+    # PARAMETERS:
+    #   accountDetails: { keys in Account.EXPECTED_ACCOUNT_DETAILS 
+    #
+    def newAccount(self, accountDetails):
+        
+        # Make sure all details are specified
+        if not (Safe.keysInDict(accountDetails, self.EXPECTED_ACCOUNT_DETAILS)):
+            raise Exception("Insufficient details provided to new Account()")
+        
+        # Set all account details
+        self.username = accountDetails['username']
+        self.name = accountDetails['name']
+        self.lastName = accountDetails['lastName']
+        self.email = accountDetails['email']
+        self.walletName = "Default"
+        self.wallet = Wallet()
+        
         
     # Adds a new tx to the wallet
     #
