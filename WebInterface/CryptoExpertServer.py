@@ -1,3 +1,15 @@
+'''
+CryptoExpertServer.py
+
+Defines the CryptoExpertServer class, responsible for starting
+the Tornado server to serve the web application for the browser.
+
+Encapuslated handler classes are defined for different types 
+of requests.
+
+'''
+
+
 import tornado
 from tornado.web import RequestHandler
 import os
@@ -14,7 +26,11 @@ from utils import Safe
 # Define server base path
 BASE_PATH = os.getcwd() + "/WebInterface/"
 
-
+## ----------------------------------------------------------- ##
+#                       CryptoExpertServer                      #
+#   Defines a class to handle a tornado web application that    #
+#   establishes the link between request and handler classes    #
+## ----------------------------------------------------------- ##
 class CryptoExpertServer():
     
     # Constructor
@@ -553,11 +569,15 @@ class CryptoExpertServer():
 
                 # Get prices from analytics helper
                 prices = cryptoAnalytics.getIntervalPrices(currencyPair, interval)
+                media = cryptoAnalytics.getIntervalMediaEntries(interval)
 
-                print("Sent {0} prices in {1:.2f} seconds.".format(len(prices), time.time() - endTime))
+                print("Sent {0} prices and {1} media in {2:.2f} seconds.".format(len(prices), len(media), time.time() - endTime))
+                
+                data = { 'prices': prices,
+                         'media': media }
 
                 # Write out to client
-                self.write(json.dumps(prices))
+                self.write(json.dumps(data))
                 return
             
             else:

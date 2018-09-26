@@ -7,7 +7,7 @@ starting the CryptoExpertServer.
 April 2018
 '''
 
-from WebInterface.TornadoServer import CryptoExpertServer
+from WebInterface.CryptoExpertServer import CryptoExpertServer
 
 # Main function
 if __name__ == '__main__':

@@ -1,0 +1,176 @@
+'''
+MediaMongoHelper.py by Dalofeco
+
+The MediaMongoHelper class provides base functionality data access stored
+within the MongoDB instance. 
+
+'''
+
+import datetime
+
+from Databases.MongoHelper import MongoHelper
+from Databases.MediaSources import MediaSources
+from utils.Logger import Logger
+from utils import Safe
+
+# Database helper class for handling the MediaAgent via using the MediaSources
+# database and information, providing convenient update and read functions
+class MediaMongoHelper(MongoHelper):
+    
+    # Define expected keys for each entry as a class variable
+    _EXPECTED_ENTRY_KEYS =  ['title', 'author', 'summary', 'published', 'tags', 'url', '_id', 'source']    
+    
+    # Constructor for creating an instance of MediaMongoHelper
+    # Initializes a connection to the MongoDB server 
+    #
+    # PAREMETERS:
+    #   sourceName: <string> defines source name for data
+    #   url: <string> url of source 
+    #
+    def __init__(self, sourceName=None):
+        
+        # Define a LOGGER
+        self.LOGGER = Logger("MediaMongoHelper")
+        
+        # Check if source name supplied
+        if (sourceName):
+            # Check exchange is supported
+            if sourceName not in MediaSources.keys():
+
+                # Log error and raise exception
+                self.LOGGER.log("Media source not supported", True);
+                raise Exception("Media source not supported:" + str(sourceName))
+
+            # Connect to database, source name collection
+            self.connectDatabase("MEDIA", sourceName);
+            
+        else:
+            # Otherwise connect to media database, no collection 
+            self.connectDatabase("MEDIA");
+        
+    
+    # Adds a new media entry object to the active database
+    #
+    # PARAMETERS:
+    #   entry: <object> with values for new media entry to db
+    #
+    # RETURNS:
+    #   success: <boolean>
+    #
+    def addEntry(self, entry):
+        
+        # Initialize success to false
+        success = False
+        
+        # Make sure all expected values are supplied in entry
+        if not (Safe.keysInDict(entry, self._EXPECTED_ENTRY_KEYS)):
+            
+            # Log and raise exception w/error msg
+            errMsg = "New entry does not have all expected values."
+            self.LOGGER.log(errMsg, True)
+            raise Exception(errMsg)
+            
+        
+        # Get timeID from entry object
+        timeID = entry['_id']
+            
+        # Try to find a document for the same id
+        document = self.collection.find_one(
+            { "_id": timeID },
+            {
+                "count": 1,
+                "sum": 1,
+            }
+        )
+        
+        if (document):
+            
+            # Log
+            self.LOGGER.log("Entry already in database. Skipping...", False)
+            return
+        
+        else:
+            
+            # Add to database collection
+            self.collection.insert_one(entry)
+            
+            # Mark success
+            success = True
+            
+            
+        return success
+    
+    
+    # Deletes an entry from the database
+    #
+    # PARAMETERS:
+    #   time: time in UNIX seconds
+    #
+    def delEntry(self, timeID):
+        
+        # Initialize success to false
+        success = False
+        
+        
+    # Gets media entries for a specified time interval and source
+    #
+    # PARAMETERS:
+    #   source: <string> - source name
+    #   interval: <[float, float]> - tuple of unix time interval
+    
+    def getIntervalEntries(self, source, interval):
+        
+        # Define empty media entries list
+        entries = []
+        
+        # Make sure source is acceptable and known
+        if not (source in MediaSources.keys()):
+            
+            # Log error
+            self.LOGGER.log("Invalid media source supplied!")
+            raise Exception("Invalid media source supplied.")
+        
+        else:
+            
+            # Make sure source is present in database
+            if source in self.db.collection_names():
+                
+                # Get interval start and end times
+                startTime = interval[0]
+                endTime = interval[1]
+
+                # Define the start and end IDs
+                startTimeID = self.getTimeID(startTime, seconds=True)
+                endTimeID = self.getTimeID(endTime, seconds=True)
+                
+                print(startTimeID)
+                print(endTimeID)
+            
+                # Load database collection for media source
+                collection = self.db[source]
+                
+                # Find and iterate the hour entries in defined time range
+                for mediaDocument in collection.find(
+                    {
+                        "_id": 
+                        {
+                            '$gt': startTimeID, 
+                            '$lt': endTimeID
+                        }, 
+                    }
+                ):
+                
+                    # Append entry
+                    entries.append(mediaDocument)
+
+            # Not present, log error
+            else:
+                self.LOGGER.log(str(source) + " - Source acceptable but not present in database.")
+
+        
+        return entries
+    
+        
+   
+    
+        

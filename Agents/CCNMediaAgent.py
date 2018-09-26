@@ -51,7 +51,7 @@ class CCNMediaAgent(MediaAgent):
                 while (i >= 0):
 
                     # Parse the date into a datetime timestamp (unix epoch time)
-                    timeID = round(datetime.datetime(
+                    time = round(datetime.datetime(
                         feed.entries[i]['published_parsed'][0],
                         feed.entries[i]['published_parsed'][1],
                         feed.entries[i]['published_parsed'][2],
@@ -60,55 +60,35 @@ class CCNMediaAgent(MediaAgent):
                         feed.entries[i]['published_parsed'][5]
                     ).timestamp())
 
-                    # If a new article appeared, try to add it
-                    if (timeID > self._LATEST_ENTRY):
+                    # Tags from entry
+                    tags = []
 
-                        # Tags from entry
-                        tags = []
+                    # Iterate through tag objects 
+                    for tagObject in feed.entries[i]['tags']:
 
-                        # Iterate through tag objects 
-                        for tagObject in feed.entries[i]['tags']:
+                        # Save the term as the tag
+                        tags.append(tagObject['term'])
 
-                            # Save the term as the tag
-                            tags.append(tagObject['term'])
+                    # HTML formatted summary
+                    htmlSummary = feed.entries[i]['summary']
 
-                        # HTML formatted summary
-                        htmlSummary = feed.entries[i]['summary']
-                            
-                        # Remove <> tags with regex
-                        clean_html = re.compile( '<.*?>')
-                        summary = re.sub(clean_html, '', htmlSummary)
-                            
-                        # Define the new entry object to store in database
-                        newEntry = {
-                            "title": feed.entries[i]['title'],
-                            "author": feed.entries[i]['author'],
-                            "summary": summary,
-                            "tags": tags,
-                            "url": feed.entries[i]['link'],
-                            "published": feed.entries[i]['published'],
-                            "_id": timeID
-                        }
+                    # Remove <> tags with regex
+                    clean_html = re.compile( '<.*?>')
+                    summary = re.sub(clean_html, '', htmlSummary)
 
-                        # Add new entry and check for failure
-                        if (not self.mongoHelper.addEntry(newEntry)):
+                    # Define the new entry object to store in database
+                    newEntry = {
+                        "title": feed.entries[i]['title'],
+                        "author": feed.entries[i]['author'],
+                        "summary": summary,
+                        "tags": tags,
+                        "url": feed.entries[i]['link'],
+                        "published": time,
+                        "source": "CCN",
+                    }
 
-                            # Log error message
-                            self.LOGGER.log("Failed to add new entry via MediaAgentMongoHelper", True)
-
-                        # If successful log success
-                        else:
-                            
-                            # Save latest entry's timeID
-                            self._LATEST_ENTRY = timeID
-                            
-                            # Log success
-                            self.LOGGER.log("New entry added to database")
-
-                    else:
-                        # Log msg
-                        self.LOGGER.log("Skipped old news", False)
-
+                    # Add newEntry via MediaAgent's addEntry (checks if new or old news) 
+                    self.addEntry(newEntry)
 
                     # Deduct 1 from reverse counter
                     i -= 1;

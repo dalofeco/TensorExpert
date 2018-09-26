@@ -4,7 +4,9 @@
 
 from Databases import CurrencyPairs
 from Databases.Exchanges import Exchanges
+from Databases.MediaSources import MediaSources
 from Databases.CryptoMongoHelper import CryptoMongoHelper
+from Databases.MediaMongoHelper import MediaMongoHelper
 from utils.Logger import Logger
 
 # Class defining crypto data retrieval and analysis
@@ -30,7 +32,8 @@ class CryptoAnalytics():
         self.exchange = exchange
                 
         # Initialize a the db helper for crypto data
-        self.mongoHelper = CryptoMongoHelper(exchange)
+        self.cryptoMongoHelper = CryptoMongoHelper(exchange)
+        self.mediaMongoHelper = MediaMongoHelper()
         
         
     # Get prices for defined currency pair and exchange in defined interval
@@ -48,7 +51,7 @@ class CryptoAnalytics():
         if (currencyPair in Exchanges[self.exchange]['currencyPairs']):
 
             # Get the priceEntries from the mongo helper
-            priceEntries = self.mongoHelper.getIntervalPrices(currencyPair, interval)
+            priceEntries = self.cryptoMongoHelper.getIntervalPrices(currencyPair, interval)
 
             # Make sure entries were returned
             if (priceEntries):
@@ -108,5 +111,79 @@ class CryptoAnalytics():
             
         # Finally, return
         return prices
+    
+            
+        
+    # Get media entries in defined interval
+    # 
+    # PARAMETERS:
+    #   interval - (<number>,<number>) : (startTime, endTime)
+    #   
+    def _getIntervalMediaEntries(self, interval):
+        
+        # Init to empty list
+        media = [];
+
+        # For each available source
+        for source in MediaSources:
+            
+            # Get media entries for the specified source and interval
+            entries = self.mediaMongoHelper.getIntervalEntries(source, interval)
+            
+            # Make sure entries are returned
+            if (entries):
+                
+                # Append entries to media list 
+                for entry in entries:
+                    media.append(entry)
+                
+        return media
+    
+    
+    # Gets media data for defined time interval
+    #
+    # PARAMETERS:
+    #   interval - (<number>,<number>) : (startTime, endTime)
+    # RETURNS:
+    #   array of media - [{ 'title': <string>, 'author': <string>, 
+    #                       'summary': <string>, 'time': <float>, 
+    #                       'source': <string>, 'url': <string> }]
+    #
+    def getIntervalMediaEntries(self, interval):
+        
+        # Max num of media entries to return
+        MAX_MEDIA = 100;
+        
+        # Init to empty array
+        media = []
+        
+        # Get price entries from database via class method
+        mediaEntries = self._getIntervalMediaEntries(interval)
+        
+        # Define interval to 
+        interval = len(mediaEntries) // MAX_MEDIA
+        
+        # Make sure interval never zero or negative
+        if (interval <= 0):
+            interval = 1
+        
+        # Initialize counter to 0
+        counter = 0
+
+        # Iterate through all entries
+        for entry in mediaEntries:
+    
+            # Only add a media entry every defined interval
+            if (counter % interval == 0):
+
+                # Append the media entry to list
+                media.append(entry)
+                
+            # Increment counter
+            counter += 1;
+            
+            
+        # Finally, return
+        return media
         
     

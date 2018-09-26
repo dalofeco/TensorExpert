@@ -2,17 +2,20 @@
 MediaAgent.py by Dalofeco
 
 Declares a MediaAgent base class for media infomration gathering
-that uses asynchronous functionalty with connection to a MediaAgentMongoHelper 
+that uses asynchronous functionalty with connection to a MediaMongoHelper 
 instance for communication with MongoDB database.
 
 '''
 
-from Databases.MediaAgentMongoHelper import MediaAgentMongoHelper
+from Databases.MediaMongoHelper import MediaMongoHelper
 from Databases.MediaSources import MediaSources
 from utils.Logger import Logger
 import time, json
 
 class MediaAgent():
+    
+    # Save id for latest entry
+    _LATEST_ENTRY_ID = 0;
     
     # Constructor for MediaAgent
     def __init__(self, sourceName):
@@ -22,7 +25,7 @@ class MediaAgent():
             raise Exception("Invalid media source supplied to MediaAgent")    
         
         # Mongo helper for all currency pairs
-        self.mongoHelper = MediaAgentMongoHelper(sourceName)
+        self.mongoHelper = MediaMongoHelper(sourceName)
                 
         # Initialize msgCounter
         self.msgCounter = 0
@@ -57,5 +60,34 @@ class MediaAgent():
         # Can override
         self.active = False
     
+    
+    # Boilerplate for adding entry
+    def addEntry(self, entry):
+        
+        # Get time id for entry and add it to entry
+        timeID = self.mongoHelper.getTimeID(entry['published'])
+        entry['_id'] = timeID
+        
+        # Make sure it happened after
+        if (self._LATEST_ENTRY_ID < int(timeID)):
+            
+            # Add new entry and check for failure
+            if (not self.mongoHelper.addEntry(entry)):
+
+                # Log error message
+                self.LOGGER.log("Failed to add new entry", True)
+
+            # If successful log success
+            else:
+
+                # Save latest entry's timeID
+                self._LATEST_ENTRY = timeID
+
+                # Log success
+                self.LOGGER.log("New entry added to database.")
+
+        
+        
+        
             
      

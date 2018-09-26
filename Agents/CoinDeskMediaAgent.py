@@ -51,7 +51,7 @@ class CoinDeskMediaAgent(MediaAgent):
                 while (i >= 0):
 
                     # Parse the date into a datetime timestamp (unix epoch time)
-                    timeID = round(datetime.datetime(
+                    time = round(datetime.datetime(
                         feed.entries[i]['published_parsed'][0],
                         feed.entries[i]['published_parsed'][1],
                         feed.entries[i]['published_parsed'][2],
@@ -59,49 +59,29 @@ class CoinDeskMediaAgent(MediaAgent):
                         feed.entries[i]['published_parsed'][4],
                         feed.entries[i]['published_parsed'][5]
                     ).timestamp())
+                    
+                    # Tags from entry
+                    tags = []
 
-                    # If a new article appeared, try to add it
-                    if (timeID > self._LATEST_ENTRY):
+                    # Iterate through tag objects 
+                    for tagObject in feed.entries[i]['tags']:
 
-                        # Tags from entry
-                        tags = []
+                        # Save the term as the tag
+                        tags.append(tagObject['term'])
 
-                        # Iterate through tag objects 
-                        for tagObject in feed.entries[i]['tags']:
-
-                            # Save the term as the tag
-                            tags.append(tagObject['term'])
-
-                        # Define the new entry object to store in database
-                        newEntry = {
-                            "title": feed.entries[i]['title'],
-                            "author": feed.entries[i]['author'],
-                            "summary": feed.entries[i]['summary'],
-                            "tags": tags,
-                            "url": feed.entries[i]['link'],
-                            "published": feed.entries[i]['published'],
-                            "_id": timeID
-                        }
-
-                        # Add new entry and check for failure
-                        if (not self.mongoHelper.addEntry(newEntry)):
-
-                            # Log error message
-                            self.LOGGER.log("Failed to add new entry via MediaAgentMongoHelper", True)
-
-                        # If successful log success
-                        else:
-                            
-                            # Save latest entry's timeID
-                            self._LATEST_ENTRY = timeID
-                            
-                            # Log success
-                            self.LOGGER.log("New entry added to database")
-
-                    else:
-                        # Log msg
-                        self.LOGGER.log("Skipped old news", False)
-
+                    # Define the new entry object to store in database
+                    newEntry = {
+                        "title": feed.entries[i]['title'],
+                        "author": feed.entries[i]['author'],
+                        "summary": feed.entries[i]['summary'],
+                        "tags": tags,
+                        "url": feed.entries[i]['link'],
+                        "published": time,
+                        "source": "CoinDesk"
+                    }
+                        
+                    # Call MediaAgent addEntry method (only adds if new)
+                    self.addEntry(newEntry)
 
                     # Deduct 1 from reverse counter
                     i -= 1;
