@@ -1,14 +1,13 @@
 '''
-AgentMongoHelper.py by Dalofeco
+CryptoAgentMongoHelper.py by Dalofeco
 
-The AgentMongoHelper class provides base functionality data access stored
+The CryptoAgentMongoHelper class provides base functionality data access stored
 within the MongoDB instance. 
 
-March 2018
+
 '''
 
 import datetime
-
 from Databases.Exchanges import Exchanges  
 from Databases.MongoHelper import MongoHelper
 from utils.Logger import Logger
@@ -16,7 +15,7 @@ from utils import Safe
 
 # Database helper class for handling the Agent via using the CryptoTicker
 # database and information, providing convenient update and read functions
-class AgentMongoHelper(MongoHelper):
+class CryptoAgentMongoHelper(MongoHelper):
     
     # Constructor class for instantiating a CryptoTickerMongoHelper
     # Creates a client to connect to the MongoDB and saves all 
@@ -44,7 +43,7 @@ class AgentMongoHelper(MongoHelper):
     def __init__(self, exchange, currencyPairs):
         
         # Define a LOGGER
-        self.LOGGER = Logger(exchange + "-AgentMongoHelper")
+        self.LOGGER = Logger(exchange + "-CryptoAgentMongoHelper")
         
         # Initialize empty class currency pairs
         self.currencyPairs = []
@@ -75,7 +74,7 @@ class AgentMongoHelper(MongoHelper):
         # Initialize the state of the last hour of prices (if not already initialized)
         # self._initializeHourState();
         
-    
+        
     # Adds a price entry to the database
     #
     def addPriceEntry(self, entry, currencyPair):
@@ -290,8 +289,6 @@ class AgentMongoHelper(MongoHelper):
         # Add the newly initialized entry to the database
         self.db[currencyPair].insert_one(hourEntry)
         self.LOGGER.log("Added new hour state to DB for: " + currencyPair, True)
-    
-    
     
    
     

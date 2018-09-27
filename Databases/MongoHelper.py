@@ -3,7 +3,6 @@ MongoHelper.py by Dalofeco
 
 The MongoHelper file provides a base class declaration for MongoHelper Database classes.
 
-March 2018
 '''
 
 import datetime

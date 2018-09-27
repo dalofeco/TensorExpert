@@ -4,7 +4,7 @@ AccountsMongoHelper.py by Dalofeco
 The AccountsMongoHelper class provides helper classes for accessing data stored
 within the Accounts MongoDB instance.
 
-March 2018
+
 '''
 
 import time, sys

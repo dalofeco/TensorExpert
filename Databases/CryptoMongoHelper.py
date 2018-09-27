@@ -4,7 +4,7 @@ CryptoMongoHelper.py by Dalofeco
 The CryptoMongoHelper class provides a helper class for accessing data stored
 within the CryptoPrices MongoDB instance. Contains helpers for accessing Crypto data.
 
-March 2018
+
 '''
 
 import time, datetime
@@ -14,11 +14,11 @@ from Databases.MongoHelper import MongoHelper
 from utils.Logger import Logger
 from utils import Safe
 
-# Database helper class for accessing data stored in the CryptoTicker
+# Database helper class for accessing data stored in an exchange's
 # database, providing convenient read-only functions
 class CryptoMongoHelper(MongoHelper):
     
-    # Constructor class for instantiating a CryptoTickerMongoHelper
+    # Constructor class for instantiating a CryptoMongoHelper
     # Creates a client to connect to the MongoDB and saves all 
     # currency pairs supplied by parameter
     #

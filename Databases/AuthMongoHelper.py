@@ -5,7 +5,7 @@ The MongoHelper class provides helper classes for accessing data stored
 within the MongoDB instance. Contains Auth and CryptoTicker helpers, for
 managing authentication and price ticker data respectively.
 
-March 2018
+
 '''
 
 import time, sys
