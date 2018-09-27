@@ -43,11 +43,11 @@ The `Authenticator` class provides authentication methods, and uses the `AuthMon
 Under the `databases` folder, supported exchange and currency pair definitions can be found within `CurrencyPairs.py` and `Exchanges.py`. The database helpers listed below provide convenient access to the databases with high level interfaces that assure proper schema and optimal operations.
 
 - **MongoHelper**: Base class implementation for a MongoHelper
-- **AccountsMongoHelper**: Provides account database access for information update/retrieval.
-- **AuthMongoHelper**: Provides an interface to access authentication data.
-- **CryptoAgentMongoHelper**: Provides writing methods for CryptoAgents to save CryptoTicker data.
-- **MediaAgentMongoHelper**: Provides writing methods for MediaAgents to save media data.
-- **CryptoMongoHelper**: Provides accessor methods for CryptoTicker data.
+    - **AccountsMongoHelper**: Provides account database access for information update/retrieval.
+    - **AuthMongoHelper**: Provides an interface to access authentication data.
+    - **CryptoAgentMongoHelper**: Provides writing methods for CryptoAgents to save CryptoTicker data.
+    - **MediaAgentMongoHelper**: Provides writing methods for MediaAgents to save media data.
+    - **CryptoMongoHelper**: Provides accessor methods for CryptoTicker data.
   ​
 
 ##### Documentation
