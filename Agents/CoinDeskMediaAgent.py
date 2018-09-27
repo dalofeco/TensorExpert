@@ -50,15 +50,19 @@ class CoinDeskMediaAgent(MediaAgent):
                 # Iterate through each entry in reverse
                 while (i >= 0):
 
-                    # Parse the date into a datetime timestamp (unix epoch time)
-                    time = round(datetime.datetime(
+                    # Parse the date into a datetime
+                    date = datetime.datetime(
                         feed.entries[i]['published_parsed'][0],
                         feed.entries[i]['published_parsed'][1],
                         feed.entries[i]['published_parsed'][2],
                         feed.entries[i]['published_parsed'][3],
                         feed.entries[i]['published_parsed'][4],
-                        feed.entries[i]['published_parsed'][5]
-                    ).timestamp())
+                        feed.entries[i]['published_parsed'][5],
+                        tzinfo=datetime.timezone.utc,
+                    );
+                    
+                    # Convert to timestamp (unix epoch time)
+                    time = round(date.timestamp())
                     
                     # Tags from entry
                     tags = []

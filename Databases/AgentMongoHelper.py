@@ -117,6 +117,7 @@ class AgentMongoHelper(MongoHelper):
             
             # Result set schema
             {
+                "minutes": 1,
                 "count": 1,
                 "sum": 1,
             }
@@ -144,33 +145,19 @@ class AgentMongoHelper(MongoHelper):
             hourCount = int(hourDocument['count'])
             
         
-            # Read the minute sum and count
-            minuteDocument = self.db[currencyPair].find_one(
-            # Query the document by ID for specified hour
-            {
-                "_id": timeID,
-                minuteSetString + "sum": {"$exists": 1}
-            }, 
-            # Schema of result set    
-            {
-                "sum": 1,
-                "count": 1
-            })
+            # Get the minute document from the hour document
+            minuteDocument = hourDocument['minutes'][minutes]
             
-            if not minuteDocument:
-                self.LOGGER.log("Could not retrieve minute document!", True)
-                raise Exception("Could not retrieve minute document!")
-                
             # Get values from document
             minuteSum = float(minuteDocument['sum'])
             minuteCount = int(minuteDocument['count'])
             
             
-        # Update minute sum and count
+        # Update minute price sum and count
         minuteSum += float(entry['price'])
         minuteCount += 1
         
-        # Update hour sum and count
+        # Update hour price sum and count
         hourSum += float(entry['price'])
         hourCount += 1
     

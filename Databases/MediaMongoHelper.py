@@ -142,9 +142,6 @@ class MediaMongoHelper(MongoHelper):
                 # Define the start and end IDs
                 startTimeID = self.getTimeID(startTime, seconds=True)
                 endTimeID = self.getTimeID(endTime, seconds=True)
-                
-                print(startTimeID)
-                print(endTimeID)
             
                 # Load database collection for media source
                 collection = self.db[source]

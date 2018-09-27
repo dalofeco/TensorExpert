@@ -45,6 +45,8 @@ CryptoChart.fetchCryptoPrices = function(exchange, currencyPair) {
 // Handler for fetch crypto prices success 
 CryptoChart.generateChart = function(chartData) {
     
+    console.log(chartData)
+    
     // Init time(x) and prices(y) data
     var prices = []
     var timeStrings = []
@@ -57,6 +59,7 @@ CryptoChart.generateChart = function(chartData) {
     
     // Define an interval for fetching prices (ensure defined MAX_ELEMENTS)
     var PRICE_INTERVAL = Math.floor(chartData['prices'].length / MAX_ELEMENTS)
+    PRICE_INTERVAL = 1;
     
     // Loop through the chart price data and populate X and Y datasets
     for (var i = 0; i < chartData['prices'].length; i++) {
@@ -65,16 +68,16 @@ CryptoChart.generateChart = function(chartData) {
             
             // Create new entry object
             entry = {
-                'x': chartData['prices'][i]['time']*1000,
+                'x': chartData['prices'][i]['time'] * 1000,
                 'y': chartData['prices'][i]['price'],
             }
             
             // Add x,y entry to prices
             prices.push(entry)
-            
-            // Create new date specifying time in ms
-            var date = new Date(chartData['prices'][i]['time'] * 1000)
-            timeStrings.push(date.toString())
+//            
+//            // Create new date specifying time in ms
+//            var date = new Date(chartData['prices'][i]['time'] * 1000)
+//            timeStrings.push(date.toString())
         }
     }
     
@@ -82,7 +85,7 @@ CryptoChart.generateChart = function(chartData) {
     for (var i = 0; i < chartData['media'].length; i++) {
         
         // Add time and binary 1 for event
-        entry = { 'x': chartData['media'][i]['published']*1000,
+        entry = { 'x': chartData['media'][i]['published'] * 1000,
                   'y': 1,
                   'source': chartData['media'][i]['source'],
                   'tag': chartData['media'][i]['tags'][0],
@@ -129,7 +132,8 @@ CryptoChart.generateChart = function(chartData) {
                     id: 'TimeAxis',
                     time: {
                         displayFormats: {
-                            hour: 'MMM D h:mm a'
+                            hour: 'MMM D h:mm a',
+                            timezone: "UTC"
                         }
                     },
                     type: 'time',
@@ -186,6 +190,41 @@ CryptoChart.generateChart = function(chartData) {
                         return title;
                     },
                     
+                    // Defines after title date for price
+                    afterTitle: function(tooltipItem, data) {
+                        
+                        // Init empty text
+                        var text = ""
+                        
+                        // Get dataset and data point index
+                        datasetIndex = tooltipItem[0]['datasetIndex']
+                        dataIndex = tooltipItem[0]['index']
+                        
+                        // If price, after title is date
+                        if (datasetIndex == 0) { 
+                            
+                            // Get specific data entry
+                            data = data['datasets'][datasetIndex]['data'][dataIndex]
+                            
+                            // Get time from data and convert to date string
+                            var date = new Date(data['x'])
+                            var options = {
+                                hour: 'numeric',
+                                minute: 'numeric',
+                                second: 'numeric'
+                            }
+            
+                            // Set text to locate date string
+                            text = date.toLocaleDateString("en-US", options)
+                            
+                        // Else if media event, text is null
+                        } else {
+                            text = null
+                        }
+                        
+                        return text;
+                    },
+                    
                     // Defines tooltip label item
                     label: function(tooltipItem, data) {
                         
@@ -202,8 +241,11 @@ CryptoChart.generateChart = function(chartData) {
                         
                         // Else if media event, label is tag
                         } else {
+                
+                            // Get specific data entry
                             var data = data['datasets'][datasetIndex]['data'][dataIndex]
-                            
+                
+                            // Return tag
                             label = data['tag']
                         }
                         
@@ -223,7 +265,7 @@ CryptoChart.generateChart = function(chartData) {
 
                         // If price, after label is price entry (y)
                         if (datasetIndex == 0) { 
-                            label = data['y']   
+                            label = data['y'].toFixed(2)  // rounded to 2 decimals
                         
                         // Else if media event, after label is time
                         } else {
@@ -233,7 +275,8 @@ CryptoChart.generateChart = function(chartData) {
                             var options = {
                                 hour: 'numeric',
                                 minute: 'numeric',
-                                second: 'numeric'
+                                second: 'numeric',
+                                timezone: 'EST'
                             }
                             label = date.toLocaleString("en-US", options)
                         }

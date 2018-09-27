@@ -7,7 +7,7 @@ within the CryptoPrices MongoDB instance. Contains helpers for accessing Crypto 
 March 2018
 '''
 
-import time
+import time, datetime
 from pymongo import MongoClient
 from Databases.Exchanges import Exchanges  
 from Databases.MongoHelper import MongoHelper
@@ -75,61 +75,36 @@ class CryptoMongoHelper(MongoHelper):
             # Get current time and subtract lookback seconds for start time
             startTime = timeInterval[0]
             endTime = timeInterval[1]
-
-            # Get time in dictionary format 
-            startTimeDict = self.getTimeDict(startTime)
-            endTimeDict = self.getTimeDict(endTime)
-
-            # Calculate the differences for each unit
-            yearDiff = endTimeDict['year'] - startTimeDict['year']
-            monthDiff = endTimeDict['month'] - startTimeDict['month']
-            dayDiff = endTimeDict['day'] - startTimeDict['day']
-            hourDiff = endTimeDict['hour'] - startTimeDict['hour']
-            minuteDiff = endTimeDict['minute'] - startTimeDict['minute']
-            secondDiff = endTimeDict['second'] - startTimeDict['second']
-
-
-            # Calculate time difference in seconds
-            timeDifference = endTime - startTime
-            timeLeft = timeDifference
             
-            # Get current hour and minute
-            currentHour = startTimeDict['hour']
-            currentMinute = startTimeDict['minute']
-            
-            # Define starting and ending minute
-            startMin = currentMinute
-            
-            # Define end minute
-            endMin = startMin + (timeLeft/60)        
-            
-            # Cap endMin at 60 since we're checking hourly docs
-            if endMin >= 60:
-                endMin = 60
-            
-            # Define the start and end IDs
+            # Define the start and end timeIDs
             startTimeID = self.getTimeID(startTime)
             endTimeID = self.getTimeID(endTime)
             
             # Define minute averages array
             minuteAverages = []
             
-            # Get the collection
+            # Get the collection for currency pair
             collection = self.db[currencyPair]
-
-            # Find and iterate the hour entries in defined time range
-            for hourDocument in collection.find(
+            
+            # Query for hour entries in defined time range
+            hourDocuments = collection.find(
                 {
                     "_id": 
                     {
-                        '$gt': startTimeID, 
-                        '$lt': endTimeID
+                        '$gte': startTimeID, 
+                        '$lte': endTimeID
                     }, 
                 }
-            ):   
+            ) 
+            
+            # Loop through hour documents
+            for hourDocument in hourDocuments:
+                
+                # Get time dict from timeID for hour document
+                timeDict = self.getTimeDictFromID(hourDocument['_id'])
 
-                # Loop through define minute ranges
-                for minute in range(startMin, endMin):
+                # Loop through the defined minute ranges
+                for minute in range(0, 60):
                 
                     # Get the min avg
                     minuteAverage = hourDocument['minutes'][minute]['average']
@@ -137,33 +112,25 @@ class CryptoMongoHelper(MongoHelper):
                     # If not zero, save it to array
                     if (minuteAverage != 0):
                         
+                        # Get current date
+                        date = datetime.datetime(
+                            timeDict['year'],
+                            timeDict['month'],
+                            timeDict['day'],
+                            timeDict['hour'],
+                            minute,
+                            tzinfo=datetime.timezone.utc,
+                        );
+                        
                         # Define price object to return
                         priceObject = {
-                            "time": endTime - timeLeft,
+                            "time": date.timestamp(),
                             "price": minuteAverage
                         }
                         
                         # Save object to array for future return
                         minuteAverages.append(priceObject)
-                    
-                    # Update current minute after each minute
-                    currentMinute = (currentMinute + 1) % 60
-                    timeLeft -= 60;
-          
-                # After all hours, update current hour
-                currentHour = (currentHour + 1) % 24
-                
-                # After the hour is over, starting minute is 0
-                startMin = 0
-                
-                # Define end minute
-                endMin = startMin + (timeLeft/60)        
-
-                # Cap endMin at 60 since we're checking hourly docs
-                if endMin >= 60:
-                    endMin = 60
-                    
-
+                        
             # Add the minute averages
             prices = minuteAverages
                 

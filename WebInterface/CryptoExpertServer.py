@@ -571,7 +571,7 @@ class CryptoExpertServer():
                 prices = cryptoAnalytics.getIntervalPrices(currencyPair, interval)
                 media = cryptoAnalytics.getIntervalMediaEntries(interval)
 
-                print("Sent {0} prices and {1} media in {2:.2f} seconds.".format(len(prices), len(media), time.time() - endTime))
+                print("Sent {0} prices and {1} media for interval [{2}] in {3:.2f} seconds.".format(len(prices), len(media), interval, time.time() - endTime))
                 
                 data = { 'prices': prices,
                          'media': media }

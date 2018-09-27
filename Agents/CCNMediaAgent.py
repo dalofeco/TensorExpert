@@ -57,7 +57,8 @@ class CCNMediaAgent(MediaAgent):
                         feed.entries[i]['published_parsed'][2],
                         feed.entries[i]['published_parsed'][3],
                         feed.entries[i]['published_parsed'][4],
-                        feed.entries[i]['published_parsed'][5]
+                        feed.entries[i]['published_parsed'][5],
+                        tzinfo=datetime.timezone.utc,
                     ).timestamp())
 
                     # Tags from entry

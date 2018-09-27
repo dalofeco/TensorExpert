@@ -68,11 +68,11 @@ class CryptoAnalytics():
     #
     # PARAMETERS:
     #   currencyPair - <string>
-    #   interval - (<number>,<number>) : (startTime, endTime)
+    #   timeInterval - (<number>,<number>) : (startTime, endTime)
     # RETURNS:
     #   array of prices - [{ 'price': <float>, 'exchange': <string>, 'time': <float> }]
     #
-    def getIntervalPrices(self, currencyPair, interval):
+    def getIntervalPrices(self, currencyPair, timeInterval):
         
         # Max num of prices to return
         MAX_PRICES = 1000;
@@ -81,9 +81,9 @@ class CryptoAnalytics():
         prices = []
         
         # Get price entries from database via class method
-        priceEntries = self._getIntervalPriceEntries(currencyPair, interval)
+        priceEntries = self._getIntervalPriceEntries(currencyPair, timeInterval)
         
-        # Define interval to 
+        # Define iteration interval to 
         interval = len(priceEntries) // MAX_PRICES
         
         # Make sure interval never zero or negative
