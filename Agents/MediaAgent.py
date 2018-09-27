@@ -5,11 +5,14 @@ Declares a MediaAgent base class for media infomration gathering
 that uses asynchronous functionalty with connection to a MediaMongoHelper 
 instance for communication with MongoDB database.
 
+MediaAgent
+  |--RSSMediaAgent
+  |--TwitterMediaAgent
 '''
 
-import asyncio
+import asyncio, re
 import datetime, time
-import json, re
+import feedparser, json
 from Databases.MediaMongoHelper import MediaMongoHelper
 from Databases.MediaSources import MediaSources
 from utils.Logger import Logger
@@ -25,7 +28,7 @@ class MediaAgent():
     _LATEST_ENTRY_ID = 0;
     
     #
-    # Base constructor for all MediaAgent subclasses
+    # Base constructor for MediaAgent subclasses
     #
     def __init__(self, sourceName):
                 
@@ -102,32 +105,53 @@ class MediaAgent():
                 # Log success
                 self.LOGGER.log("New entry added to database.")
 
+                
+# An extension of MediaAgent providing basic functionaliry 
+# for retrieving data from RSS feeds
+#
+class RSSMediaAgent(MediaAgent):
+                
 ##### ----------------------------------------- #####
-#####                CCN Media Agent            #####
+#####             RSS Media Agent               #####
 ##### ----------------------------------------- #####
 #
 # 
-class CCNMediaAgent(MediaAgent):
-    
-    # Check for new data every 30 seconds
+    # Check for new data every 60 seconds
     _REFRESH_RATE = 60;
     
     # Define a unix epoch for latest entry checked
     _LATEST_ENTRY = 0
-        
     
-    # Constructor
-    def __constructor__(self):
+    #
+    # Override base constructor from MediaAgent superclass
+    #
+    #   Parameters:
+    #       sourceName: <string> - defines the RSS source to read from
+    #
+    def __init__(self, sourceName):
+                
+        # Make sure exchange and currency pair are acceptable
+        if (sourceName not in MediaSources['RSS'].keys()):
+            raise Exception("Invalid RSS source supplied to MediaAgent")    
+        
+        # Mongo helper for all currency pairs
+        self.mongoHelper = MediaMongoHelper(sourceName)
+
+        # Save source name and feed url
+        self.sourceName = sourceName
+        self.feedURL = MediaSources['RSS'][sourceName]['rss_url']
         
         # Define logger
-        self.LOGGER = Logger("CCNMediaAgent");
-        
-        
+        self.LOGGER = Logger("RSSMediaAgent");
+    
+    #
     # Start connection to RSS feeds and active listening forever
+    #   ( This function is called in its own thread by AgentManager )
+    #
     async def start(self):
         
-        # Define the feed url
-        feed_url = "https://www.ccn.com/feed"
+        # Log agent starting
+        self.LOGGER.log("Started {} agent.".format(self.sourceName), True)
         
         # Infinite loop
         while True:
@@ -136,7 +160,7 @@ class CCNMediaAgent(MediaAgent):
             try:
                 
                 # Parse RSS feed
-                feed = feedparser.parse(feed_url)
+                feed = feedparser.parse(self.feedURL)
 
                 # Get number of feed entries - 1
                 i = len(feed.entries) - 1
@@ -154,27 +178,46 @@ class CCNMediaAgent(MediaAgent):
                         feed.entries[i]['published_parsed'][5],
                         tzinfo=datetime.timezone.utc,
                     ).timestamp())
-
-                    # Tags from entry
-                    tags = []
-
-                    # Iterate through tag objects 
-                    for tagObject in feed.entries[i]['tags']:
-
-                        # Save the term as the tag
-                        tags.append(tagObject['term'])
-
-                    # HTML formatted summary
-                    htmlSummary = feed.entries[i]['summary']
+                    
+                    # raw (maybe html, maybe utf8) format fields
+                    rawTitle = feed.entries[i]['title']
+                    rawAuthor = feed.entries[i]['author']
+                    rawSummary = feed.entries[i]['summary']
 
                     # Remove <> tags with regex
                     clean_html = re.compile( '<.*?>')
-                    summary = re.sub(clean_html, '', htmlSummary)
+                    
+                    # Clean html for raw fields
+                    title = re.sub(clean_html, '', rawTitle)
+                    author = re.sub(clean_html, '', rawAuthor)
+                    summary = re.sub(clean_html, '', rawSummary)
+                    
+                    # Encode to bytes, and decode to ascii ignoring unconvertible characters
+                    title = title.encode().decode('ascii', 'ignore')
+                    author = author.encode().decode('ascii', 'ignore')
+                    summary = summary.encode().decode('ascii', 'ignore')
+                    
+                    # Define empty tags array 
+                    tags = []
+
+                    # Iterate through tag objects in feed entry
+                    for tagObject in feed.entries[i]['tags']:
+                        
+                        # Save raw tag
+                        rawTag = tagObject['term']
+                        
+                        # Escape weird characters
+                        tag = re.sub(clean_html, '', rawTag)
+                        tag = tag.encode().decode('ascii', 'ignore')
+                        
+                        # Save the term as the tag
+                        tags.append(tag)
+
 
                     # Define the new entry object to store in database
                     newEntry = {
-                        "title": feed.entries[i]['title'],
-                        "author": feed.entries[i]['author'],
+                        "title": title,
+                        "author": author,
                         "summary": summary,
                         "tags": tags,
                         "url": feed.entries[i]['link'],
@@ -184,6 +227,9 @@ class CCNMediaAgent(MediaAgent):
 
                     # Add newEntry via MediaAgent's addEntry (checks if new or old news) 
                     self.addEntry(newEntry)
+                    
+                    # Log successful entry addition
+                    self.LOGGER.log("Added new {} RSS entry".format(self.sourceName), True)
 
                     # Deduct 1 from reverse counter
                     i -= 1;
@@ -196,105 +242,15 @@ class CCNMediaAgent(MediaAgent):
               
             # Sleep for timeout value
             await asyncio.sleep(self._REFRESH_RATE)
-                
-
-##### ----------------------------------------- #####
-#####           CoinDesk Media Agent            #####
-##### ----------------------------------------- #####
-#
-#   The CoinDeskMediaAgent class extends the MediaAgent 
-#   class to specifically gather news from the CoinDesk
-#   site and actively add to the database.
-#
-class CoinDeskMediaAgent(MediaAgent):
-    
-    # Check for new data every 30 seconds
-    _REFRESH_RATE = 60;
-    
-    # Define a unix epoch for latest entry checked
-    _LATEST_ENTRY = 0
-        
-    
-    # Constructor
-    def __constructor__(self):
-        
-        # Define logger
-        self.LOGGER = Logger("CoinDeskMediaAgent");
-        
-        
-    # Start connection to RSS feeds and active listening forever
-    async def start(self):
-        
-        # Define the feed url
-        feed_url = "https://feeds.feedburner.com/CoinDesk"
-        
-        # Infinite loop
-        while True:
             
-            # Catch feed parsing exceptions
-            try:
-                
-                # Parse RSS feed
-                feed = feedparser.parse(feed_url)
-
-                # Get number of feed entries - 1
-                i = len(feed.entries) - 1
-
-                # Iterate through each entry in reverse
-                while (i >= 0):
-
-                    # Parse the date into a datetime
-                    date = datetime.datetime(
-                        feed.entries[i]['published_parsed'][0],
-                        feed.entries[i]['published_parsed'][1],
-                        feed.entries[i]['published_parsed'][2],
-                        feed.entries[i]['published_parsed'][3],
-                        feed.entries[i]['published_parsed'][4],
-                        feed.entries[i]['published_parsed'][5],
-                        tzinfo=datetime.timezone.utc,
-                    );
-                    
-                    # Convert to timestamp (unix epoch time)
-                    time = round(date.timestamp())
-                    
-                    # Tags from entry
-                    tags = []
-
-                    # Iterate through tag objects 
-                    for tagObject in feed.entries[i]['tags']:
-
-                        # Save the term as the tag
-                        tags.append(tagObject['term'])
-
-                    # Define the new entry object to store in database
-                    newEntry = {
-                        "title": feed.entries[i]['title'],
-                        "author": feed.entries[i]['author'],
-                        "summary": feed.entries[i]['summary'],
-                        "tags": tags,
-                        "url": feed.entries[i]['link'],
-                        "published": time,
-                        "source": "CoinDesk"
-                    }
-                        
-                    # Call MediaAgent addEntry method (only adds if new)
-                    self.addEntry(newEntry)
-
-                    # Deduct 1 from reverse counter
-                    i -= 1;
-                    
-                        
-            # Catch exception
-            except Exception as e:
-                
-                # Log exception
-                self.LOGGER.log("Error occurred when parsing RSS feeds: " + str(e), True)
-              
-            # Sleep for timeout value
-            await asyncio.sleep(self._REFRESH_RATE)
+            # Log search msg
+            self.LOGGER.log("{} - Searching...".format(self.sourceName), True)
+        
+        
+    
                 
 '''
-FEED OBJECT STRUCTURE
+FEEDPARSER FEED OBJECT STRUCTURE
 
 feed
 feed.entries: array of <entry> {

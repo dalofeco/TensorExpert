@@ -35,7 +35,7 @@ class MediaMongoHelper(MongoHelper):
         # Check if source name supplied
         if (sourceName):
             # Check exchange is supported
-            if sourceName not in MediaSources.keys():
+            if sourceName not in MediaSources['RSS'].keys():
 
                 # Log error and raise exception
                 self.LOGGER.log("Media source not supported", True);
@@ -124,7 +124,7 @@ class MediaMongoHelper(MongoHelper):
         entries = []
         
         # Make sure source is acceptable and known
-        if not (source in MediaSources.keys()):
+        if not (source in MediaSources['RSS'].keys()):
             
             # Log error
             self.LOGGER.log("Invalid media source supplied!")

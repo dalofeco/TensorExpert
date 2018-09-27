@@ -92,7 +92,7 @@ Python dependencies can be installed by running `pip install -r requirements.txt
 - Tornado
 - Websockets
 - Feedparser
-  ​
+- Tweepy
 
 
 Last updated: Apr 11, 2018

@@ -6,6 +6,9 @@ to a CryptoAgentMongoHelper instance for communication with MongoDB database.
 
 Declarations for subclasses specific to exchanges are found in this file.
 
+CryptoAgent
+|--GDAXAgent
+|--BinanceAgent
 '''
 
 import asyncio, websockets

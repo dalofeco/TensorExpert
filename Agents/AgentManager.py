@@ -1,7 +1,6 @@
 from Agents.CryptoAgent import GDAXAgent
 from Agents.CryptoAgent import BinanceAgent
-from Agents.MediaAgent import CoinDeskMediaAgent
-from Agents.MediaAgent import CCNMediaAgent
+from Agents.MediaAgent import RSSMediaAgent
 from Databases.Exchanges import Exchanges
 from Databases.MediaSources import MediaSources
 from utils import Safe
@@ -9,6 +8,14 @@ import asyncio, websockets
 
 class AgentManager():
     
+    #
+    # Construction function creating agents for each 
+    # information source specified
+    #
+    #   Parameters:
+    #       exchanges: [<string>] - exchanges to fetch from
+    #       mediaSources: [<string>] - media sources to fetch from
+    #
     def __init__(self, exchanges, mediaSources):
         
         # init empty agents assoc array
@@ -30,19 +37,19 @@ class AgentManager():
             
         # if media source not accepted
         if (mediaSources):
-            if (not Safe.keysInDict(MediaSources, mediaSources)):
+            if (not Safe.keysInDict(MediaSources['RSS'], mediaSources)):
                 raise Exception("Unaccepted media source passed to AgentManager")
                 sys.exit()
                 
-            # Coindesk Agent support
-            if ("COINDESK" in mediaSources):
-                self.agents['COINDESK'] = CoinDeskMediaAgent("COINDESK")
+            # Check if each of available RSS sources are supplied
+            for source in MediaSources['RSS']:
                 
-            # CCN Agent support
-            if ("CCN" in mediaSources):
-                self.agents['CCN'] = CCNMediaAgent("CCN")
+                # If source specified, add agent with source name
+                if (source in mediaSources):    
+                    self.agents[source] = RSSMediaAgent(source)
+                
         
-        
+    #  
     # Starts all agents 
     #
     def start(self):
@@ -60,13 +67,13 @@ class AgentManager():
         loop = asyncio.get_event_loop()
         loop.run_until_complete(asyncio.gather(*tasks))
         
-        
+    #
     # Gets the active status of a specified agent
     #
-    # PARAMETER:
-    #   exchange: <string> - exchange for which agent to get status of
-    # RETURNS:
-    #   active: <boolean> - True if agent is active
+    #   Parameters:
+    #       exchange: <string> - exchange for which agent to get status of
+    #   Returns:
+    #       active: <boolean> - True if agent is active
     #
     def getAgentStatus(self, exchange):
         

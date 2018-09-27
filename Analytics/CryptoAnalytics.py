@@ -125,7 +125,7 @@ class CryptoAnalytics():
         media = [];
 
         # For each available source
-        for source in MediaSources:
+        for source in MediaSources['RSS']:
             
             # Get media entries for the specified source and interval
             entries = self.mediaMongoHelper.getIntervalEntries(source, interval)
