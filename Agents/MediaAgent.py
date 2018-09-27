@@ -142,7 +142,7 @@ class RSSMediaAgent(MediaAgent):
         self.feedURL = MediaSources['RSS'][sourceName]['rss_url']
         
         # Define logger
-        self.LOGGER = Logger("RSSMediaAgent");
+        self.LOGGER = Logger("RSSMediaAgent-" + sourceName);
     
     #
     # Start connection to RSS feeds and active listening forever

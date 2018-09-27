@@ -14,7 +14,7 @@ if __name__ == '__main__':
     EXCHANGES = ["GDAX", "BINANCE"]
         
     # Define media sources
-    MEDIA_SOURCES = ["COINDESK", "CCN", "COINTELEGRAPH"]
+    MEDIA_SOURCES = ["COINDESK", "CCN", "COINTELEGRAPH", "BTCWIRES"]
     
     # Create an agent manager and start
     agentManager = AgentManager(EXCHANGES, MEDIA_SOURCES)

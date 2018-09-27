@@ -15,13 +15,19 @@ MediaSources = {
         'CCN': {
             'name': "CCN",
             'rss_url': "https://www.ccn.com/feed",
-            'url': "https://www.ccn.com/",
+            'url': "https://www.ccn.com",
         },
         
         'COINTELEGRAPH': {
             'name': "COINTELEGRAPH",
             'rss_url': "https://cointelegraph.com/rss/tag/blockchain",
             'url': "https://www.cointelegraph.com"
+        },
+        
+        'BTCWIRES': {
+            'name': "BTCWIRES",
+            'rss_url': "https://www.btcwires.com/feed",
+            'url': "https://www.btcwires.com"
         }
     }
 }

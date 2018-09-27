@@ -1,12 +1,13 @@
 # CryptoExpert
 
-CryptoExpert is a system that collects and analyzes data from live market feeds in an attempt to predict future prices and simulate (or execute) actual trades.
+CryptoExpert is a system that collects and analyzes data from live market feeds and media sources in an attempt to find correlations through statistical analysis and machine learning techniques to predict future prices and simulate (or execute) actual trades.
 
 
 
 - GDAX Exchange Support (Feb 2018)
 - BINANCE Exchange Support (Apr 2018)
-  ​
+- RSS News Feed Support (Sep 2018)
+
 
 
 ### Components
@@ -18,13 +19,14 @@ Defines a generic extendible `Account` as a base model for every user of the UI 
 
 ##### Agents
 
-An agent for each data source is defined to collect data and use a database helper to store it. An `AgentManager` is defined to manage multiple agents at once. The agents implemented are listed below:
+An agent for each type of data source is defined to collect data and use a database helper to store it. An `AgentManager` is defined to manage multiple agents at once. The agents implemented are listed below:
 
-- **GDAXAgent**
-
-- **BinanceAgent**
-
-  ​
+- **CryptoAgent**
+    - **GDAXAgent**
+    - **BinanceAgent**
+- **MediaAgent**
+    - **RSSAgent**
+    
 
 ##### Analytics
 
@@ -42,8 +44,9 @@ Under the `databases` folder, supported exchange and currency pair definitions c
 
 - **MongoHelper**: Base class implementation for a MongoHelper
 - **AccountsMongoHelper**: Provides account database access for information update/retrieval.
-- **AgentMongoHelper**: Provides writing methods for Agents to save CryptoTicker data.
 - **AuthMongoHelper**: Provides an interface to access authentication data.
+- **CryptoAgentMongoHelper**: Provides writing methods for CryptoAgents to save CryptoTicker data.
+- **MediaAgentMongoHelper**: Provides writing methods for MediaAgents to save media data.
 - **CryptoMongoHelper**: Provides accessor methods for CryptoTicker data.
   ​
 
@@ -82,7 +85,7 @@ As the name suggests, utility classes are included within. Most importantly, the
 - Python 3.5+
 - MongoDB Server
 - MongoDB Compass (optional for visualization of data)
-  ​
+
 
 #### Python Dependencies
 
@@ -95,4 +98,4 @@ Python dependencies can be installed by running `pip install -r requirements.txt
 - Tweepy
 
 
-Last updated: Apr 11, 2018
+Last updated: Sep 27, 2018
