@@ -48,6 +48,9 @@ class CryptoAgent():
         # Override this method instead of overriding __init__ constructor 
         pass
     
+    #
+    # Async restart of agent periodically (every x hours)
+    #
     async def periodicRestart(self, hours):
         
         # Loop infinitely
