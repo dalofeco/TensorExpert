@@ -79,9 +79,19 @@ class MediaAgent():
         # Can override
         self.active = False
     
-    
-    # Boilerplate for adding entry
+    #
+    # Function for adding entry using the built in mongoHelper class
+    # shared by all subclasses
+    #
+    #   Parameters: 
+    #       entry: <object> - contains all values for entry
+    #   Returns:
+    #       success: <boolean>
+    #
     def addEntry(self, entry):
+        
+        # Success bool value
+        success = False
         
         # Get time id for entry and add it to entry
         timeID = self.mongoHelper.getTimeID(entry['published'])
@@ -90,20 +100,15 @@ class MediaAgent():
         # Make sure it happened after
         if (self._LATEST_ENTRY_ID < int(timeID)):
             
-            # Add new entry and check for failure
-            if (not self.mongoHelper.addEntry(entry)):
-
-                # Log error message
-                self.LOGGER.log("Failed to add new entry", True)
-
-            # If successful log success
-            else:
+            # Add new entry and check for success
+            if (self.mongoHelper.addEntry(entry)):
 
                 # Save latest entry's timeID
                 self._LATEST_ENTRY = timeID
-
-                # Log success
-                self.LOGGER.log("New entry added to database.")
+                
+                success = True
+                
+        return success
 
                 
 # An extension of MediaAgent providing basic functionaliry 
@@ -138,11 +143,11 @@ class RSSMediaAgent(MediaAgent):
         self.mongoHelper = MediaMongoHelper(sourceName)
 
         # Save source name and feed url
-        self.sourceName = sourceName
+        self.sourceName = MediaSources['RSS'][sourceName]['name']
         self.feedURL = MediaSources['RSS'][sourceName]['rss_url']
         
         # Define logger
-        self.LOGGER = Logger("RSSMediaAgent-" + sourceName);
+        self.LOGGER = Logger("RSSMediaAgent-" + self.sourceName);
     
     #
     # Start connection to RSS feeds and active listening forever
@@ -222,14 +227,14 @@ class RSSMediaAgent(MediaAgent):
                         "tags": tags,
                         "url": feed.entries[i]['link'],
                         "published": time,
-                        "source": "CCN",
+                        "source": self.sourceName,
                     }
 
                     # Add newEntry via MediaAgent's addEntry (checks if new or old news) 
-                    self.addEntry(newEntry)
+                    if (self.addEntry(newEntry)):
                     
-                    # Log successful entry addition
-                    self.LOGGER.log("Added new {} RSS entry".format(self.sourceName), True)
+                        # Log successful entry addition
+                        self.LOGGER.log("Added new {} RSS entry".format(self.sourceName), True)
 
                     # Deduct 1 from reverse counter
                     i -= 1;
@@ -239,6 +244,7 @@ class RSSMediaAgent(MediaAgent):
                 
                 # Log exception
                 self.LOGGER.log("Error occurred when parsing RSS feeds: " + str(e), True)
+                raise e;
               
             # Sleep for timeout value
             await asyncio.sleep(self._REFRESH_RATE)

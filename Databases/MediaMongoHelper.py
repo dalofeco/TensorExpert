@@ -16,6 +16,10 @@ from utils import Safe
 # Database helper class for handling the MediaAgent via using the MediaSources
 # database and information, providing convenient update and read functions
 class MediaMongoHelper(MongoHelper):
+
+    # Define error message codes
+    _ENTRY_EXISTS_ERROR = -1
+
     
     # Define expected keys for each entry as a class variable
     _EXPECTED_ENTRY_KEYS =  ['title', 'author', 'summary', 'published', 'tags', 'url', '_id', 'source']    
@@ -31,6 +35,9 @@ class MediaMongoHelper(MongoHelper):
         
         # Define a LOGGER
         self.LOGGER = Logger("MediaMongoHelper")
+        
+        # Save the source name for logging
+        self.sourceName = sourceName
         
         # Check if source name supplied
         if (sourceName):
@@ -55,7 +62,7 @@ class MediaMongoHelper(MongoHelper):
     #   entry: <object> with values for new media entry to db
     #
     # RETURNS:
-    #   success: <boolean>
+    #   success: <boolean> 
     #
     def addEntry(self, entry):
         
@@ -66,41 +73,45 @@ class MediaMongoHelper(MongoHelper):
         if not (Safe.keysInDict(entry, self._EXPECTED_ENTRY_KEYS)):
             
             # Log and raise exception w/error msg
-            errMsg = "New entry does not have all expected values."
+            errMsg = "New entry does not contain all expected values."
             self.LOGGER.log(errMsg, True)
             raise Exception(errMsg)
-            
         
-        # Get timeID from entry object
-        timeID = entry['_id']
-            
-        # Try to find a document for the same id
-        document = self.collection.find_one(
-            { "_id": timeID },
-            {
-                "count": 1,
-                "sum": 1,
-            }
-        )
-        
-        if (document):
-            
-            # Log
-            self.LOGGER.log("Entry already in database. Skipping...", False)
-            return
-        
+        # All expected values present
         else:
-            
-            # Add to database collection
-            self.collection.insert_one(entry)
-            
-            # Mark success
-            success = True
+            # Get timeID from entry object
+            timeID = entry['_id']
+
+            # Try to find a document for the same id
+            document = self.collection.find_one(
+                { "_id": timeID },
+                {
+                    "count": 1,
+                    "sum": 1,
+                }
+            )
+
+            # If a document was returned, entry exists
+            if (document):
+
+                # Log
+                self.LOGGER.log("{} entry already in database. Skipping...".format(self.sourceName), False)
+
+            # Document does not exist
+            else:
+
+                # Add to database collection
+                self.collection.insert_one(entry)
+                self.LOGGER.log("New entry added to {} database".format(self.sourceName), True)
+                
+                # Mark success
+                success = True
             
             
         return success
     
     
+    #
     # Deletes an entry from the database
     #
     # PARAMETERS:

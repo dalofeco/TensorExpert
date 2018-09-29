@@ -19,13 +19,13 @@ MediaSources = {
         },
         
         'COINTELEGRAPH': {
-            'name': "COINTELEGRAPH",
+            'name': "CoinTelegraph",
             'rss_url': "https://cointelegraph.com/rss/tag/blockchain",
             'url': "https://www.cointelegraph.com"
         },
         
         'BTCWIRES': {
-            'name': "BTCWIRES",
+            'name': "BTCWires",
             'rss_url': "https://www.btcwires.com/feed",
             'url': "https://www.btcwires.com"
         }
