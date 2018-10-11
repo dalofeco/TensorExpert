@@ -169,7 +169,6 @@ class BinanceAgent(CryptoAgent):
             # Catch exceptions and log to file
             except Exception as ex:
                 self.LOGGER.log(str(ex), True)
-                return
             
             
     # Handles message recieved via socket
