@@ -1,6 +1,30 @@
 # CryptoExpert Dependencies
-tornado==5.0.2
-pymongo==3.6.1
-websockets==4.0.1
+# on Python 3.6.7
+absl-py==0.5.0
+astor==0.7.1
+certifi==2018.8.24
+chardet==3.0.4
 feedparser==5.2.1
+gast==0.2.0
+grpcio==1.15.0
+h5py==2.8.0
+idna==2.7
+Keras-Applications==1.0.6
+Keras-Preprocessing==1.0.5
+Markdown==3.0.1
+numpy==1.15.2
+oauthlib==2.1.0
+protobuf==3.6.1
+pymongo==3.7.2
+PySocks==1.6.8
+requests==2.19.1
+requests-oauthlib==1.0.0
+six==1.11.0
+tensorboard==1.11.0
+tensorflow==1.11.0
+termcolor==1.1.0
+tornado==5.1.1
 tweepy==3.6.0
+urllib3==1.23
+websockets==6.0
+Werkzeug==0.14.1

@@ -1,0 +1,29 @@
+.train-med-label {
+    width: 30%;
+    margin: 0 auto;
+}
+
+.train-med-input {
+    width: 60%;
+    margin: 0 auto;
+}
+
+.train-sm-label {
+    width: 40%;
+    margin: 0 auto;
+    font-size: small;
+}
+
+.train-sm-input {
+    width: 50%;
+    margin-left: 5%;
+    margin-right: 0;
+}
+
+.center-label {
+    margin: 0 auto;
+}
+
+#new-training-title {
+    margin: 0 auto;
+}

@@ -92,7 +92,7 @@ class CryptoMongoHelper(MongoHelper):
                     "_id": 
                     {
                         '$gte': startTimeID, 
-                        '$lte': endTimeID
+                        '$lt': endTimeID
                     }, 
                 }
             ) 

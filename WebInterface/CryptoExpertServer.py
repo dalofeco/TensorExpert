@@ -21,6 +21,8 @@ from Databases.Exchanges import Exchanges
 from Analytics.CryptoAnalytics import CryptoAnalytics
 from Accounts.AccountManager import AccountManager
 from Authenticator.Authenticator import Authenticator
+from Learning.Trainer import LSTMTrainer
+from utils.Logger import Logger
 from utils import Safe
 
 # Define server base path
@@ -47,59 +49,71 @@ class CryptoExpertServer():
         vendorPath = self.BASE_PATH + "vendor/"
         resourcesPath = self.BASE_PATH + "resources/"
         
-        # Open the cookie secret file
-        with open(BASE_PATH + "secure/cookie-secret.json") as secretFile:
-            
-            # Load the cookie secret onto a variable
-            secret = json.loads(secretFile.read())['cookie-secret'];
+        # Define logger
+        self.LOGGER = Logger("CryptoExpertServer")
         
-            # Define options for the web application
-            options = {
-                "cookie_secret": secret,
-                "login_url": "/login"
-            }
+        try:
+            # Open the cookie secret file
+            with open(BASE_PATH + "secure/cookie-secret.json") as secretFile:
 
-            # Define tornado web application urls
-            application = tornado.web.Application([
-                
-                # Static files 
-                (r'/js/(.*)', tornado.web.StaticFileHandler, {"path": jsPath},),
-                (r'/css/(.*)', tornado.web.StaticFileHandler, {"path": cssPath},),
-                (r'/vendor/(.*)', tornado.web.StaticFileHandler, {"path": vendorPath},),
-                (r'/(favicon.ico)', tornado.web.StaticFileHandler, {"path": resourcesPath},),
-                
-                # Credential login handler
-                (r'/login', CryptoExpertServer.LoginHandler),
-                (r'/logout', CryptoExpertServer.LoginHandler),
-                (r'/register', CryptoExpertServer.LoginHandler),
-                (r'/forgot-password', CryptoExpertServer.LoginHandler),
-                
-                # Account authentication based 
-                (r'/wallet', CryptoExpertServer.AccountHandler),
-                (r'/wallet/details', CryptoExpertServer.AccountHandler),
-                (r'/wallet/submitNewTransaction', CryptoExpertServer.AccountHandler),
-                (r'/wallet/csvTxUpload', CryptoExpertServer.AccountHandler),
-                
-                (r'/transactions', CryptoExpertServer.AccountHandler),
-                (r'/ticker', CryptoExpertServer.AccountHandler),                                (r'/ticker/tickers', CryptoExpertServer.AccountHandler),
-                (r'/chart', CryptoExpertServer.AccountHandler),
+                # Load the cookie secret onto a variable
+                secret = json.loads(secretFile.read())['cookie-secret'];
 
-                # Chart data authenticated endpoints
-                (r'/data/prices', CryptoExpertServer.DataHandler),
-                
-                (r'/', CryptoExpertServer.AccountHandler),
-                (r'/index.html', CryptoExpertServer.AccountHandler),
-                
-                
-                # And a handler for all else (*WARNING: ONLY FOR NOW*)
-                # (r'/(.*)', CryptoExpertServer.HTMLHandler),
-            ], **options)
+                # Define options for the web application
+                options = {
+                    "cookie_secret": secret,
+                    "login_url": "/login"
+                }
 
-            # Define the class HTTP server with defined certificates for SSL
-            self.http_server = tornado.httpserver.HTTPServer(application, ssl_options={
-                "certfile": self.BASE_PATH + "/secure/ce.crt",
-                "keyfile": self.BASE_PATH + "/secure/ce.key"
-            })
+                # Define tornado web application urls
+                application = tornado.web.Application([
+
+                    # Static files 
+                    (r'/js/(.*)', tornado.web.StaticFileHandler, {"path": jsPath},),
+                    (r'/css/(.*)', tornado.web.StaticFileHandler, {"path": cssPath},),
+                    (r'/vendor/(.*)', tornado.web.StaticFileHandler, {"path": vendorPath},),
+                    (r'/(favicon.ico)', tornado.web.StaticFileHandler, {"path": resourcesPath},),
+
+                    # Credential login handler
+                    (r'/login', CryptoExpertServer.LoginHandler),
+                    (r'/logout', CryptoExpertServer.LoginHandler),
+                    (r'/register', CryptoExpertServer.LoginHandler),
+                    (r'/forgot-password', CryptoExpertServer.LoginHandler),
+
+                    # Account authentication based 
+                    (r'/wallet', CryptoExpertServer.AccountHandler),
+                    (r'/wallet/details', CryptoExpertServer.AccountHandler),
+                    (r'/wallet/submitNewTransaction', CryptoExpertServer.AccountHandler),
+                    (r'/wallet/csvTxUpload', CryptoExpertServer.AccountHandler),
+
+                    (r'/transactions', CryptoExpertServer.AccountHandler),
+                    (r'/ticker', CryptoExpertServer.AccountHandler),                             
+                    (r'/ticker/tickers', CryptoExpertServer.AccountHandler),
+                    (r'/chart', CryptoExpertServer.AccountHandler),
+                    
+                    # Trainer html and active handlers
+                    (r'/trainer', CryptoExpertServer.HTMLHandler),
+                    (r'/trainer/train', CryptoExpertServer.TrainerHandler),
+
+                    # Chart data authenticated endpoints
+                    (r'/data/prices', CryptoExpertServer.DataHandler),
+
+                    (r'/', CryptoExpertServer.AccountHandler),
+                    (r'/index.html', CryptoExpertServer.AccountHandler),
+
+
+                    # And a handler for all else (*WARNING: ONLY FOR NOW*)
+                    # (r'/(.*)', CryptoExpertServer.HTMLHandler),
+                ], **options)
+
+                # Define the class HTTP server with defined certificates for SSL
+                self.http_server = tornado.httpserver.HTTPServer(application, ssl_options={
+                    "certfile": self.BASE_PATH + "/secure/ce.crt",
+                    "keyfile": self.BASE_PATH + "/secure/ce.key"
+                })
+        except FileNotFoundError:
+            print("Certificate data is missing. Check the documentation for more details.")
+            return
         
 
     # Starts server listening
@@ -108,19 +122,24 @@ class CryptoExpertServer():
         # Listen on defined port
         self.http_server.listen(self.PORT)
         
-        print(str(datetime.datetime.now()) + " - Starting to listen on port", self.PORT)
+        # Log server listening message
+        self.LOGGER.log("Starting to listen on port: {}".format(self.PORT))
         
         # Run current tornado io loop
         tornado.ioloop.IOLoop.current().start()
 
         
         
-    
-    # Base class for the ruthenticated request handlers
+    #
+    # Base class for the authenticated request handlers. Provides
+    #   the built-in authenticateToken function to authenticate 
+    #   sessions and identify users, including other handler functions
+    #
     class AuthenticatedRequestHandler(RequestHandler):
         
-        
-        # Custom initialization function from tornado.RequestHandler superclass __init__
+        #
+        # Custom initialization function from tornado. RequestHandler superclass __init__
+        #
         def initialize(self):
             
             # Define an authenticator and account manager as class variables
@@ -129,12 +148,14 @@ class CryptoExpertServer():
             # Call subclass constructor
             self.constructor()
              
-                
+        #       
         # Overrideable constructor for subclass init
+        #
         def constructor(self):
             pass
         
-    
+        
+        #
         # Authenticate a user using the defined authenticator and
         # the token in the clients' cookies. 
         #
@@ -165,7 +186,12 @@ class CryptoExpertServer():
                     
             return authenticated
         
+        #
         # Sends the defined HTML file from html dir
+        #
+        #   Parameters:
+        #       filename: <string> - name of HTML file to send to client
+        #
         def sendHTML(self, filename):
             
             # Make sure requested file exists, and render it
@@ -173,16 +199,24 @@ class CryptoExpertServer():
                 self.render(BASE_PATH + "html/" + filename)
             
         
-        
+        #
         # Redirects via JSON object for async js
+        #
+        #   Parameters:
+        #       url: <string> - url to redirect to inside json 
+        #
         def redirectJSON(self, url):
             
             # Write the stringified JSON object w/url
             self.write(json.dumps({"redirect_url": url}))
             return 
             
-            
+        #   
         # Write message via JSON
+        #   
+        #   Parameters:
+        #       message: <json serializable> - message to in JSON obj 
+        #
         def sendMessage(self, message):
             
             # Set header type to JSON
@@ -192,7 +226,12 @@ class CryptoExpertServer():
             self.write(json.dumps({"message": message}))
             return
         
+        #
         # Write success msg via JSON
+        #
+        #   Parameters
+        #       success: <boolean> - success boolean
+        #
         def sendSuccess(self, success):
             
             # Set header type to JSON
@@ -202,7 +241,12 @@ class CryptoExpertServer():
             self.write(json.dumps({"success": success}))
             return
         
+        #
         # Write err message via JSON
+        #
+        #   Parameters:
+        #       errMessage: <string> - err msg to send in JSON
+        #
         def sendError(self, errMessage):
             
             # Set header type to JSON
@@ -212,7 +256,64 @@ class CryptoExpertServer():
             self.write(json.dumps({"error": errMessage}))
             return
         
-    
+        
+        
+    # 
+    ## TrainerHandler class handles training sessions
+    #
+    class TrainerHandler(AuthenticatedRequestHandler):
+        
+        #
+        # Constructor from superclass
+        #
+        def constructor(self):
+            
+            # Define logger
+            self.LOGGER.log("TrainerHandler")
+            
+            # Define trainer class
+            self.trainer = LSTMTrainer(1.0, "GDAX", "BTC-USD")
+            
+            
+        #
+        # Handles an incoming Training related GET request and returns
+        # the requested data in JSON format to the requestor
+        #
+        #   Parameters:
+        #       authToken: <string> - with token value
+        #       clientID: <string> - with id under which token is stored 
+        #   Returns:
+        #       <JSON data>
+        # 
+        def get(self):
+            
+            # LOGGING
+            print(str(datetime.datetime.now()) + " - TrainerHandler GET:", self.request.uri)
+            
+            # Attempt to authenticate user via cookie token
+            username = self.authenticateToken()
+            
+            # Make sure username is not None, and was successfully authenticated
+            if (username):
+                
+                # Respond to requests for trainer page
+                if (self.request.uri == "/trainer"):
+                    
+                    # Send trainer html file
+                    self.sendHTML("trainer.html")
+                    
+                # Respond to training init request
+                elif (self.request.uri == "/trainer/train"):
+                    pass
+                    
+                else:
+                    
+                    
+                    self.LOGGER.log("404:", self.request.uri)
+                    self.write("404")
+                    return;
+                    
+            
     
     class AccountHandler(AuthenticatedRequestHandler):
             
@@ -220,9 +321,12 @@ class CryptoExpertServer():
         # Constructor from AuthenticatedRequestHandler
         def constructor(self):
             
+            # Define logger
+            self.LOGGER = Logger("AccountHandler")
+            
             # Define an account manager
             self.accountManager = AccountManager()
-        
+            
             
             
         # Handles an incoming Account related GET request and returns
@@ -235,8 +339,8 @@ class CryptoExpertServer():
         # 
         def get(self):
             
-            # LOGGING
-            print(str(datetime.datetime.now()) + " - AccountHandler GET:", self.request.uri)
+            # Log get request
+            self.LOGGER.log("AccountHandler GET: {}".format(self.request.uri))
                         
             # Attempt to authenticate user via cookie token
             username = self.authenticateToken()
@@ -319,7 +423,7 @@ class CryptoExpertServer():
 
                 # 404: Not found
                 else:
-                    print(str(datetime.datetime.now()) + " - 404:", self.request.uri)
+                    self.LOGGER.log("404: {}".format(self.request.uri))
                     self.write("404")
                     return;
                     
@@ -332,12 +436,14 @@ class CryptoExpertServer():
         # Define expected keys
         NEW_TX_EXPECTED_KEYS = ["currency", "baseCurrency", "pairPrice",
                      "baseUSDPrice", "side", "amount", "fee", "exchange"]
-                
+         
+        #    
         # Handle authorized data submission requests
+        #
         def post(self):
 
-            # Logging
-            print(str(datetime.datetime.now()) + " - AccountHandler POST:", self.request.uri)
+            # Log POST request
+            self.LOGGER.log("AccountHandler POST: {}".format(self.request.uri))
             
             # Authenticate user
             username = self.authenticateToken()
@@ -384,8 +490,10 @@ class CryptoExpertServer():
             else:
                 self.sendError("Unauthenticated")
 
-            
-    
+    #        
+    # LoginHandler class for handling login requests
+    #   and issuing authentication tokens
+    #
     class LoginHandler(AuthenticatedRequestHandler):
         
         # Define keys expected for registration JSON post request
@@ -394,6 +502,9 @@ class CryptoExpertServer():
         # Constructor from AuthenticatedRequestHandler
         def constructor(self):
             
+            # Define logger
+            self.LOGGER = Logger("LoginHandler")
+            
             # Define an account manager
             self.accountManager = AccountManager()
             
@@ -401,16 +512,17 @@ class CryptoExpertServer():
         # Handle POST requests
         def post(self):
             
-            print(str(datetime.datetime.now()) + " - POST" + self.request.uri);
+            # Log request
+            self.LOGGER.log("POST: {}".format(self.request.uri));
             
             # Handle registration requests
             if (self.request.uri[0:9] == "/register"):
                 
                 # Parse the incoming data
                 data = json.loads(self.request.body.decode("utf-8"))
-                
-                print(str(datetime.datetime.now()) + " - Recieved register POST request data:")
-                print(data)
+
+                # Log data recieved
+                self.LOGGER.log("Recieved register POST request data: {}".format(data))
                 
                 # Make sure all expected keys are specfied in data
                 if (Safe.keysInDict(data, self.EXPECTED_REGISTRATION_KEYS)):
@@ -443,7 +555,7 @@ class CryptoExpertServer():
                             
                         else:
                             msg = "Created account but couldn't register credentials... Uh-oh"
-                            print(str(datetime.datetime.now()) + " - " + msg)
+                            self.LOGGER.log(str(msg))
                             self.writeMessage(msg)
                             
                     else:
@@ -491,7 +603,7 @@ class CryptoExpertServer():
         # Handle GET requests
         def get(self):
             
-            print(str(datetime.datetime.now()) + " - GET" + self.request.uri)
+            self.LOGGER.log("GET: {}".format(self.request.uri))
             
             # Handle login requests
             if (self.request.uri[0:6] == "/login"):
@@ -527,25 +639,32 @@ class CryptoExpertServer():
         
         
         
-                       
+    #
     # Handle GET requests for unprotected HTTP requests (usually HTML files)
     # For handling files via HTTP requests
+    #
     class DataHandler(AuthenticatedRequestHandler):
         
+        #
         # Constructor from AuthenticatedRequestHandler
         #
         def constructor(self):
         
             # Define the crypto analytics helper for data
             # self.cryptoAnalytics = CryptoAnalyitics()
+            
+            # Define logger instance
+            self.LOGGER = Logger("DataHandler")
+            
             pass;
         
+        #
         # Handler for GET functions to server database data
         #
         def get(self):
             
             # LOGGING
-            print(str(datetime.datetime.now()) + " - DataHandler GET:", self.request.uri)
+            self.LOGGER.log("DataHandler GET: {}".format(self.request.uri))
             
             # Authenticate user and get username
             username = self.authenticateToken()
@@ -571,8 +690,10 @@ class CryptoExpertServer():
                 prices = cryptoAnalytics.getIntervalPrices(currencyPair, interval)
                 media = cryptoAnalytics.getIntervalMediaEntries(interval)
 
-                print("Sent {0} prices and {1} media for interval [{2}] in {3:.2f} seconds.".format(len(prices), len(media), interval, time.time() - endTime))
+                # Log prices sent
+                self.LOGGER.log("Sent {0} prices and {1} media for interval [{2}] in {3:.2f} seconds.".format(len(prices), len(media), interval, time.time() - endTime))
                 
+                # Define data schema to send as json
                 data = { 'prices': prices,
                          'media': media }
 
@@ -582,25 +703,34 @@ class CryptoExpertServer():
             
             else:
                 
+                # Write 404 not found
                 self.write("404")
                 return
 
-                
-        
+    #
+    # RequestHandler class that handles HTML file requests
+    #
     class HTMLHandler(RequestHandler):
         
-        # Custom RequestHandler initialization hook for subclasses
+        #
+        # Custom RequestHandler initialization hook for subclasses from superclass
+        #
         def initialize(self):
 
             # Define base path for html files 
             self.BASE_PATH = BASE_PATH
             self.HTML_BASE_PATH = BASE_PATH + "html/"
         
+        #
         # Define get function for handling requests
+        #
+        #   Parameters
+        #       query: <string> - query string
+        #
         def get(self, query):
 
             # Logging
-            print(str(datetime.datetime.now()) + " - HTMLHandler GET:", query)
+            self.LOGGER.log("HTMLHandler GET: {}".format(query))
 
             # Make sure requested file exists, and render it
             if os.path.exists(self.HTML_BASE_PATH + query):
