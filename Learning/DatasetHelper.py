@@ -35,11 +35,14 @@ class DatasetHelper():
     def generateDataset(self, timeInterval):
         
         # Define time range for each batch
-        TIME_RANGE = 3600 # 1 hour
+        TIME_RANGE = 7200 # 2 hour
         LOOKAHEAD = 600 # 10 minutes
         
         # Define validation split
-        TEST_SPLIT = 0.2 # 20% of data for validation
+        TEST_SPLIT = 0.3 # 20% of data for validation
+        
+        # Define length of sequence per time range
+        input_length = int((7200-600) / 60)
         
         # Unpack start and end time
         startTime = timeInterval[0]
@@ -88,7 +91,7 @@ class DatasetHelper():
                     prices.append(int(data[i]['price']))
                     futurePrices.append(int(data[i+10]['price']))
                     
-                if (len(prices) == 50) and (len(futurePrices) == 50):       
+                if (len(prices) == input_length) and (len(futurePrices) == input_length):   
                     yield [prices], [futurePrices]
            
         
@@ -121,7 +124,7 @@ class DatasetHelper():
                     prices.append(int(data[i]['price']))
                     futurePrices.append(int(data[i+10]['price']))
                     
-                if (len(prices) == 50) and (len(futurePrices) == 50):       
+                if (len(prices) == input_length) and (len(futurePrices) == input_length):       
                     yield [prices], [futurePrices]
                 
  
@@ -132,13 +135,15 @@ class DatasetHelper():
         train_dataset = tf.data.Dataset.from_generator(trainDataGenerator, output_types=(tf.int32, tf.int32)) # fetches    N x [ -- 2 x 50] tensor (N = num of data batches)
         test_dataset = tf.data.Dataset.from_generator(testDataGenerator, output_types=(tf.int32, tf.int32)) # fetches    N x [ -- 2 x 50] tensor (N = num of data batches)
         
-        #dataset = dataset.batch(BATCH_SIZE) # convert to  N   [B x 2 x 50] tensor (B = batch size)
-        # makes sure at least (X) fetches are readily availables
+        # Convert to  N x [B x LENGTH] tensor (B = batch size)
+        #train_dataset = train_dataset.batch(BATCH_SIZE)
+        #test_dataset = test_dataset.batch(BATCH_SIZE)  
         
-        train_dataset = train_dataset.prefetch(1) 
-        test_dataset = test_dataset.prefetch(1) # makes sure at least (X) fetches are readily availables
+        # Makes sure at least (X) fetches are readily availables
+        train_dataset = train_dataset.prefetch(5) 
+        test_dataset = test_dataset.prefetch(5) # makes sure at least (X) fetches are readily availables
         
         
-        return train_dataset, test_dataset
+        return [train_dataset, test_dataset, input_length]
     
         

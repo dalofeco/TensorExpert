@@ -1,4 +1,6 @@
-from Learning.Trainer import LSTMTrainer
+from Learning.Trainer import DNNTrainer
 
-trainer = LSTMTrainer("1.0", "GDAX", "BTC-USD")
-trainer.train()
+trainer = DNNTrainer("1.0", "GDAX", "BTC-USD")
+
+# Run trainer with x epochs and x hrs of data
+trainer.train(20, 100)
