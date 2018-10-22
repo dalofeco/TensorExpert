@@ -29,18 +29,16 @@ from Learning.Models import DNNModel
 class Trainer():
     
     # Constructor
-    def __init__(self, modelVersion, exchange, currencyPair):
-        
-        # Initialize as class variables
-        self.tf_files_dir = "../Models/tf_files-v{0}/".format(modelVersion)
-        self.dataset_dir = self.tf_files_dir + 'dataset'
-        self.modelVersion = modelVersion;
+    def __init__(self, name):
         
         # Define logger instance
         self.LOGGER = Logger("Trainer")
         
         # Define dataset helper
-        self.datasetHelper = DatasetHelper(exchange, currencyPair)
+        self.datasetHelper = DatasetHelper(name)
+        
+        # Save name
+        self.name = name
         
         # Call subclass constructor
         self.constructor()
@@ -117,22 +115,22 @@ class DNNTrainer(Trainer):
     
     
     # Method to initiate training process
-    def train(self, epochs, hours_lookback):
+    def train(self, epochs):
         
         # Performance metrics
         self.startTime = time.time()
-        self.LOGGER.log("-------------------------------------------------", True)
-        self.LOGGER.log("Starting DNN Training - {0} Epochs - {1} Hours".format(epochs, hours_lookback), True)
-        self.LOGGER.log("-------------------------------------------------", True)
-        
-        # Define time interval
-        interval = [time.time()-3600*hours_lookback, time.time()]
+        self.LOGGER.log("---------------------------------------------------------", True)
+        self.LOGGER.log("-- Starting DNN Training - {0} Epochs - {1} Dataset --".format(epochs, self.name), True)
+        self.LOGGER.log("---------------------------------------------------------", True)
         
         # Define tensorflow session
         with tf.Session() as sess:
             
-            # Generate dataset for given interval
-            train_data, test_data, input_length = self.datasetHelper.generateDataset(interval)
+            # Generate dataset 
+            train_data, test_data = self.datasetHelper.loadDataset()
+            
+            # Define input length
+            input_length = 110
             
             # Define an initializable iterator
             train_iterator = train_data.make_initializable_iterator()
@@ -172,13 +170,14 @@ class DNNTrainer(Trainer):
                 while True:
                     
                     try:
-                        (prices_train, future_train) = sess.run(train_iterator.get_next())
-                                                
+                        
+                        # Get next data sample
+                        prices_train, future_train = sess.run(train_iterator.get_next())
+                        
                         # Fit model and save history data
-                        metrics = model.fit(prices_train, future_train, epochs=1, steps_per_epoch=input_length, verbose=0)
-                        
+                        metrics = model.fit(prices_train, future_train, epochs=1, steps_per_epoch=1, verbose=0)
                         count = count + 1
-                        
+
                         # Save history values for training visualization
                         history['training']['loss'].append(metrics.history['loss'][0])
                         history['training']['acc'].append(metrics.history['acc'][0])
@@ -188,7 +187,7 @@ class DNNTrainer(Trainer):
                         break
                         
                 # Log epoch progress
-                self.LOGGER.log("Epoch {0:02d}: - Loss: {1:.5f} - Acc: {2:.5f} - Count: {3}".format(i, np.mean(history['training']['loss']), np.mean(history['training']['acc']), count), True)
+                self.LOGGER.log("Epoch {0:02d}: - Loss: {1:.5f} - Acc: {2:.5f} - Sample Count: {3}".format(i, np.mean(history['training']['loss']), np.mean(history['training']['acc']), count), True)
                     
             
             # Testing loop

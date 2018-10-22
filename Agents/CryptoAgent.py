@@ -310,7 +310,7 @@ class GDAXAgent(CryptoAgent):
             # Catch all exceptions and log before returning
             except Exception as e:
                 self.LOGGER.log(str(e), True)
-                return
+                
             
 	##################################################
 	## Override websocket client methods for events ##

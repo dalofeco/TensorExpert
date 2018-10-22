@@ -7,143 +7,269 @@ the data to be usable in the training process.
 March 2018
 '''
 
-import time
+import time, os
 import numpy as np
 import tensorflow as tf
+from Databases.Exchanges import Exchanges
 from Databases.CryptoMongoHelper import CryptoMongoHelper
+from utils.Logger import Logger
+from utils import Safe
+from tqdm import tqdm
 
+#
+## Dataset Helper class for building dataset and providing
+#   tf.data.Dataset datasets for use in training and testing
+#
 class DatasetHelper():
 
     # Constructor function defines database helper for
     # supplied exchange 
     #
-    def __init__(self, exchange, currencyPair):
+    #   Parameters:
+    #       name: <string> - dataset name to use (in Datasets folder)
+    #
+    def __init__(self, name):
         
-        # Set mongo helper for exchange and save currency pair 
-        self.cryptoMongoHelper = CryptoMongoHelper(exchange)
-        self.currencyPair = currencyPair
+        # Define a logger
+        self.LOGGER = Logger("DatasetHelper")
+        
+        # Save name
+        self.NAME = name
+        
+        # Define datasets base path
+        self.BASE_PATH = os.getcwd() + "/Learning/Datasets/"
+        
+        # Define the dataset directory
+        self.DATASET_DIR = self.BASE_PATH + self.NAME + "/"
+        self.TRAINING_DIR = self.DATASET_DIR + "training/"
+        self.VALIDATION_DIR = self.DATASET_DIR + "validation/"
+        
+    
+    #
+    # Tries to generate dataset directories
+    #
+    def generateDirectories(self):
+    
+        # Must be able to create all directories
+        try:
+            os.mkdir(self.DATASET_DIR)
+            os.mkdir(self.TRAINING_DIR)
+            os.mkdir(self.VALIDATION_DIR)
+                    
+        except OSError as e:
+            self.LOGGER.log("Could not create dataset directories!")
+            raise e
     
     
-    # Generates the dataset by fetching from Mongo database
-    # for the given time interval
+    #   
+    # Fetch and generate the dataset from MongoDB server
+    #   and save locally for easy usage in training
     #
     #   Parameters:
-    #       timeInterval: <[int, int]> - timestamps in seconds
-    #   # Returns:
-    #       dataset: {prices:[1,2], futurePrices:[3,4]}
+    #       time_interval: <[int, int]> - timestamps in seconds for entire dataset
+    #       time_range: <int>  -  minutes (x) to include in each sample
+    #       lookahead: <int> - minutes for future (y) lookahead (x + lookahead = y)
+    #       validation_split: <float> - fraction of dataset used for testing (default of 0.2)
     #
-    def generateDataset(self, timeInterval):
+    def generateDataset(self, exchange, currency_pair, time_interval, time_range, lookahead, validation_split=0.2):
         
-        # Define time range for each batch
-        TIME_RANGE = 7200 # 2 hour
-        LOOKAHEAD = 600 # 10 minutes
+        # If exchange is not supported
+        if exchange not in Exchanges.keys():
+            self.LOGGER.log("Exchange not supported")
+            raise Exception("Exchange not supported")
+            
+        # Make sure currency pair is supported
+        if currency_pair not in Exchanges[exchange]['currencyPairs']:
+            self.LOGGER.log("Currency pair not supported")
+            raise Exception("Currency pair not supported")
+            
         
-        # Define validation split
-        TEST_SPLIT = 0.3 # 20% of data for validation
         
-        # Define length of sequence per time range
-        input_length = int((7200-600) / 60)
+        self.LOGGER.log("Starting dataset generation...")
+        generate_start_time = time.time()
+        
+        # Generate new dataset directories (may raise exception if unable to create, but needed dirs)
+        self.generateDirectories()
+        
+        
+        # Define mongo helper for exchange and save currency pair 
+        cryptoMongoHelper = CryptoMongoHelper(exchange)
+        
+        
+        # Define input length as difference time range and lookahead overlap
+        input_length = time_range - lookahead
         
         # Unpack start and end time
-        startTime = timeInterval[0]
-        endTime = timeInterval[1]
+        start_time = time_interval[0]
+        end_time = time_interval[1]
+        data_time_range = end_time - start_time
         
-        # Get time range and find test and validation ranges
-        timeRange =  endTime - startTime
-        validationRange = timeRange * TEST_SPLIT
-        testRange = timeRange - validationRange
+        # Calculate training set start and end times
+        train_start_time = start_time
+        train_end_time = start_time + (data_time_range * (1-validation_split))
         
-        # Define start and end times for test dataset
-        trainStartTime = startTime
-        trainEndTime =  startTime + testRange
-        
-        # Define start and end times for validation dataset
-        testStartTime = trainEndTime
-        testEndTime = endTime
+        # Define testing set start and end times
+        validation_start_time = train_end_time
+        validation_end_time = end_time
         
         
-        # Define the training data generator function for tf.data dataset
-        def trainDataGenerator():
+        # One for training, one for testing
+        for i in range(0,2):
             
-            # Initialize currentTime to startTime
-            currentTime = trainStartTime
+            # Initialize empty files array
+            files = []
+        
+            # Training Options
+            if i == 0:
+                self.LOGGER.log("Processing Training Dataset")
+                current_time = train_start_time
+                specified_end_time = train_end_time
+                record_file_path = self.TRAINING_DIR + "{}.tfrecord"
+                files_file_path = self.DATASET_DIR + "train.npy"
+                counter = 0
             
-            # Traverse the entire time range
-            while currentTime < trainEndTime:
-                
+            # Validation Options
+            else:
+                self.LOGGER.log("Processing Validation Dataset")
+                current_time = validation_start_time
+                specified_end_time = validation_end_time
+                record_file_path = self.VALIDATION_DIR + "{}.tfrecord"
+                files_file_path = self.DATASET_DIR + "validation.npy"
+                counter = 0
+
+
+            # Traverse the training time range with tqdm progress bar
+            for current_time in tqdm(range(int(current_time), int(specified_end_time), int(time_range * 60))):
+
                 # Define the interval
-                interval = (currentTime, currentTime + TIME_RANGE)
-                
-                # Increase current time
-                currentTime += TIME_RANGE
+                interval = (current_time, current_time + (time_range * 60))
 
                 # Get the price data
-                data = self.cryptoMongoHelper.getIntervalPrices(self.currencyPair, interval)
+                data = cryptoMongoHelper.getIntervalPrices(currency_pair, interval)
 
-                # Define prices and future prices arrays
-                prices = []
-                futurePrices = []
+                # Define prices and future prices sample arrays
+                prices_sample = []
+                future_sample = []            
 
                 # For each price item
-                for i in range(0, len(data)-10):
+                for i in range(0, (len(data)-lookahead)):
 
                     # Get price and and next prices
-                    prices.append(int(data[i]['price']))
-                    futurePrices.append(int(data[i+10]['price']))
+                    prices_sample.append(int(data[i]['price']))
+                    future_sample.append(int(data[i+10]['price']))
+
+                # If the length is of expected length, add to dataset
+                if (len(prices_sample) == input_length) and (len(future_sample) == input_length):  
+
+                    # Convert to feature for tfrecord format
+                    price_feature = tf.train.Feature(int64_list=tf.train.Int64List(value=prices_sample))
+                    future_feature = tf.train.Feature(int64_list=tf.train.Int64List(value=future_sample))
+
+                    # Define example protobuf with features
+                    example = tf.train.Example(features=tf.train.Features(feature={
+                        'price': price_feature,
+                        'future': future_feature
+                    }))
                     
-                if (len(prices) == input_length) and (len(futurePrices) == input_length):   
-                    yield [prices], [futurePrices]
-           
+                    # Generate filename for this record
+                    record_file_name = record_file_path.format(counter)
+
+                    # Open tfrecord writer and write tf record to file
+                    with tf.python_io.TFRecordWriter(record_file_name) as writer:
+                        writer.write(example.SerializeToString())
+                    
+                    
+                    # Save relative file path to appropriate set
+                    files.append(record_file_name)
+
+                    # Increment counter
+                    counter += 1
+                
+                # Save train file names 
+                np.save(files_file_path, files) 
+                
+                
+        # Calculate generation time
+        time_elapsed = time.time() - generate_start_time
+        hours = int(time_elapsed // 3600)
+        mins = int((time_elapsed - (hours * 3600)) // 60)
+        seconds = int(time_elapsed - (hours * 3600) - (mins * 60))
         
-        # Define the testing data generator function for tf.data dataset
-        def testDataGenerator():
-            
-            # Initialize currentTime to startTime
-            currentTime = testStartTime
-            
-            # Traverse the entire time range
-            while currentTime < testEndTime:
+        # Calculate num of samples
+        train_samples = (counter / 2) * 10
+        validation_samples = counter
                 
-                # Define the interval
-                interval = (currentTime, currentTime + TIME_RANGE)
-                
-                # Increase current time
-                currentTime += TIME_RANGE
+        # Log generation success
+        self.LOGGER.log("---------------------------------------------------------------------", True)
+        self.LOGGER.log("---------- \"{0}\" dataset has been successfully generated! -----------".format(self.NAME), True)
+        self.LOGGER.log("------------------------ Time Elapsed: {0:02d}:{1:02d}:{2:02d} ------------------------".format(hours, mins, seconds), True)
+        self.LOGGER.log("---------------------------------------------------------------------", True)
+        self.LOGGER.log("----- Train Set: {0:02d}% ------------------ Validation Set: {1:02d}% -----".format(int((1-validation_split)*100), int(validation_split*100), True))
+        self.LOGGER.log("------- Samples: {0} ------------------------------- Samples: {1} -------".format(train_samples, validation_samples), True)      
+        self.LOGGER.log("-------------------------- Input Length: {0} ------------------------------".format(input_length), True)
+        self.LOGGER.log("---------------------------------------------------------------------", True)
 
-                # Get the price data
-                data = self.cryptoMongoHelper.getIntervalPrices(self.currencyPair, interval)
 
-                # Define prices and future prices arrays
-                prices = []
-                futurePrices = []
-
-                # For each price item
-                for i in range(0, len(data)-10):
-
-                    # Get price and and next prices
-                    prices.append(int(data[i]['price']))
-                    futurePrices.append(int(data[i+10]['price']))
-                    
-                if (len(prices) == input_length) and (len(futurePrices) == input_length):       
-                    yield [prices], [futurePrices]
-                
- 
-        # Define batch size 
-        BATCH_SIZE = 2    
+        return input_length
+        
     
-        # Define the dataset using data generator function
-        train_dataset = tf.data.Dataset.from_generator(trainDataGenerator, output_types=(tf.int32, tf.int32)) # fetches    N x [ -- 2 x 50] tensor (N = num of data batches)
-        test_dataset = tf.data.Dataset.from_generator(testDataGenerator, output_types=(tf.int32, tf.int32)) # fetches    N x [ -- 2 x 50] tensor (N = num of data batches)
+    
+    #
+    # Load dataset from generated dataset files onto tf.data.Datasets for training and validation
+    #
+    #   Parameters:
+    #       batch_size: <int> - size of batches to group samples into
+    #       shuffle: <boolean> - option for shuffling datasets
+    #
+    def loadDataset(self, batch_size=16, shuffle=True):
         
-        # Convert to  N x [B x LENGTH] tensor (B = batch size)
-        #train_dataset = train_dataset.batch(BATCH_SIZE)
-        #test_dataset = test_dataset.batch(BATCH_SIZE)  
+        # Define prefetch
+        PREFETCH = 20
+        
+        # Parsing record function for datasets
+        def _parse_record(example_protobuf):
+            
+            features_schema = {
+                "price": tf.VarLenFeature(tf.int64),
+                "future": tf.VarLenFeature(tf.int64),
+            }
+            
+            # Parse features from protobuf using schema
+            parsed_features = tf.parse_single_example(example_protobuf, features_schema)
+            
+            # Convert to dense tensors
+            price_tensor = tf.sparse_tensor_to_dense(parsed_features['price'])
+            future_tensor = tf.sparse_tensor_to_dense(parsed_features['future'])
+            
+            return price_tensor, future_tensor
+            
+                    
+        # Load filename records for train and validation sets
+        train_records = np.load(self.DATASET_DIR + "train.npy")
+        validation_records = np.load(self.DATASET_DIR + "validation.npy")
+    
+        # Define the datasets using data generator function
+        train_dataset = tf.data.TFRecordDataset(train_records)              # fetches    N x [    2 x LEN] tensor (N = num of data samples)
+        validation_dataset = tf.data.TFRecordDataset(validation_records)    # fetches    N x [    2 x LEN] tensor (N = num of data samples)
+        
+        # Parse the records using parse functions
+        train_dataset = train_dataset.map(_parse_record)
+        validation_dataset = validation_dataset.map(_parse_record)
+        
+        # Batch elements 
+        train_dataset = train_dataset.batch(batch_size)                     # convert to N x [B x 2 x LEN] tensor (B = batch size) (N = data samples / B)
+        validation_dataset = validation_dataset.batch(batch_size)
+        
+        # Shuffle datasets if specified
+        if (shuffle):
+            train_dataset = train_dataset.shuffle(buffer_size=len(train_records) + 10)
+            validation_dataset = validation_dataset.shuffle(buffer_size=len(validation_records) + 10)
         
         # Makes sure at least (X) fetches are readily availables
-        train_dataset = train_dataset.prefetch(5) 
-        test_dataset = test_dataset.prefetch(5) # makes sure at least (X) fetches are readily availables
+        train_dataset = train_dataset.prefetch(PREFETCH) 
+        validation_dataset = validation_dataset.prefetch(PREFETCH) # makes sure at least (X) fetches are readily availables
         
         
-        return [train_dataset, test_dataset, input_length]
+        return train_dataset, validation_dataset
     
         

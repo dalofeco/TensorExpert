@@ -31,7 +31,7 @@ class DNNModel():
     def modelSummary(self):
         
         # Generate model and print summary
-        model = self.generateModel((50))
+        model = self.generateModel((110))
         model.summary()
     
     
@@ -45,30 +45,31 @@ class DNNModel():
         
         # Define dense layer multiplier
         dense_multiplier = 2
+        units = 110
         
         # Define a keras sequential model
         model = keras.Sequential([
             
             # Add dense layer with <input_length> units
-            keras.layers.Dense(1, activation='relu', input_shape=(input_length,), name="InputDense"),
+            keras.layers.Dense(units, activation='relu', input_shape=(input_length,), name="InputDense"),
             
             # Add a dropout layer for regularization
-            keras.layers.Dropout(0.5),
-            keras.layers.Dense(input_length * dense_multiplier, activation='relu', name="MidDense1"),
-            keras.layers.Dropout(0.5),
-            keras.layers.Dense(input_length * dense_multiplier, activation='relu', name="MidDense2"),
-            keras.layers.Dropout(0.5),
-            keras.layers.Dense(input_length * dense_multiplier, activation='relu', name="MidDense3"),
-            keras.layers.Dropout(0.5),
-            keras.layers.Dense(input_length, activation='relu', name="MidDense4"),
-            keras.layers.Dropout(0.5),
+            keras.layers.Dropout(0.1, name="MidDropout1"),
+            keras.layers.Dense(units * dense_multiplier, activation='relu', name="MidDense1"),
+            #keras.layers.Dropout(0.5, name="MidDropout2"),
+            #keras.layers.Dense(units * dense_multiplier, activation='relu', name="MidDense2"),
+            #keras.layers.Dropout(0.5, name="MidDropout3"),
+            #keras.layers.Dense(units * dense_multiplier, activation='relu', name="MidDense3"),
+            keras.layers.Dropout(0.1, name="MidDropout4"),
+            keras.layers.Dense(units, activation='relu', name="MidDense4"),
+            keras.layers.Dropout(0.1),
             
             # Add final output layer
             keras.layers.Dense(input_length, name="OutputDense"),
         ])
 
         # Define optimizer function
-        optimizer = tf.train.RMSPropOptimizer(2.5)
+        optimizer = tf.train.RMSPropOptimizer(1)
         
         model.compile(loss='mse',
                      optimizer=optimizer,
