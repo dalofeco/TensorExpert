@@ -21,7 +21,7 @@ from Databases.Exchanges import Exchanges
 from Analytics.CryptoAnalytics import CryptoAnalytics
 from Accounts.AccountManager import AccountManager
 from Authenticator.Authenticator import Authenticator
-from Learning.Trainer import LSTMTrainer
+from Learning.Trainer import DNNTrainer
 from utils.Logger import Logger
 from utils import Safe
 
@@ -44,10 +44,11 @@ class CryptoExpertServer():
         
         
         # Define the paths for static files
+        bundlePath = self.BASE_PATH + "bundle/"
         jsPath = self.BASE_PATH + "js/"
         cssPath = self.BASE_PATH + "css/"
-        vendorPath = self.BASE_PATH + "vendor/"
-        resourcesPath = self.BASE_PATH + "resources/"
+        imgPath = self.BASE_PATH + "img/"
+        htmlPath = self.BASE_PATH
         
         # Define logger
         self.LOGGER = Logger("CryptoExpertServer")
@@ -62,30 +63,37 @@ class CryptoExpertServer():
                 # Define options for the web application
                 options = {
                     "cookie_secret": secret,
-                    "login_url": "/login"
+                    "login_url": "/login",
+                    "debug": True,
                 }
 
                 # Define tornado web application urls
                 application = tornado.web.Application([
 
                     # Static files 
+                    (r'/bundle/(.*)', tornado.web.StaticFileHandler, {"path": bundlePath},),
                     (r'/js/(.*)', tornado.web.StaticFileHandler, {"path": jsPath},),
                     (r'/css/(.*)', tornado.web.StaticFileHandler, {"path": cssPath},),
-                    (r'/vendor/(.*)', tornado.web.StaticFileHandler, {"path": vendorPath},),
-                    (r'/(favicon.ico)', tornado.web.StaticFileHandler, {"path": resourcesPath},),
+                    (r'/img/(.*)', tornado.web.StaticFileHandler, {"path": imgPath},),
+                    (r'/(favicon.ico)', tornado.web.StaticFileHandler, {"path": imgPath},),
 
                     # Credential login handler
                     (r'/login', CryptoExpertServer.LoginHandler),
                     (r'/logout', CryptoExpertServer.LoginHandler),
                     (r'/register', CryptoExpertServer.LoginHandler),
                     (r'/forgot-password', CryptoExpertServer.LoginHandler),
-
+                    
                     # Account authentication based 
+                    # UI
+                    (r'/', CryptoExpertServer.AccountHandler),
+                    (r'/models', CryptoExpertServer.AccountHandler),
+                    (r'/datasets', CryptoExpertServer.AccountHandler),
+                    (r'/dashboard', CryptoExpertServer.AccountHandler),
+                    # Data based requests
                     (r'/wallet', CryptoExpertServer.AccountHandler),
                     (r'/wallet/details', CryptoExpertServer.AccountHandler),
                     (r'/wallet/submitNewTransaction', CryptoExpertServer.AccountHandler),
                     (r'/wallet/csvTxUpload', CryptoExpertServer.AccountHandler),
-
                     (r'/transactions', CryptoExpertServer.AccountHandler),
                     (r'/ticker', CryptoExpertServer.AccountHandler),                             
                     (r'/ticker/tickers', CryptoExpertServer.AccountHandler),
@@ -98,8 +106,6 @@ class CryptoExpertServer():
                     # Chart data authenticated endpoints
                     (r'/data/prices', CryptoExpertServer.DataHandler),
 
-                    (r'/', CryptoExpertServer.AccountHandler),
-                    (r'/index.html', CryptoExpertServer.AccountHandler),
 
 
                     # And a handler for all else (*WARNING: ONLY FOR NOW*)
@@ -272,7 +278,7 @@ class CryptoExpertServer():
             self.LOGGER.log("TrainerHandler")
             
             # Define trainer class
-            self.trainer = LSTMTrainer(1.0, "GDAX", "BTC-USD")
+            self.trainer = DNNTrainer(1.0, "GDAX", "BTC-USD")
             
             
         #
@@ -345,32 +351,19 @@ class CryptoExpertServer():
             # Attempt to authenticate user via cookie token
             username = self.authenticateToken()
 
+            # Define valid app urls
+            valid_app_urls = ["/", "/index.html", "/dashboard", "/models", "/datasets"]
+
             # Make sure username is not None, and was successfully authenticated
             if (username):
                 
-                # Index html request
-                if (self.request.uri == "/index.html" or self.request.uri == "/"):
+                # Send app html if url in defined valid app urls
+                if (self.request.uri in valid_app_urls):
                     
                     # Send index.html file
-                    self.sendHTML("index.html")
+                    self.sendHTML("../index.html")
                     return
                 
-                elif (self.request.uri == "/ticker"):
-                    
-                    # Send ticker.html file
-                    self.sendHTML("ticker.html")
-                    return
-                
-                elif (self.request.uri == "/chart"):
-                    
-                    # Send chart.html file
-                    self.sendHTML("chart.html")
-                    return
-                
-                elif (self.request.uri == "/wallet"):
-                    
-                    self.sendHTML("wallet.html");
-                    return
             
                 # Balance requests
                 elif (self.request.uri == "/wallet/details"):
@@ -515,6 +508,8 @@ class CryptoExpertServer():
             # Log request
             self.LOGGER.log("POST: {}".format(self.request.uri));
             
+            print(self.request.body.decode("utf-8"));
+            
             # Handle registration requests
             if (self.request.uri[0:9] == "/register"):
                 
@@ -591,7 +586,7 @@ class CryptoExpertServer():
                         self.set_secure_cookie("auth-token", authToken)
                         
                         # Redirect to index page on succesful login
-                        self.redirectJSON("/index.html")
+                        self.redirect("/")
                         return
                         
                 # If login failed, redirect to login with fail msg
@@ -604,24 +599,22 @@ class CryptoExpertServer():
         def get(self):
             
             self.LOGGER.log("GET: {}".format(self.request.uri))
+
+            # Define auth app urls
+            auth_app_urls = ["/login", "/register"];
             
             # Handle login requests
-            if (self.request.uri[0:6] == "/login"):
-                
-                # Send login.html
-                self.render(BASE_PATH + "html/login.html")
+            if (self.request.uri in auth_app_urls):
+
+                # Send index.html app page
+                self.render(BASE_PATH + "/index.html")
                 return
-                
             
-            # Handle register request
-            elif (self.request.uri[0:9] == "/register"):
-                
-                # Send register html
-                self.render(BASE_PATH + "html/register.html")
-                return
             
             # Handle log out requests
             elif (self.request.uri[0:7] == "/logout"):
+
+                print(self.get_secure_cookie("client-id"));
                 
                 # Attempt authentication by token
                 if self.authenticateToken():    
@@ -632,6 +625,10 @@ class CryptoExpertServer():
                     # Clear user cookie
                     self.set_secure_cookie("auth-token", "")
                     self.set_secure_cookie("client-id", "")
+
+                else:
+
+                    print("Not authenticated for logout...")
                         
             # Redirect to index page
             self.redirect("/")

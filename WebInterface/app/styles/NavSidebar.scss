@@ -1,0 +1,26 @@
+//a.item {
+//  width: 6em;
+//  height: 6em;
+//}
+
+#SidebarComponent {
+  width: 6em;
+  top: 0;
+  height: fit-content;
+  position: fixed;
+  z-index: 1;
+
+  a.item {
+    width: 6em;
+    height: 6em;
+    display: flex;
+    justify-content: center;
+
+    i {
+      margin: auto;
+      width: 100%;
+    }
+
+  }
+
+}

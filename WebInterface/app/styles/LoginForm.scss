@@ -1,0 +1,32 @@
+#LoginForm {
+  border: 1px black solid;
+  width: 50%;
+  position: relative;
+
+  .h2 {
+    font-style: italic;
+
+    // Center
+    position: absolute;
+    left: 50%;
+    transform: translate(-50%, -50%);
+  };
+
+
+  .field {
+    position: relative;
+  }
+
+  .label {
+    position: absolute;
+  }
+
+  .input {
+    width: 60%;
+    margin: 0% 40% 0% 50%;
+
+    position: absolute;
+  }
+
+}
+

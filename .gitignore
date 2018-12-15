@@ -11,7 +11,7 @@ credentials/
 
 WebInterface/tickers/*.json
 WebInterface/secure/*.json
-WebInterface/*/node_modules
+WebInterface/node_modules
 
 Learning/Datasets
 

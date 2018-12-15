@@ -1,0 +1,21 @@
+
+// Actions for authentication purposes
+export const AuthActionTypes = {
+    AUTH_LOADING: 'AUTH_LOADING',
+    AUTH_CHANGE: 'AUTH_CHANGE',
+};
+
+
+// Actions for UI state
+export const UIActionTypes = {
+    // Sidebar Visibility
+    SHOW_SIDEBAR: 'SHOW_SIDEBAR',
+    // Error
+    DISPLAY_ERROR: 'DISPLAY_ERROR',
+};
+
+
+// Actions for Router
+export const RouterActionTypes = {
+    ROUTER_NAVIGATE: 'ROUTER_NAVIGATE',
+};

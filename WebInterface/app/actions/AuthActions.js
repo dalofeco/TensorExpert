@@ -1,0 +1,88 @@
+import {AuthActionTypes, UIActionTypes} from '../constants/ActionTypes';
+import { DisplayErrorAction } from "./UIActions";
+
+// Attempts to authenticate via cookie tokens
+export const TokenLoginAction = () => {
+
+
+}
+
+// Login 'thunk' Action
+export const LoginAction = (credentials) => {
+
+    return (dispatch) => {
+
+        // Show loading animation
+        dispatch(AuthLoadingAction(true));
+
+        // Define request options
+        const url = "/login";
+        const options = {
+            method: "POST",
+            body: JSON.stringify(credentials),
+            credentials: 'same-origin',
+            mode: 'same-origin',
+            referrer: "no-referrer",
+            headers: {
+                "Content-Type": "application/json"
+            },
+        };
+
+        // Fetch url and handle response
+        fetch(url, options).then((response) => {
+
+            // If error in response, throw with msg for handler
+            if (!response.ok) {
+                console.log(response);
+                throw Error(response.statusText);
+            }
+
+            return response.json();
+
+
+        // Parse the response and redirect if needed
+        }).then((response) => {
+
+            // Parse JSON response into expected values
+            const { redirect_url: redirectURL } = response;
+            console.log(response);
+
+            // If url is specified
+            if ( redirectURL )
+
+                // Login true
+                dispatch(AuthStateChange(true));
+        })
+
+            // Catch errors with global error display action
+            .catch((msg) => {
+                console.log(msg);
+
+                // And display error message
+                dispatch(DisplayErrorAction(true, msg));
+
+                throw Error(msg);
+
+            // Dispatch loading action to stop loading
+            }).then(() => dispatch(AuthLoadingAction(false)));
+
+    }
+};
+
+
+export const AuthStateChange = (authenticated) => {
+    return {
+        type: AuthActionTypes.AUTH_CHANGE,
+        auth: authenticated,
+    };
+};
+
+
+// Changes the loading status of the authentication process
+export const AuthLoadingAction = (loading) => {
+    return {
+        type: AuthActionTypes.AUTH_LOADING,
+        loading: loading,
+    };
+};
+
