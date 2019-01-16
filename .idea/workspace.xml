@@ -2,26 +2,7 @@
 <project version="4">
   <component name="ChangeListManager">
     <list default="true" id="4aea43d4-cf9c-403e-9bbe-2e2a687e0ce1" name="Default Changelist" comment="">
-      <change beforePath="$PROJECT_DIR$/Accounts/Transaction.py" beforeDir="false" afterPath="$PROJECT_DIR$/Accounts/Transaction.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Agents/AgentManager.py" beforeDir="false" afterPath="$PROJECT_DIR$/Agents/AgentManager.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Agents/CryptoAgent.py" beforeDir="false" afterPath="$PROJECT_DIR$/Agents/CryptoAgent.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Agents/MediaAgent.py" beforeDir="false" afterPath="$PROJECT_DIR$/Agents/MediaAgent.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Analytics/CryptoAnalytics.py" beforeDir="false" afterPath="$PROJECT_DIR$/Analytics/CryptoAnalytics.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/CryptoExpert.py" beforeDir="false" afterPath="$PROJECT_DIR$/CryptoExpert.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Databases/AccountsMongoHelper.py" beforeDir="false" afterPath="$PROJECT_DIR$/Databases/AccountsMongoHelper.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Databases/AuthMongoHelper.py" beforeDir="false" afterPath="$PROJECT_DIR$/Databases/AuthMongoHelper.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Databases/CryptoAgentMongoHelper.py" beforeDir="false" afterPath="$PROJECT_DIR$/Databases/CryptoAgentMongoHelper.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Databases/CryptoMongoHelper.py" beforeDir="false" afterPath="$PROJECT_DIR$/Databases/CryptoMongoHelper.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Databases/CurrencyPairs.py" beforeDir="false" afterPath="$PROJECT_DIR$/Constants/CurrencyPairs.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Databases/Exchanges.py" beforeDir="false" afterPath="$PROJECT_DIR$/Constants/Exchanges.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Databases/MediaMongoHelper.py" beforeDir="false" afterPath="$PROJECT_DIR$/Databases/MediaMongoHelper.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Databases/MediaSources.py" beforeDir="false" afterPath="$PROJECT_DIR$/Constants/MediaSources.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Databases/schema.json" beforeDir="false" afterPath="$PROJECT_DIR$/Constants/schema.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Learning/DatasetHelper.py" beforeDir="false" afterPath="$PROJECT_DIR$/Learning/DatasetHelper.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Traders/Trader.py" beforeDir="false" afterPath="$PROJECT_DIR$/Traders/Trader.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/Traders/TraderOld.py" beforeDir="false" afterPath="$PROJECT_DIR$/Traders/TraderOld.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/WebInterface/CryptoExpertServer.py" beforeDir="false" afterPath="$PROJECT_DIR$/WebInterface/CryptoExpertServer.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/utils/Logger.py" beforeDir="false" afterPath="$PROJECT_DIR$/utils/Logger.py" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/.gitignore" afterDir="false" />
     </list>
     <ignored path="$PROJECT_DIR$/.tmp/" />
     <ignored path="$PROJECT_DIR$/temp/" />
@@ -51,14 +32,23 @@
               </provider>
             </entry>
           </file>
-          <file pinned="false" current-in-tab="true">
+          <file pinned="false" current-in-tab="false">
             <entry file="file://$PROJECT_DIR$/Agents/AgentManager.py">
               <provider selected="true" editor-type-id="text-editor">
-                <state relative-caret-position="561">
+                <state relative-caret-position="783">
                   <caret line="75" column="49" selection-start-line="75" selection-start-column="49" selection-end-line="75" selection-end-column="49" />
                   <folding>
                     <element signature="e#0#40#0" expanded="true" />
                   </folding>
+                </state>
+              </provider>
+            </entry>
+          </file>
+          <file pinned="false" current-in-tab="true">
+            <entry file="file://$PROJECT_DIR$/.gitignore">
+              <provider selected="true" editor-type-id="text-editor">
+                <state>
+                  <caret column="5" selection-start-column="5" selection-end-column="5" />
                 </state>
               </provider>
             </entry>
@@ -206,6 +196,7 @@
         <option value="$PROJECT_DIR$/Agents/MediaAgent.py" />
         <option value="$PROJECT_DIR$/utils/Logger.py" />
         <option value="$PROJECT_DIR$/Agents/AgentManager.py" />
+        <option value="$PROJECT_DIR$/.gitignore" />
       </list>
     </option>
   </component>
@@ -229,21 +220,6 @@
             <path>
               <item name="CryptoExpert" type="b2602c69:ProjectViewProjectNode" />
               <item name="CryptoExpert" type="462c0819:PsiDirectoryNode" />
-            </path>
-            <path>
-              <item name="CryptoExpert" type="b2602c69:ProjectViewProjectNode" />
-              <item name="CryptoExpert" type="462c0819:PsiDirectoryNode" />
-              <item name="Agents" type="462c0819:PsiDirectoryNode" />
-            </path>
-            <path>
-              <item name="CryptoExpert" type="b2602c69:ProjectViewProjectNode" />
-              <item name="CryptoExpert" type="462c0819:PsiDirectoryNode" />
-              <item name="Constants" type="462c0819:PsiDirectoryNode" />
-            </path>
-            <path>
-              <item name="CryptoExpert" type="b2602c69:ProjectViewProjectNode" />
-              <item name="CryptoExpert" type="462c0819:PsiDirectoryNode" />
-              <item name="utils" type="462c0819:PsiDirectoryNode" />
             </path>
           </expand>
           <select />
@@ -313,29 +289,29 @@
       <workItem from="1547088413234" duration="47000" />
       <workItem from="1547089432736" duration="8591000" />
       <workItem from="1547600443947" duration="1673000" />
-      <workItem from="1547602162920" duration="6480000" />
+      <workItem from="1547602162920" duration="6612000" />
     </task>
     <servers />
   </component>
   <component name="TimeTrackingManager">
-    <option name="totallyTimeSpent" value="16791000" />
+    <option name="totallyTimeSpent" value="16923000" />
   </component>
   <component name="ToolWindowManager">
     <frame x="-7" y="-7" width="2575" height="1415" extended-state="6" />
     <editor active="true" />
     <layout>
-      <window_info content_ui="combo" id="Project" order="0" visible="true" weight="0.2560636" />
+      <window_info active="true" content_ui="combo" id="Project" order="0" visible="true" weight="0.2560636" />
       <window_info id="Structure" order="1" side_tool="true" weight="0.25" />
       <window_info id="Favorites" order="2" side_tool="true" />
       <window_info anchor="bottom" id="Message" order="0" />
       <window_info anchor="bottom" id="Find" order="1" weight="0.32969603" />
-      <window_info active="true" anchor="bottom" id="Run" order="2" visible="true" weight="0.32969603" />
+      <window_info anchor="bottom" id="Run" order="2" weight="0.32969603" />
       <window_info anchor="bottom" id="Debug" order="3" weight="0.4" />
       <window_info anchor="bottom" id="Cvs" order="4" weight="0.25" />
       <window_info anchor="bottom" id="Inspection" order="5" weight="0.4" />
       <window_info anchor="bottom" id="TODO" order="6" />
       <window_info anchor="bottom" id="Version Control" order="7" />
-      <window_info anchor="bottom" id="Terminal" order="8" weight="0.32969603" />
+      <window_info anchor="bottom" id="Terminal" order="8" visible="true" weight="0.32969603" />
       <window_info anchor="bottom" id="Event Log" order="9" side_tool="true" />
       <window_info anchor="bottom" id="Docker" order="10" show_stripe_button="false" />
       <window_info anchor="bottom" id="Database Changes" order="11" />
@@ -454,11 +430,18 @@
     </entry>
     <entry file="file://$PROJECT_DIR$/Agents/AgentManager.py">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="561">
+        <state relative-caret-position="783">
           <caret line="75" column="49" selection-start-line="75" selection-start-column="49" selection-end-line="75" selection-end-column="49" />
           <folding>
             <element signature="e#0#40#0" expanded="true" />
           </folding>
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/.gitignore">
+      <provider selected="true" editor-type-id="text-editor">
+        <state>
+          <caret column="5" selection-start-column="5" selection-end-column="5" />
         </state>
       </provider>
     </entry>
