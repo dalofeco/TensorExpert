@@ -9,7 +9,7 @@ within the MongoDB instance.
 import datetime
 
 from Databases.MongoHelper import MongoHelper
-from Databases.MediaSources import MediaSources
+from Constants.MediaSources import MediaSources
 from utils.Logger import Logger
 from utils import Safe
 

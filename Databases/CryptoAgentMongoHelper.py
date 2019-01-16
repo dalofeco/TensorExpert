@@ -8,7 +8,7 @@ within the MongoDB instance.
 '''
 
 import datetime
-from Databases.Exchanges import Exchanges  
+from Constants.Exchanges import Exchanges
 from Databases.MongoHelper import MongoHelper
 from utils.Logger import Logger
 from utils import Safe

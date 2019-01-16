@@ -3,8 +3,8 @@
 '''
 
 from Databases import CurrencyPairs
-from Databases.Exchanges import Exchanges
-from Databases.MediaSources import MediaSources
+from Constants.Exchanges import Exchanges
+from Constants.MediaSources import MediaSources
 from Databases.CryptoMongoHelper import CryptoMongoHelper
 from Databases.MediaMongoHelper import MediaMongoHelper
 from utils.Logger import Logger

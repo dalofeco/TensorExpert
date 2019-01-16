@@ -10,7 +10,7 @@ March 2018
 import time, os
 import numpy as np
 import tensorflow as tf
-from Databases.Exchanges import Exchanges
+from Constants.Exchanges import Exchanges
 from Databases.CryptoMongoHelper import CryptoMongoHelper
 from utils.Logger import Logger
 from utils import Safe

@@ -1,12 +1,15 @@
 from Agents.CryptoAgent import GDAXAgent
 from Agents.CryptoAgent import BinanceAgent
 from Agents.MediaAgent import RSSMediaAgent
-from Databases.Exchanges import Exchanges
-from Databases.MediaSources import MediaSources
+from Constants.Exchanges import Exchanges
+from Constants.MediaSources import MediaSources
+from utils.Logger import Logger
 from utils import Safe
-import asyncio, websockets
+import asyncio
+import websockets
 
-class AgentManager():
+
+class AgentManager:
     
     #
     # Construction function creating agents for each 
@@ -17,39 +20,41 @@ class AgentManager():
     #       mediaSources: [<string>] - media sources to fetch from
     #
     def __init__(self, exchanges, mediaSources):
-        
+
+        # Initialize logger
+        self.LOGGER = Logger("AgentManager", console=True)
+
         # init empty agents assoc array
         self.agents = {}
         
-        # if exchanges are not accepted
-        if (exchanges):
-            if (not Safe.keysInDict(Exchanges, exchanges)):
+        # if exchanges are accepted
+        if exchanges:
+            if not Safe.keysInDict(Exchanges, exchanges):
                 raise Exception("Unaccepted exchange passed to AgentManager")
-                sys.exit()
-            
-            # GDAX Agent support
-            if ("GDAX" in exchanges):
-                self.agents['GDAX'] = GDAXAgent("GDAX", Exchanges["GDAX"]["currencyPairs"])
 
-            # Binance Agent support
-            if ("BINANCE" in exchanges):
-                self.agents['BINANCE'] = BinanceAgent("BINANCE", Exchanges["BINANCE"]["currencyPairs"])
-            
-        # if media source not accepted
-        if (mediaSources):
-            if (not Safe.keysInDict(MediaSources['RSS'], mediaSources)):
-                raise Exception("Unaccepted media source passed to AgentManager")
-                sys.exit()
-                
-            # Check if each of available RSS sources are supplied
-            for source in MediaSources['RSS']:
-                
-                # If source specified, add agent with source name
-                if (source in mediaSources):    
-                    self.agents[source] = RSSMediaAgent(source)
-                
-        
-    #  
+            # Include all acceptable exchanges
+            for exchange in exchanges:
+
+                if exchange == Exchanges['GDAX']['name']:
+                    self.agents[exchange] = GDAXAgent(exchange, Exchanges[exchange]["currencyPairs"])
+                elif exchange == Exchanges['BINANCE']['name']:
+                    self.agents[exchange] = BinanceAgent(exchange, Exchanges[exchange]["currencyPairs"])
+                else:
+                    self.LOGGER.logError("Unacceptable exchange passed Safe.keysInDict check.")
+
+        # if media source accepted
+        if mediaSources:
+            if not Safe.keysInDict(MediaSources['RSS'], mediaSources):
+                self.LOGGER.logError("Unaccepted media source passed to AgentManager")
+                return
+
+            # For each valid RSS source supplied
+            for source in mediaSources:
+
+                # Add agent with source name
+                self.agents[source] = RSSMediaAgent(source)
+
+    #
     # Starts all agents 
     #
     def start(self):
@@ -81,11 +86,9 @@ class AgentManager():
         active = False
         
         # Make sure exchange present in agents
-        if (exchange in self.agents.keys()):
+        if exchange in self.agents.keys():
         
             # Check if agent is active
             active = self.agents[exchange].active
 
         return active
-            
-    

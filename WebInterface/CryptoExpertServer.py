@@ -17,7 +17,7 @@ import base64, json
 import time, datetime
 
 from Databases import CurrencyPairs
-from Databases.Exchanges import Exchanges
+from Constants.Exchanges import Exchanges
 from Analytics.CryptoAnalytics import CryptoAnalytics
 from Accounts.AccountManager import AccountManager
 from Authenticator.Authenticator import Authenticator

@@ -7,77 +7,46 @@ instance for communication with MongoDB database.
 
 MediaAgent
   |--RSSMediaAgent
-  |--TwitterMediaAgent
+  |--TwitterMediaAgent (coming soon)
 '''
 
-import asyncio, re
-import datetime, time
-import feedparser, json
 from Databases.MediaMongoHelper import MediaMongoHelper
-from Databases.MediaSources import MediaSources
+from Constants.MediaSources import MediaSources
+from Agents.Agent import Agent
 from utils.Logger import Logger
+import asyncio
+import re
+import datetime
+import feedparser
 
-##### ----------------------------------------- #####
-#####           MediaAgent Base Class           #####
-##### ----------------------------------------- #####
+# ----------------------------------------- #
+#           MediaAgent Base Class           #
+# ----------------------------------------- #
 #
 # MediaAgent defines an "abstract" class with an
-class MediaAgent():
-    
-    # Save id for latest entry
-    _LATEST_ENTRY_ID = 0;
+class MediaAgent(Agent):
     
     #
     # Base constructor for MediaAgent subclasses
     #
     def __init__(self, sourceName):
+
+        # Call superclass constructor
+        super().__init__()
                 
         # Make sure exchange and currency pair are acceptable
-        if (sourceName not in MediaSources.keys()):
+        if sourceName not in MediaSources['RSS'].keys():
             raise Exception("Invalid media source supplied to MediaAgent")    
         
         # Mongo helper for all currency pairs
         self.mongoHelper = MediaMongoHelper(sourceName)
-        
-        # Call overridable constructor
-        self.__constructor__()
-    
-    #
-    # Overridable constructor function called by MediaAgent base constructor 
-    # for subclass initialization
-    #
-    def __constructor__(self):
-        # Override this method instead of overriding __init__ constructor 
-        pass
-    
-    #
-    # Asynchronous function that periodically restarts the service to avoid timeouts
-    # 
-    #   Parameters
-    #       hours: <int> - num of hours to keep service running before restart
-    #
-    async def periodicRestart(self, hours):
-        
-        # Loop infinitely
-        while True:
-            
-            # Sleep defined hours (in seconds), then stop
-            time.sleep(60 * 60 * hours)
-            self.stop()
-            
-            # Wait 5 seconds, and start agent
-            time.sleep(5)
-            self.start()
-            
-    
-    def start(self):
+
+        # Save id for latest entry
+        self._LATEST_ENTRY_ID = 0
+
+    async def run(self):
         # Override this method 
         pass
-        
-    # Changes class variable to stop loop
-    def stop(self):
-        # Can override
-        self.active = False
     
     #
     # Function for adding entry using the built in mongoHelper class
@@ -98,31 +67,30 @@ class MediaAgent():
         entry['_id'] = timeID
         
         # Make sure it happened after
-        if (self._LATEST_ENTRY_ID < int(timeID)):
+        if int(self._LATEST_ENTRY_ID) < int(timeID):
             
             # Add new entry and check for success
-            if (self.mongoHelper.addEntry(entry)):
+            if self.mongoHelper.addEntry(entry):
 
                 # Save latest entry's timeID
-                self._LATEST_ENTRY = timeID
+                self._LATEST_ENTRY_ID = timeID
                 
                 success = True
                 
         return success
 
-                
-# An extension of MediaAgent providing basic functionaliry 
+
+# ----------------------------------------- #
+#             RSS Media Agent               #
+# ----------------------------------------- #
+#
+# An extension of MediaAgent providing basic functionality
 # for retrieving data from RSS feeds
 #
 class RSSMediaAgent(MediaAgent):
-                
-##### ----------------------------------------- #####
-#####             RSS Media Agent               #####
-##### ----------------------------------------- #####
-#
-# 
+
     # Check for new data every 60 seconds
-    _REFRESH_RATE = 60;
+    _REFRESH_RATE = 60
     
     # Define a unix epoch for latest entry checked
     _LATEST_ENTRY = 0
@@ -134,44 +102,37 @@ class RSSMediaAgent(MediaAgent):
     #       sourceName: <string> - defines the RSS source to read from
     #
     def __init__(self, sourceName):
-                
-        # Make sure exchange and currency pair are acceptable
-        if (sourceName not in MediaSources['RSS'].keys()):
-            raise Exception("Invalid RSS source supplied to MediaAgent")    
-        
-        # Mongo helper for all currency pairs
-        self.mongoHelper = MediaMongoHelper(sourceName)
+
+        # Call superclass constructor
+        super().__init__(sourceName)
 
         # Save source name and feed url
         self.sourceName = MediaSources['RSS'][sourceName]['name']
-        self.feedURL = MediaSources['RSS'][sourceName]['rss_url']
+        self.feed_url = MediaSources['RSS'][sourceName]['rss_url']
         
         # Define logger
-        self.LOGGER = Logger("RSSMediaAgent-" + self.sourceName);
+        self.LOGGER = Logger("RSSMediaAgent-" + self.sourceName)
     
     #
     # Start connection to RSS feeds and active listening forever
     #   ( This function is called in its own thread by AgentManager )
     #
-    async def start(self):
-        
-        # Log agent starting
-        self.LOGGER.log("Started {} agent.".format(self.sourceName), True)
-        
-        # Infinite loop
-        while True:
+    async def run(self):
+
+        # Run while active is set
+        while self.active:
             
             # Catch feed parsing exceptions
             try:
                 
                 # Parse RSS feed
-                feed = feedparser.parse(self.feedURL)
+                feed = feedparser.parse(self.feed_url)
 
                 # Get number of feed entries - 1
                 i = len(feed.entries) - 1
 
                 # Iterate through each entry in reverse
-                while (i >= 0):
+                while i >= 0:
 
                     # Parse the date into a datetime timestamp (unix epoch time)
                     time = round(datetime.datetime(
@@ -218,7 +179,6 @@ class RSSMediaAgent(MediaAgent):
                         # Save the term as the tag
                         tags.append(tag)
 
-
                     # Define the new entry object to store in database
                     newEntry = {
                         "title": title,
@@ -231,20 +191,20 @@ class RSSMediaAgent(MediaAgent):
                     }
 
                     # Add newEntry via MediaAgent's addEntry (checks if new or old news) 
-                    if (self.addEntry(newEntry)):
+                    if self.addEntry(newEntry):
                     
                         # Log successful entry addition
                         self.LOGGER.log("Added new {} RSS entry".format(self.sourceName), True)
 
                     # Deduct 1 from reverse counter
-                    i -= 1;
+                    i -= 1
                         
             # Catch exception
             except Exception as e:
                 
                 # Log exception
                 self.LOGGER.log("Error occurred when parsing RSS feeds: " + str(e), True)
-                raise e;
+                raise e
               
             # Sleep for timeout value
             await asyncio.sleep(self._REFRESH_RATE)

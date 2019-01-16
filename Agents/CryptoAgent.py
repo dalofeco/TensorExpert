@@ -11,188 +11,159 @@ CryptoAgent
 |--BinanceAgent
 '''
 
-import asyncio, websockets
-import time, datetime, json
+import asyncio
+import websockets
+import time
+import json
 from Databases.CryptoAgentMongoHelper import CryptoAgentMongoHelper
-from Databases.Exchanges import Exchanges
+from Constants.Exchanges import Exchanges
+from Agents.Agent import Agent
 from utils.Logger import Logger
 from utils import Safe
 
-##### ----------------------------------------- #####
-#####          CryptoAgent Base Class           #####
-##### ----------------------------------------- #####
-class CryptoAgent():
+
+# ----------------------------------------- #
+#          CryptoAgent Base Class           #
+# ----------------------------------------- #
+class CryptoAgent(Agent):
     
     def __init__(self, exchange, currencyPairs):
-                
+
+        # Call superclass constructor
+        super().__init__()
+
+        # Initialize logger instance
+        self.LOGGER = Logger("CryptoAgent", console=True)
+
         # Make sure exchange and currency pair are acceptable
-        if (exchange not in Exchanges.keys()):
+        if exchange not in Exchanges.keys():
             raise Exception("Invalid exchange supplied to CryptoAgent")    
             
         # For each currency pair, make sure they're acceptable
         for currencyPair in currencyPairs:
             if currencyPair not in Exchanges[exchange]['currencyPairs']:
                 raise Exception("Invalid currency pair supplied: " + currencyPair)
-        
+
         # Mongo helper for all currency pairs
         self.mongoHelper = CryptoAgentMongoHelper(exchange, currencyPairs)
-                
+
         # Save currency pairs and exchange
         self.EXCHANGE = exchange
         self.CURRENCY_PAIRS = currencyPairs
-        
-        # Call overridable constructor
-        self.__constructor__()
-        
-    def __constructor__(self):
-        # Override this method instead of overriding __init__ constructor 
+
+    async def run(self):
+        # Override this method
         pass
-    
-    #
-    # Async restart of agent periodically (every x hours)
-    #
-    async def periodicRestart(self, hours):
-        
-        # Loop infinitely
-        while True:
-            
-            # Sleep defined hours (in seconds), then stop
-            time.sleep(60 * 60 * hours)
-            self.stop()
-            
-            # Wait 5 seconds, and start agent
-            time.sleep(5)
-            self.start()
-            
-    
-    def start(self):
-        # Override this method 
-        pass
-        
-    # Changes class variable to stop loop
-    def stop(self):
-        # Can override
-        self.active = False
-    
-    
-    def writeTickerJSON(self, data, pair):    
+
+    def writeTickerJSON(self, data, pair):
         with open("WebInterface/tickers/" + self.EXCHANGE + "-" + pair + ".json", 'w+') as writeFile:
             writeFile.write(json.dumps(data))
             writeFile.close()
-            
-            
-##### ----------------------------------------- #####
-#####               BINANCE AGENT               #####
-##### ----------------------------------------- #####
 
+
+# ----------------------------------------- #
+#               BINANCE AGENT               #
+# ----------------------------------------- #
 class BinanceAgent(CryptoAgent):
-    
-    def __constructor__(self):
-        
+
+    def __init__(self, exchange, currencyPairs):
+
+        # Call superclass constructor
+        super().__init__(exchange, currencyPairs)
+
         # Create logger class
-        self.LOGGER = Logger("BinanceAgent")
-    
-    async def start(self):
+        self.LOGGER = Logger("BinanceAgent", console=True)
 
         # Generate the wss url
-        #individual_feed_url = "wss://stream.binance.com:9443/ws/" + currencyPair + "@ticker"
-        #all_tickers_feed_url = "wss://stream.binance.com:9443/ws/!ticker@arr"
-        feed_url = "wss://stream.binance.com:9443/stream?streams="
-        
+        # individual_feed_url = "wss://stream.binance.com:9443/ws/" + currencyPair + "@ticker"
+        # all_tickers_feed_url = "wss://stream.binance.com:9443/ws/!ticker@arr"
+
+        # Define feed wss url
+        self.feed_url = "wss://stream.binance.com:9443/stream?streams="
+
         # For every currency pair
         for currencyPair in self.CURRENCY_PAIRS:
-            
+
             # Remove the dash from currency pair for url
             currencyPair = currencyPair.replace("-", "")
 
             # Make sure it's lower case
             currencyPair = currencyPair.lower()
-            
+
             # Add pair to url
-            feed_url += currencyPair + "@ticker/"
-            
+            self.feed_url += currencyPair + "@ticker/"
+
         # Remove trailing "/"
-        feed_url = feed_url[:-1]
-        
-        # Log to file
-        self.LOGGER.log("Connecting to: " + feed_url, True)
-        
-        # Infinite loop
-        while True:
-            
-            try:
-    
-                # Connect websocket 
-                async with websockets.connect(feed_url) as binanceWebsocket:
+        self.feed_url = self.feed_url[:-1]
 
-                    # Send subscription msg
-                    # await binanceWebsocket.send("Hello World!")
+    # Defines the running functionality of the agent
+    async def run(self):
 
-                    # Log start to file
-                    self.LOGGER.log("Started listening..", True)
+        try:
+            # Connect websocket
+            async with websockets.connect(self.feed_url) as binanceWebsocket:
 
-                    # Mark as active for looping stop
-                    self.active = True
+                # Send subscription msg
+                # await binanceWebsocket.send("Hello World!")
 
-                    # Loop until inactive is flagged
-                    while self.active:
+                # Log start to file
+                self.LOGGER.log("Started listening..")
 
-                        # Try to recieve message but listen for timeout
-                        try:
+                # Loop until inactive is flagged
+                while self.active:
 
-                            # Recieve messages with 20 sec timeout
-                            msg = await asyncio.wait_for(binanceWebsocket.recv(), timeout=20)
+                    # Try to receive message but listen for timeout
+                    try:
 
+                        # Receive messages with 20 sec timeout
+                        msg = await asyncio.wait_for(binanceWebsocket.recv(), timeout=20)
 
-                        # No data in 20 seconds, check connection
-                        except asyncio.TimeoutError:
-                            # Disconnect
-                            self.active = False
-                            break;
+                    # No data in 20 seconds, check connection
+                    except asyncio.TimeoutError:
+                        # Disconnect
+                        self.active = False
+                        break
 
-                        # Got message
-                        else:
-                            # Handle the message
-                            self.handleMessage(msg)
-                            
-                    # Log stop message
-                    self.LOGGER.log("Agent succesfully stopped.", True)
+                    # Got message
+                    else:
+                        # Handle the message
+                        self.handleMessage(msg)
 
-                    # Gracefully sleep 2 seconds on disconnect
-                    time.sleep(2)
-                    
-            # Catch connection closed exceptions        
-            except websockets.exceptions.ConnectionClosed as ex:
-                self.LOGGER.log("Websocket disconnected.", True)
-                self.LOGGER.log(str(ex), True)
+                # Log stop message
+                self.LOGGER.log("Agent stopped.")
 
-            # Catch exceptions and log to file
-            except Exception as ex:
-                self.LOGGER.log(str(ex), True)
-            
-            
-    # Handles message recieved via socket
+        # Catch connection closed exceptions
+        except websockets.exceptions.ConnectionClosed as ex:
+            self.LOGGER.log("Websocket disconnected.")
+            self.LOGGER.log(str(ex), True)
+
+        # Catch exceptions and log to file
+        except Exception as ex:
+            self.LOGGER.logError(str(ex))
+            await asyncio.sleep(5)
+
+    # Handles message received via socket
     def handleMessage(self, msg):
-        
+
         try:
             msg = json.loads(msg)
         except ValueError:
-            self.LOGGER.log("Invalid json response recieved: ", True)
-            self.LOGGER.log(str(msg), True)
+            self.LOGGER.logError("Invalid json response recieved: ")
+            self.LOGGER.logError(str(msg))
             return False
-        
+
         # Must have stream name and data entry
         if Safe.keysInDict(msg, ["stream", "data"]):
-        
+
             # Get the first half of channel name (currencyPair)
             currencyPair = msg["stream"].split("@")[0]
-            
+
             # Get all the DATAAAA
             msgData = msg["data"]
-            
+
             # Calculate weight avg price based on amount and price of split in buy/sell orders
             price = ((float(msgData['a']) * float(msgData['A'])) + (float(msgData['b']) * float(msgData['B']))) / (float(msgData['A']) + float(msgData['B']))
-            
+
             # Generate a currency pair string in format: [BTC-USD]
             currencyPairString = (currencyPair[0:-3] + "-" + currencyPair[-3:]).upper()
             
@@ -209,7 +180,7 @@ class BinanceAgent(CryptoAgent):
             for pair in self.CURRENCY_PAIRS:
                 
                 # If pair is equal to currencyPair without "-"
-                if (pair.replace("-", "") == currencyPair.upper()):
+                if pair.replace("-", "") == currencyPair.upper():
                     
                     # Write ticker data to JSON file for quick access
                     self.writeTickerJSON(tickerDbEntry, pair)
@@ -230,92 +201,82 @@ class BinanceAgent(CryptoAgent):
             self.LOGGER.log("Stream and data fields not in socket stream", True)
             return False
 
-        
-##### ----------------------------------------- #####
-#####               GDAX AGENT                  #####
-##### ----------------------------------------- #####
-     
+
+# ----------------------------------------- #
+#               GDAX AGENT                  #
+# ----------------------------------------- #
 class GDAXAgent(CryptoAgent):
     
     # Constructor
-    def __constructor__(self):
-        
+    def __init__(self, exchange, currencyPairs):
+
+        # Call superclass constructor
+        super().__init__(exchange, currencyPairs)
+
         # Define logger
-        self.LOGGER = Logger("GDAXAgent");
+        self.LOGGER = Logger("GDAXAgent", console=True)
+
+        # Define feed url
+        self.feed_url = "wss://ws-feed.gdax.com"
 
     # Starts connection and active listening forever
     #
-    async def start(self):
-        
-        # Define feed url
-        gdax_feed = "wss://ws-feed.gdax.com"
-        
-        # Infinite loop
-        while True:
-            
-            # Catch connection exceptions
-            try:
+    async def run(self):
+        # Catch connection exceptions
+        try:
 
-                # Initiate websocket
-                async with websockets.connect(gdax_feed) as gdaxWebsocket:
+            # Initiate websocket
+            async with websockets.connect(self.feed_url) as gdaxWebsocket:
 
-                    # Subscribe msg for GDAX
-                    subscribe_msg = {
-                        "type": "subscribe",
-                        "product_ids": self.CURRENCY_PAIRS,
-                        "channels": ["ticker"]
-                    }
+                # Subscribe msg for GDAX
+                subscribe_msg = {
+                    "type": "subscribe",
+                    "product_ids": self.CURRENCY_PAIRS,
+                    "channels": ["ticker"]
+                }
 
-                    # Send subscribe message
-                    await gdaxWebsocket.send(json.dumps(subscribe_msg))
+                # Send subscribe message
+                await gdaxWebsocket.send(json.dumps(subscribe_msg))
 
-                    # Set self as active
-                    self.active = True
+                # Infinite loop while active
+                while self.active:
 
-                    # Infinite loop while active
-                    while (self.active):
+                    # For timeout errors
+                    try:
+                        # Receive a message and handle it
+                        msg = await asyncio.wait_for(gdaxWebsocket.recv(), timeout=20)
 
-                        # For timeout errors
-                        try:
-                            # Recieve a message and handle it
-                            msg = await asyncio.wait_for(gdaxWebsocket.recv(), timeout=20)
-                            
-                        # No data in 20 sec, check connection
-                        except asyncio.TimeoutError:
-                            self.active = False;
-                            break
-                        
-                        # Got message
-                        else:
-                            # Handle message
-                            self.handleMessage(msg)
+                    # No data in 20 sec, check connection
+                    except asyncio.TimeoutError:
+                        self.active = False
+                        break
 
-                    
-                    # Log stop message
-                    self.LOGGER.log("Agent successfully stopped.", True)    
-                            
-                    # Gracefully sleep 2 seconds on disconnect
-                    time.sleep(2)
-                    
-            # Catch connection closed exceptions
-            except websockets.exceptions.ConnectionClosed as ex:
-                self.LOGGER.log("Websocket disconnected..", True)
-                self.LOGGER.log(str(ex), True)
-                    
+                    # Got message
+                    else:
+                        # Handle message
+                        self.handleMessage(msg)
+
+                # Log stop message
+                self.LOGGER.log("Agent successfully stopped.")
+
+        # Catch connection closed exceptions
+        except websockets.exceptions.ConnectionClosed as ex:
+            self.LOGGER.log("Websocket disconnected..")
+            self.LOGGER.log(str(ex))
+
             # Catch keyboard interrupt and log 
-            except KeyboardInterrupt:
-                self.LOGGER.log("Keyboard interrupt... stopping.", True)
-                return;
-            
-            # Catch all exceptions and log before returning
-            except Exception as e:
-                self.LOGGER.log(str(e), True)
-                
-            
-	##################################################
-	## Override websocket client methods for events ##
-	##################################################
+        except KeyboardInterrupt:
+            self.LOGGER.log("Keyboard interrupt... stopping.", True)
+            return
 
+            # Catch all exceptions and log before returning
+        except Exception as e:
+            self.LOGGER.logError(str(e))
+            return
+
+    ################################################
+    # Override websocket client methods for events #
+    ################################################
     # Websocket message handling function
     #
     # PARAMETERS:
@@ -326,14 +287,14 @@ class GDAXAgent(CryptoAgent):
         msgObject = json.loads(msg)
                 
         # Make sure message is proper and as expected
-        if (Safe.keysInDict(msgObject, ['type'])):
+        if Safe.keysInDict(msgObject, ['type']):
             
             # Only store ticker messages
-            if (msgObject['type'] == 'ticker'):
-			
+            if msgObject['type'] == 'ticker':
+
                 # Guaranteed keys sure everything else is in there
-                if (Safe.keysInDict(msgObject, ['price', 'volume_24h', 'low_24h', 'high_24h',
-                                                     'product_id', 'best_bid', 'best_ask'])):
+                if Safe.keysInDict(msgObject, ['price', 'volume_24h', 'low_24h', 'high_24h',
+                                               'product_id', 'best_bid', 'best_ask']):
             
                     # Get the currency pair
                     currencyPair = msgObject['product_id']
@@ -358,11 +319,9 @@ class GDAXAgent(CryptoAgent):
 
                     
             else:
-                self.LOGGER.log("Ignoring non-ticker message: " + str(msgObject), True)
+                self.LOGGER.log("Ignoring non-ticker message: " + str(msgObject))
                 
         else:
-            self.LOGGER.log("Message type unknown");
-        
-    
+            self.LOGGER.logError("Message type unknown")
 
 # End of GDAXAgent class definition

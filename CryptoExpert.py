@@ -7,17 +7,15 @@ starting the AgentManager. UI is started separately for now.
 '''
 
 from Agents.AgentManager import AgentManager
+from Constants.Exchanges import Exchanges
+from Constants.MediaSources import MediaSources
 
 if __name__ == '__main__':
-    
-    # Define exchanges for agent manager
-    EXCHANGES = ["GDAX", "BINANCE"]
-        
-    # Define media sources
-    MEDIA_SOURCES = ["COINDESK", "CCN", "COINTELEGRAPH", "BTCWIRES"]
-    
-    # Create an agent manager and start
-    agentManager = AgentManager(EXCHANGES, MEDIA_SOURCES)
+
+    # Create an agent manager using supported exchanges and media sources
+    agentManager = AgentManager(["GDAX", "BINANCE"], list(MediaSources['RSS'].keys()))
+
+    # Start the agent
     agentManager.start()
     
     

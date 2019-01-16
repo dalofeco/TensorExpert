@@ -6,7 +6,7 @@ The Transaction class models a single transaction made by a Trader.
 March 2018
 '''
 
-from Databases import Exchanges
+from Constants import Exchanges
 from utils import Safe
 import time, csv
 

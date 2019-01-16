@@ -9,7 +9,7 @@ within the CryptoPrices MongoDB instance. Contains helpers for accessing Crypto 
 
 import time, datetime
 from pymongo import MongoClient
-from Databases.Exchanges import Exchanges  
+from Constants.Exchanges import Exchanges
 from Databases.MongoHelper import MongoHelper
 from utils.Logger import Logger
 from utils import Safe

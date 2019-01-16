@@ -9,7 +9,7 @@ within the Accounts MongoDB instance.
 
 import time, sys
 from pymongo import MongoClient
-from Databases.Exchanges import Exchanges  
+from Constants.Exchanges import Exchanges
 from Databases.MongoHelper import MongoHelper
 from utils import Safe
 

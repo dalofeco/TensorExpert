@@ -12,7 +12,7 @@ import time, datetime
 import json, math
 from Analytics.WiseGuy import WiseGuy
 from Databases.MongoHelper import MongoHelper
-from Databases.Exchanges import Exchanges
+from Constants.MediaSourcesExchanges import Exchanges
 
 # Import for colorful print output
 from utils import Color
