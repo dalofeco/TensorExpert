@@ -1,11 +1,21 @@
 import {AuthActionTypes, UIActionTypes} from '../constants/ActionTypes';
 import { DisplayErrorAction } from "./UIActions";
-
-// Attempts to authenticate via cookie tokens
-export const TokenLoginAction = () => {
+import { getCookie } from "./cookie";
 
 
-}
+// Attempts to load cookie to check if logged in
+export const LoadCookieAction = () => {
+
+    return (dispatch) => {
+        const cookie = getCookie('client-id');
+        console.log(cookie);
+        if (cookie)
+            dispatch(AuthStateChange(true));
+        else
+            dispatch(AuthStateChange(false));
+
+    };
+};
 
 // Login 'thunk' Action
 export const LoginAction = (credentials) => {

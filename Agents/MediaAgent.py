@@ -194,7 +194,7 @@ class RSSMediaAgent(MediaAgent):
                     if self.addEntry(newEntry):
                     
                         # Log successful entry addition
-                        self.LOGGER.log("Added new {} RSS entry".format(self.sourceName), True)
+                        self.LOGGER.log("Added new {} RSS entry".format(self.sourceName))
 
                     # Deduct 1 from reverse counter
                     i -= 1
@@ -203,14 +203,14 @@ class RSSMediaAgent(MediaAgent):
             except Exception as e:
                 
                 # Log exception
-                self.LOGGER.log("Error occurred when parsing RSS feeds: " + str(e), True)
+                self.LOGGER.log("Error occurred when parsing RSS feeds: " + str(e))
                 raise e
               
             # Sleep for timeout value
             await asyncio.sleep(self._REFRESH_RATE)
             
             # Log search msg
-            self.LOGGER.log("{} - Searching...".format(self.sourceName), True)
+            self.LOGGER.log("{} - Searching...".format(self.sourceName))
         
         
     

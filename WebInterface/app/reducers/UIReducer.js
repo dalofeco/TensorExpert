@@ -1,4 +1,4 @@
-import {AuthActionTypes, UIActionTypes} from "../constants/ActionTypes";
+import { UIActionTypes } from "../constants/ActionTypes";
 
 const initialState = {
     sidebar: {
@@ -35,6 +35,6 @@ const UIReducer = (state = initialState, action) => {
         default:
             return state;
     }
-}
+};
 
 export default UIReducer;

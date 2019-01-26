@@ -200,14 +200,14 @@ class DatasetHelper():
         validation_samples = counter
                 
         # Log generation success
-        self.LOGGER.log("---------------------------------------------------------------------", True)
-        self.LOGGER.log("---------- \"{0}\" dataset has been successfully generated! -----------".format(self.NAME), True)
-        self.LOGGER.log("------------------------ Time Elapsed: {0:02d}:{1:02d}:{2:02d} ------------------------".format(hours, mins, seconds), True)
-        self.LOGGER.log("---------------------------------------------------------------------", True)
-        self.LOGGER.log("----- Train Set: {0:02d}% ------------------ Validation Set: {1:02d}% -----".format(int((1-validation_split)*100), int(validation_split*100), True))
-        self.LOGGER.log("------- Samples: {0} ------------------------------- Samples: {1} -------".format(train_samples, validation_samples), True)      
-        self.LOGGER.log("-------------------------- Input Length: {0} ------------------------------".format(input_length), True)
-        self.LOGGER.log("---------------------------------------------------------------------", True)
+        self.LOGGER.log("---------------------------------------------------------------------")
+        self.LOGGER.log("---------- \"{0}\" dataset has been successfully generated! -----------".format(self.NAME))
+        self.LOGGER.log("------------------------ Time Elapsed: {0:02d}:{1:02d}:{2:02d} ------------------------".format(hours, mins, seconds))
+        self.LOGGER.log("---------------------------------------------------------------------")
+        self.LOGGER.log("----- Train Set: {0:02d}% ------------------ Validation Set: {1:02d}% -----".format(int((1-validation_split)*100), int(validation_split*100)))
+        self.LOGGER.log("------- Samples: {0} ------------------------------- Samples: {1} -------".format(train_samples, validation_samples))
+        self.LOGGER.log("-------------------------- Input Length: {0} ------------------------------".format(input_length))
+        self.LOGGER.log("---------------------------------------------------------------------")
 
 
         return input_length

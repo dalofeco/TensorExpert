@@ -135,7 +135,7 @@ class BinanceAgent(CryptoAgent):
         # Catch connection closed exceptions
         except websockets.exceptions.ConnectionClosed as ex:
             self.LOGGER.log("Websocket disconnected.")
-            self.LOGGER.log(str(ex), True)
+            self.LOGGER.log(str(ex))
 
         # Catch exceptions and log to file
         except Exception as ex:
@@ -193,12 +193,12 @@ class BinanceAgent(CryptoAgent):
                     return True
                 
             # Log to file log
-            self.LOGGER.log("Currency pair not found: " + str(pair), True)
+            self.LOGGER.log("Currency pair not found: " + str(pair))
             return False
                     
         else:
             # Log to file log
-            self.LOGGER.log("Stream and data fields not in socket stream", True)
+            self.LOGGER.log("Stream and data fields not in socket stream")
             return False
 
 
@@ -266,7 +266,7 @@ class GDAXAgent(CryptoAgent):
 
             # Catch keyboard interrupt and log 
         except KeyboardInterrupt:
-            self.LOGGER.log("Keyboard interrupt... stopping.", True)
+            self.LOGGER.log("Keyboard interrupt... stopping.")
             return
 
             # Catch all exceptions and log before returning

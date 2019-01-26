@@ -45,7 +45,7 @@ class MediaMongoHelper(MongoHelper):
             if sourceName not in MediaSources['RSS'].keys():
 
                 # Log error and raise exception
-                self.LOGGER.log("Media source not supported", True);
+                self.LOGGER.log("Media source not supported");
                 raise Exception("Media source not supported:" + str(sourceName))
 
             # Connect to database, source name collection
@@ -74,7 +74,7 @@ class MediaMongoHelper(MongoHelper):
             
             # Log and raise exception w/error msg
             errMsg = "New entry does not contain all expected values."
-            self.LOGGER.log(errMsg, True)
+            self.LOGGER.log(errMsg)
             raise Exception(errMsg)
         
         # All expected values present
@@ -95,14 +95,14 @@ class MediaMongoHelper(MongoHelper):
             if (document):
 
                 # Log
-                self.LOGGER.log("{} entry already in database. Skipping...".format(self.sourceName), False)
+                self.LOGGER.log("{} entry already in database. Skipping...".format(self.sourceName))
 
             # Document does not exist
             else:
 
                 # Add to database collection
                 self.collection.insert_one(entry)
-                self.LOGGER.log("New entry added to {} database".format(self.sourceName), True)
+                self.LOGGER.log("New entry added to {} database".format(self.sourceName))
                 
                 # Mark success
                 success = True

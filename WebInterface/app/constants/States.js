@@ -17,6 +17,12 @@ export const AuthState = () => {
     }
 };
 
+export const DatasetState = () => {
+    return {
+        "details": {},
+    }
+};
+
 export const RouteState = () => {
     return {
         "location": "/",

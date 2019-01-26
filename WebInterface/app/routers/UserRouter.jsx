@@ -5,9 +5,13 @@ import {
 } from "react-router-dom";
 
 import AuthPage from "../containers/AuthPage";
-import ModelsContainer from "../containers/ModelsContainer";
+import DatasetsContainer from "../components/DatasetCards";
+import ModelsContainer from "../containers/ModelCards";
+import Navbar from "../containers/Navbar";
 import NavSidebar from "../containers/NavSidebar";
 import Dashboard from "../containers/Dashboard";
+import {Sidebar} from "semantic-ui-react";
+import {Segment} from "semantic-ui-react";
 
 class GuestRouter extends Component {
 
@@ -21,23 +25,39 @@ class GuestRouter extends Component {
 
         return (
             <Router>
-                <div style={{top: '6em', overflowY: 'hidden'}}>
-
+                <div>
+                    <Navbar/>
                     <NavSidebar/>
-                    <Switch>
-                        <Route exact path="/"
-                               component={Dashboard}
-                        />
+                    <Sidebar.Pushable style={{minHeight: '100vh'}}>
+                        <Sidebar.Pusher>
+                            <Segment>
+                                <div style={{top: '6em', overflowY: 'hidden'}}>
+                                    <Switch>
+                                        <Route exact path="/"
+                                               component={Dashboard}
+                                        />
 
-                        <Route exact path="/dashboard"
-                               component={Dashboard}
-                        />
+                                        <Route exact path="/dashboard"
+                                               component={Dashboard}
+                                        />
 
-                        <Route exact path="/models"
-                               component={ModelsContainer}
-                        />
+                                        <Route exact path="/models"
+                                               component={ModelsContainer}
+                                        />
 
-                    </Switch>
+                                        <Route exact path="/datasets"
+                                               component={DatasetsContainer}
+                                        />
+
+                                        <Route exact path="/login"
+                                               component={Dashboard}
+                                        />
+
+                                    </Switch>
+                                </div>
+                            </Segment>
+                        </Sidebar.Pusher>
+                    </Sidebar.Pushable>
                 </div>
             </Router>
         );

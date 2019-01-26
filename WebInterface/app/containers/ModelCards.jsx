@@ -5,9 +5,9 @@ import {
     Container, Divider, Grid,
     Header, Image, List, Segment
 } from "semantic-ui-react";
-import ModelSummary from "../components/ModelSummary";
+import ModelCard from "../components/ModelCard";
 
-class ModelsContainer extends Component {
+class ModelCards extends Component {
 
     // Renders the container
     render() {
@@ -17,18 +17,18 @@ class ModelsContainer extends Component {
                 <Grid>
                     <Grid.Row>
                         <Grid.Column width='8'>
-                            <ModelSummary num='1'/>
+                            <ModelCard num='1'/>
                         </Grid.Column>
                         <Grid.Column width='8'>
-                            <ModelSummary num='2'/>
+                            <ModelCard num='2'/>
                         </Grid.Column>
                     </Grid.Row>
                     <Grid.Row>
                         <Grid.Column width='8'>
-                            <ModelSummary num='3'/>
+                            <ModelCard num='3'/>
                         </Grid.Column>
                         <Grid.Column width='8'>
-                            <ModelSummary num='4'/>
+                            <ModelCard num='4'/>
                         </Grid.Column>
                     </Grid.Row>
                 </Grid>
@@ -53,4 +53,4 @@ const mapDispatchToProps = dispatch => {
 export default connect(
     mapStateToProps,
     mapDispatchToProps
-)(ModelsContainer);
+)(ModelCards);

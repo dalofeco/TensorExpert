@@ -2,7 +2,7 @@
 
 '''
 
-from Databases import CurrencyPairs
+from Constants import CurrencyPairs
 from Constants.Exchanges import Exchanges
 from Constants.MediaSources import MediaSources
 from Databases.CryptoMongoHelper import CryptoMongoHelper
@@ -10,9 +10,8 @@ from Databases.MediaMongoHelper import MediaMongoHelper
 from utils.Logger import Logger
 
 # Class defining crypto data retrieval and analysis
-class CryptoAnalytics():
-    
-    
+class CryptoAnalytics:
+
     # Constructor for CryptoAnalyitics
     #
     # PARAMETERS:
@@ -21,11 +20,11 @@ class CryptoAnalytics():
     def __init__(self, exchange):
         
         # Define logger
-        self.LOGGER = ("CryptoAnalytics")
+        self.LOGGER = Logger("CryptoAnalytics")
         
         # Make sure exchange is supported
         if not (exchange in Exchanges.keys()):
-            self.LOGGER.log("Exchange not supported", True)
+            self.LOGGER.log("Exchange not supported")
             raise Exception("Exchange not supported")
             
         # Set exchange class variable

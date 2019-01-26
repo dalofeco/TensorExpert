@@ -62,30 +62,29 @@ class AuthPage extends Component {
                 :
                 <div className='login-form'>
 
+                    <style>{`
+                        body > div,
+                        body > div > div,
+                        body > div > div > div.login-form {
+                            height: 100%;
+                        }
+                    `}</style>
 
-                <style>{`
-                    body > div,
-                    body > div > div,
-                    body > div > div > div.login-form {
-                        height: 100%;
-                    }
-                `}</style>
-
-                <Grid textAlign='center' style={{height: '100%'}} verticalAlign='middle'>
-                    <Grid.Column style={{maxWidth: 450}}>
-                        <Header as='h2' color='teal' textAlign='center'>
-                            <Image src='/img/logo.png'/> Log-in to your account
-                        </Header>
-                        <LoginForm id='LoginForm'
-                                   title="Log In"
-                                   message={this.state.loginFailed ? this.loginFailedMessage : this.defaultMessage}
-                                   onSubmit={this.onFormSubmit}
-                                   onChange={this.onFormChange}
-                                   loading={this.props.loading}
-                        />
-                    </Grid.Column>
-                </Grid>
-            </div>
+                    <Grid textAlign='center' style={{height: '100%'}} verticalAlign='middle'>
+                        <Grid.Column style={{maxWidth: 450}}>
+                            <Header as='h2' color='teal' textAlign='center'>
+                                <Image src='/img/logo.png'/> Log-in to your account
+                            </Header>
+                            <LoginForm id='LoginForm'
+                                       title="Log In"
+                                       message={this.state.loginFailed ? this.loginFailedMessage : this.defaultMessage}
+                                       onSubmit={this.onFormSubmit}
+                                       onChange={this.onFormChange}
+                                       loading={this.props.loading}
+                            />
+                        </Grid.Column>
+                    </Grid>
+                </div>
         );
     }
 }

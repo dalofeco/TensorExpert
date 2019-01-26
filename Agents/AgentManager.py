@@ -6,7 +6,7 @@ from Constants.MediaSources import MediaSources
 from utils.Logger import Logger
 from utils import Safe
 import asyncio
-import websockets
+import time
 
 
 class AgentManager:
@@ -22,7 +22,7 @@ class AgentManager:
     def __init__(self, exchanges, mediaSources):
 
         # Initialize logger
-        self.LOGGER = Logger("AgentManager", console=True)
+        self.LOGGER = Logger("AgentManager")
 
         # init empty agents assoc array
         self.agents = {}
@@ -35,10 +35,15 @@ class AgentManager:
             # Include all acceptable exchanges
             for exchange in exchanges:
 
+                # GDAX support
                 if exchange == Exchanges['GDAX']['name']:
                     self.agents[exchange] = GDAXAgent(exchange, Exchanges[exchange]["currencyPairs"])
+
+                # Binance support
                 elif exchange == Exchanges['BINANCE']['name']:
                     self.agents[exchange] = BinanceAgent(exchange, Exchanges[exchange]["currencyPairs"])
+
+                # Unsupported exchange
                 else:
                     self.LOGGER.logError("Unacceptable exchange passed Safe.keysInDict check.")
 
@@ -71,7 +76,14 @@ class AgentManager:
         # Gets event loop and runs infinitely 
         loop = asyncio.get_event_loop()
         loop.run_until_complete(asyncio.gather(*tasks))
-        
+
+    #
+    # Stops all agents
+    #
+    def stop(self):
+        for name, agent in self.agents.items():
+            agent.stop()
+
     #
     # Gets the active status of a specified agent
     #
@@ -92,3 +104,4 @@ class AgentManager:
             active = self.agents[exchange].active
 
         return active
+

@@ -1,6 +1,7 @@
 @import url(https://fonts.googleapis.com/css?family=Lato:400,700,400italic,700italic&subset=latin);#ModelSummaryCard{width:100%}#ModelSummaryCard .img{height:8em}#ModelSummaryCard h5{text-align:center}
-#SidebarComponent{width:6em;top:0;height:fit-content;position:fixed;z-index:1}#SidebarComponent a.item{width:6em;height:6em;display:flex;justify-content:center}#SidebarComponent a.item i{margin:auto;width:100%}
 #Navbar{display:flex;flex-wrap:nowrap;justify-content:space-between;height:auto}#NavbarLogoButton{width:6em;height:6em}#titleHeader{color:white;text-align:center;width:100%;font-size:x-large}#NavbarSubheader{padding-left:4em;color:white}a.item{margin:auto}a.item .ui.mini.image{width:4.8em;padding:0;margin:0}
+#SidebarComponent{width:6em;top:0;height:fit-content;position:fixed;z-index:1}#SidebarComponent a.item{width:6em;height:6em;display:flex;justify-content:center}#SidebarComponent a.item i{margin:auto;width:100%}
+#DatasetSummaryCard{width:100%}#DatasetSummaryCard .img{height:8em}#DatasetSummaryCard h5{text-align:center}
 /*!
  * # Semantic UI - Reset
  * http://github.com/semantic-org/semantic-ui/

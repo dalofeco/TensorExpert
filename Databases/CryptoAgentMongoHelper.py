@@ -7,11 +7,11 @@ within the MongoDB instance.
 
 '''
 
-import datetime
 from Constants.Exchanges import Exchanges
 from Databases.MongoHelper import MongoHelper
 from utils.Logger import Logger
 from utils import Safe
+
 
 # Database helper class for handling the Agent via using the CryptoTicker
 # database and information, providing convenient update and read functions
@@ -52,7 +52,7 @@ class CryptoAgentMongoHelper(MongoHelper):
         if exchange not in Exchanges.keys():
             
             # Log error and raise exception
-            self.LOGGER.log("Exchange not supported", True);
+            self.LOGGER.log("Exchange not supported");
             raise Exception("Exchange not supported")
             
         # Check all currency pairs
@@ -73,8 +73,7 @@ class CryptoAgentMongoHelper(MongoHelper):
         
         # Initialize the state of the last hour of prices (if not already initialized)
         # self._initializeHourState();
-        
-        
+
     # Adds a price entry to the database
     #
     def addPriceEntry(self, entry, currencyPair):
@@ -87,7 +86,7 @@ class CryptoAgentMongoHelper(MongoHelper):
             
             # Log and raise exception w/error msg
             errMsg = str(currencyPair) + " not supported by AgentMongoHelper"
-            self.LOGGER.log(errMsg, True);
+            self.LOGGER.log(errMsg);
             raise Exception(errMsg)
             
         # Make sure all expected values are supplied in entry
@@ -95,7 +94,7 @@ class CryptoAgentMongoHelper(MongoHelper):
             
             # Log and raise exception w/error msg
             errMsg = str(currencyPair) + " entry does not have all necessary keys."
-            self.LOGGER.log(errMsg, True)
+            self.LOGGER.log(errMsg)
             raise Exception(errMsg)
             
         # Get timeID and dict based on time
@@ -142,16 +141,14 @@ class CryptoAgentMongoHelper(MongoHelper):
             # Read hour and min stats from hour doc
             hourSum = float(hourDocument['sum'])
             hourCount = int(hourDocument['count'])
-            
-        
+
             # Get the minute document from the hour document
             minuteDocument = hourDocument['minutes'][minutes]
             
             # Get values from document
             minuteSum = float(minuteDocument['sum'])
             minuteCount = int(minuteDocument['count'])
-            
-            
+
         # Update minute price sum and count
         minuteSum += float(entry['price'])
         minuteCount += 1
@@ -206,12 +203,11 @@ class CryptoAgentMongoHelper(MongoHelper):
                 }
             }
         )
-        
-        
+
         # Log if no results
         if (not results):
             # Log to file
-            self.LOGGER.log("Could not update entry for " + str(currencyPair), True)
+            self.LOGGER.log("Could not update entry for " + str(currencyPair))
             
         # Results are returned
         else:
@@ -225,18 +221,16 @@ class CryptoAgentMongoHelper(MongoHelper):
             elif (results.modified_count > 1):
                 # Woah, updated more than one document
                 errMsg = "Woah.. Updated more than one document for " + str(currencyPair)
-                self.LOGGER.log(errMsg, True)
+                self.LOGGER.log(errMsg)
                 raise Exception(errMsg)
             else:
                 # Third option
                 errMsg = "Couldn't find the specified document for updating " + str(currencyPair)
-                self.LOGGER.log(errMsg, True)
+                self.LOGGER.log(errMsg)
                 raise Exception(errMsg)
                 
         return success
-        
-    
-    
+
     # Initialize the day entry for the specified timeID by
     # preallocating the schema in the MongoDB collection
     #
@@ -288,8 +282,4 @@ class CryptoAgentMongoHelper(MongoHelper):
 
         # Add the newly initialized entry to the database
         self.db[currencyPair].insert_one(hourEntry)
-        self.LOGGER.log("Added new hour state to DB for: " + currencyPair, True)
-    
-   
-    
-        
+        self.LOGGER.log("Added new hour state to DB for: " + currencyPair)

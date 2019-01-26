@@ -6,6 +6,7 @@ for subclassing and overriding by CryptoAgent and MediaAgents.
 
 '''
 
+import abc
 import asyncio
 from utils.Logger import Logger
 from utils import Safe
@@ -14,7 +15,7 @@ from utils import Safe
 # ---------------------------------------- #
 #             Agent Base Class             #
 # ---------------------------------------- #
-class Agent:
+class Agent(abc.ABC):
 
     def __init__(self):
 
@@ -46,8 +47,9 @@ class Agent:
             await asyncio.sleep(10)
 
     # Run function defines agent running behavior
+    @abc.abstractmethod
     async def run(self):
-        # Override this method
+        # Override this method in subclasses
         pass
 
     # Changes class variable to stop loop

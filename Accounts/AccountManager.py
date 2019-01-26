@@ -24,7 +24,6 @@ class AccountManager():
         
         # Initialize empty accounts dict storing accounts by username
         self.accounts = {}
-        
     
     # Create a new account based on the given account details
     # adding information to accounts database and local accounts
@@ -84,7 +83,6 @@ class AccountManager():
             
         return success
     
-    
     # Adds CSV file data to transactions in wallet for specified
     # user account
     #
@@ -139,7 +137,6 @@ class AccountManager():
     def getAccountWalletInfo(self, username):
         
         return self._getAccount(username).exportWalletInfo()
-    
     
     # Gets the transactions for the specified username belonging to
     # an account and returns them as an array of dicts

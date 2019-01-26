@@ -19,12 +19,9 @@ class Dashboard extends Component {
                         A text container is used for the main container, which is useful for single column layouts.
                     </p>
 
-                    <Image src='/images/wireframe/paragraph.png' style={{marginTop: '2em'}}/>
-                    <Image src='/images/wireframe/paragraph.png' style={{marginTop: '2em'}}/>
-                    <Image src='/images/wireframe/paragraph.png' style={{marginTop: '2em'}}/>
-                    <Image src='/images/wireframe/paragraph.png' style={{marginTop: '2em'}}/>
-                    <Image src='/images/wireframe/paragraph.png' style={{marginTop: '2em'}}/>
-                    <Image src='/images/wireframe/paragraph.png' style={{marginTop: '2em'}}/>
+                    <p>Status for CryptoExpert Services
+                    </p>
+
                 </Container>
 
                 <Segment inverted vertical style={{margin: '5em 0em 0em', padding: '5em 0em'}}>

@@ -7,7 +7,7 @@ import { Segment, Form, Message, Button, Checkbox, Container, Header } from "sem
  */
 const LoginForm = ({username, password, title, message, onChange, onSubmit, loading}) => {
     return (
-        <Container>
+        <div>
             <Header as='h2'>{title}</Header>
             <Form size='large' loading={loading} onSubmit={onSubmit}>
                 <Segment stacked>
@@ -37,10 +37,10 @@ const LoginForm = ({username, password, title, message, onChange, onSubmit, load
                 New to us? <a href='#'>Sign Up</a>
             </Message>
 
-        </Container>
+        </div>
 
     );
-}
+};
 
 // Define properties that MUST be passed in
 LoginForm.propTypes = {

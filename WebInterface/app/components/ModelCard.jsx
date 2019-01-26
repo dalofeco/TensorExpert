@@ -3,7 +3,7 @@ import React from "react";
 
 import '../styles/ModelSummary.scss';
 
-const ModelSummary = ({num}) => {
+const ModelCard = ({num}) => {
     return (
         <Card id="ModelSummaryCard">
             <Image src={'/img/logo.png'} />
@@ -26,4 +26,4 @@ const ModelSummary = ({num}) => {
     );
 };
 
-export default ModelSummary;
+export default ModelCard;

@@ -1,40 +1,40 @@
 import React, {Component} from "react";
-import { getCookie } from "../actions/cookie.js"
+import {connect} from "react-redux";
 
 import GuestRouter from "./GuestRouter";
 import UserRouter from "./UserRouter";
 import LoadingPage from "../components/LoadingPage";
 
-class AppRouter extends Component {
+import { LoadCookieAction } from "../actions/AuthActions"
 
-    // Initialize inner router state
-    state = {
-        auth: false,
-    };
+
+class AppRouter extends Component {
 
     // Code runs when component mounts
     componentDidMount = () => {
 
-        // Attempt to authenticate via cookie
-        const cookie = getCookie("auth-token");
-        console.log(cookie);
+        // Get function to fetch cookie
+        const { dispatchCookieFetch } = this.props;
 
-        if (cookie)
-            // Update ui auth state to true
-            this.setState({auth: true});
+        // Attempt to authenticate via cookie
+        dispatchCookieFetch();
     };
 
     // Rendering method called by state change
     render = () => {
 
+        const { authenticated } = this.props;
+
         // If authenticated render user router
-        if (this.state.auth === true) {
+        if (authenticated === true) {
             return <UserRouter />
 
         // If unauthenticated render guest router
-        } else if (this.state.auth === false) {
+        } else if (authenticated === false) {
             return <GuestRouter />
-        } else if (this.state.auth === null) {
+
+        // If not authentication must be loading
+        } else if (authenticated === null) {
             return <LoadingPage />
         }
     };
@@ -43,4 +43,21 @@ class AppRouter extends Component {
 // Define required properties for rendering app router
 AppRouter.propTypes = {};
 
-export default AppRouter;
+// Maps the AuthPage's state to properties
+const mapStateToProps = state => {
+    return {
+        "authenticated": state.auth.authenticated,
+    }
+};
+
+// Maps the dispatcher wrapper methods to properties
+const mapDispatchToProps = dispatch => {
+    return {
+        dispatchCookieFetch: () => dispatch(LoadCookieAction()),
+    }
+};
+
+export default connect(
+    mapStateToProps,
+    mapDispatchToProps
+)(AppRouter);

@@ -10,30 +10,34 @@ of requests.
 '''
 
 
+import os
+import json
+import time
+import datetime
 import tornado
 from tornado.web import RequestHandler
-import os
-import base64, json
-import time, datetime
 
-from Databases import CurrencyPairs
-from Constants.Exchanges import Exchanges
+
+from Constants import CurrencyPairs
 from Analytics.CryptoAnalytics import CryptoAnalytics
 from Accounts.AccountManager import AccountManager
 from Authenticator.Authenticator import Authenticator
+from Datasets.DatasetManager import DatasetManager
 from Learning.Trainer import DNNTrainer
 from utils.Logger import Logger
 from utils import Safe
 
+
 # Define server base path
 BASE_PATH = os.getcwd() + "/WebInterface/"
 
-## ----------------------------------------------------------- ##
-#                       CryptoExpertServer                      #
-#   Defines a class to handle a tornado web application that    #
-#   establishes the link between request and handler classes    #
-## ----------------------------------------------------------- ##
-class CryptoExpertServer():
+
+# ----------------------------------------------------------- #
+#                     CryptoExpertServer                      #
+#   Defines a class to handle a tornado web application that  #
+#   establishes the link between request and handler classes  #
+# ----------------------------------------------------------- #
+class CryptoExpertServer:
     
     # Constructor
     def __init__(self, port=443):
@@ -41,8 +45,7 @@ class CryptoExpertServer():
         # Class variables definitions
         self.PORT = port
         self.BASE_PATH = BASE_PATH
-        
-        
+
         # Define the paths for static files
         bundlePath = self.BASE_PATH + "bundle/"
         jsPath = self.BASE_PATH + "js/"
@@ -58,7 +61,7 @@ class CryptoExpertServer():
             with open(BASE_PATH + "secure/cookie-secret.json") as secretFile:
 
                 # Load the cookie secret onto a variable
-                secret = json.loads(secretFile.read())['cookie-secret'];
+                secret = json.loads(secretFile.read())['cookie-secret']
 
                 # Define options for the web application
                 options = {
@@ -105,6 +108,7 @@ class CryptoExpertServer():
 
                     # Chart data authenticated endpoints
                     (r'/data/prices', CryptoExpertServer.DataHandler),
+                    (r'/data/datasets', CryptoExpertServer.DataHandler),
 
 
 
@@ -120,7 +124,6 @@ class CryptoExpertServer():
         except FileNotFoundError:
             print("Certificate data is missing. Check the documentation for more details.")
             return
-        
 
     # Starts server listening
     def start(self):
@@ -134,8 +137,7 @@ class CryptoExpertServer():
         # Run current tornado io loop
         tornado.ioloop.IOLoop.current().start()
 
-        
-        
+
     #
     # Base class for the authenticated request handlers. Provides
     #   the built-in authenticateToken function to authenticate 
@@ -178,7 +180,7 @@ class CryptoExpertServer():
             cookieClientID = self.get_secure_cookie("client-id")
 
             # Make sure cookies were set
-            if (cookieToken and cookieClientID):
+            if cookieToken and cookieClientID:
                 
                 cookieToken = tornado.escape.xhtml_escape(cookieToken)
                 cookieClientID = tornado.escape.xhtml_escape(cookieClientID)
@@ -187,7 +189,7 @@ class CryptoExpertServer():
                 username = self.authenticator.authenticateToken(cookieToken, cookieClientID)
                     
                 # Make sure username is returned to validate authentication
-                if (username):
+                if username:
                     authenticated = username
                     
             return authenticated
@@ -203,8 +205,7 @@ class CryptoExpertServer():
             # Make sure requested file exists, and render it
             if os.path.exists(BASE_PATH + "html/" + filename):
                 self.render(BASE_PATH + "html/" + filename)
-            
-        
+
         #
         # Redirects via JSON object for async js
         #
@@ -226,7 +227,7 @@ class CryptoExpertServer():
         def sendMessage(self, message):
             
             # Set header type to JSON
-            self.set_header('Content-Type', 'application/json');
+            self.set_header('Content-Type', 'application/json')
             
             # Write out the message
             self.write(json.dumps({"message": message}))
@@ -241,7 +242,7 @@ class CryptoExpertServer():
         def sendSuccess(self, success):
             
             # Set header type to JSON
-            self.set_header('Content-Type', 'application/json');
+            self.set_header('Content-Type', 'application/json')
             
             # Write out msg
             self.write(json.dumps({"success": success}))
@@ -256,16 +257,14 @@ class CryptoExpertServer():
         def sendError(self, errMessage):
             
             # Set header type to JSON
-            self.set_header('Content-Type', 'application/json');
+            self.set_header('Content-Type', 'application/json')
             
             # Write out the error msg
             self.write(json.dumps({"error": errMessage}))
             return
         
-        
-        
     # 
-    ## TrainerHandler class handles training sessions
+    # TrainerHandler class handles training sessions
     #
     class TrainerHandler(AuthenticatedRequestHandler):
         
@@ -275,12 +274,11 @@ class CryptoExpertServer():
         def constructor(self):
             
             # Define logger
-            self.LOGGER.log("TrainerHandler")
+            self.LOGGER = Logger("TrainerHandler")
             
             # Define trainer class
             self.trainer = DNNTrainer(1.0, "GDAX", "BTC-USD")
-            
-            
+
         #
         # Handles an incoming Training related GET request and returns
         # the requested data in JSON format to the requestor
@@ -303,37 +301,30 @@ class CryptoExpertServer():
             if (username):
                 
                 # Respond to requests for trainer page
-                if (self.request.uri == "/trainer"):
+                if self.request.uri == "/trainer":
                     
                     # Send trainer html file
                     self.sendHTML("trainer.html")
                     
                 # Respond to training init request
-                elif (self.request.uri == "/trainer/train"):
+                elif self.request.uri == "/trainer/train":
                     pass
                     
                 else:
                     
-                    
                     self.LOGGER.log("404:", self.request.uri)
                     self.write("404")
-                    return;
-                    
-            
-    
+                    return
+
     class AccountHandler(AuthenticatedRequestHandler):
-            
-            
+
         # Constructor from AuthenticatedRequestHandler
         def constructor(self):
             
-            # Define logger
-            self.LOGGER = Logger("AccountHandler")
-            
             # Define an account manager
             self.accountManager = AccountManager()
-            
-            
+
+            self.LOGGER = Logger("AccountManager")
             
         # Handles an incoming Account related GET request and returns
         # the requested data in JSON format to the requestor
@@ -342,7 +333,7 @@ class CryptoExpertServer():
         #   clientID: <string> - with id under which token is stored 
         # RETURNS to client:
         #   <JSON data>
-        # 
+        #
         def get(self):
             
             # Log get request
@@ -355,18 +346,17 @@ class CryptoExpertServer():
             valid_app_urls = ["/", "/index.html", "/dashboard", "/models", "/datasets"]
 
             # Make sure username is not None, and was successfully authenticated
-            if (username):
+            if username:
                 
                 # Send app html if url in defined valid app urls
-                if (self.request.uri in valid_app_urls):
+                if self.request.uri in valid_app_urls:
                     
                     # Send index.html file
                     self.sendHTML("../index.html")
                     return
-                
-            
+
                 # Balance requests
-                elif (self.request.uri == "/wallet/details"):
+                elif self.request.uri == "/wallet/details":
                     
                     # Get the account wallet info
                     walletInfo = self.accountManager.getAccountWalletInfo(username)
@@ -378,24 +368,23 @@ class CryptoExpertServer():
                         "name": walletInfo["name"],
                         "txCount": walletInfo["txCount"]
                     }
-                    
-                
+
                     # Send json dump of data
                     self.write(json.dumps(response))
-                    return;
+                    return
                 
                 # Transactions request
-                elif (self.request.uri == "/transactions"):
+                elif self.request.uri == "/transactions":
 
                     # Create wallet and get transactions data
                     accountTransactions = self.accountManager.getAccountTransactions(username)
 
                     # Send json dump of data
                     self.write(json.dumps(accountTransactions))
-                    return;
+                    return
                 
                 # Ticker request
-                elif (self.request.uri == "/ticker/tickers"):
+                elif self.request.uri == "/ticker/tickers":
 
                     # Define currency pairs to send
                     currencyPairs = [
@@ -412,20 +401,19 @@ class CryptoExpertServer():
 
                     # Send JSON dump of latestPrices dict
                     self.write(json.dumps(latestPrices))
-                    return;
+                    return
 
                 # 404: Not found
                 else:
                     self.LOGGER.log("404: {}".format(self.request.uri))
                     self.write("404")
-                    return;
+                    return
                     
             # Unauthorized, redirect to login   
             else:
                 self.redirect("/login")
-                return;
-                
-        
+                return
+
         # Define expected keys
         NEW_TX_EXPECTED_KEYS = ["currency", "baseCurrency", "pairPrice",
                      "baseUSDPrice", "side", "amount", "fee", "exchange"]
@@ -442,19 +430,19 @@ class CryptoExpertServer():
             username = self.authenticateToken()
 
             # If auth successful
-            if (username):
+            if username:
             
                 # If a new tx request
-                if (self.request.uri == "/wallet/submitNewTransaction"):
+                if self.request.uri == "/wallet/submitNewTransaction":
 
                     # Parse body
-                    parsedBody = json.loads(self.request.body.decode("utf-8"));
+                    parsedBody = json.loads(self.request.body.decode("utf-8"))
 
                     # If body is properly parse
-                    if (parsedBody):
+                    if parsedBody:
 
                         # Make sure expected values present
-                        if (Safe.keysInDict(parsedBody, self.NEW_TX_EXPECTED_KEYS)):
+                        if Safe.keysInDict(parsedBody, self.NEW_TX_EXPECTED_KEYS):
 
                             # Create a new transaction for the user
                             self.accountManager.createNewTransaction(username, parsedBody)
@@ -469,8 +457,8 @@ class CryptoExpertServer():
                 elif self.request.uri == "/wallet/csvTxUpload":
                     print("Recieved CSV:")
                     
-                    csvData = self.request.body.decode();
-                    self.accountManager.addCSVTransactions(username, csvData);
+                    csvData = self.request.body.decode()
+                    self.accountManager.addCSVTransactions(username, csvData)
                     self.sendSuccess(True)
                     return
 
@@ -500,7 +488,6 @@ class CryptoExpertServer():
             
             # Define an account manager
             self.accountManager = AccountManager()
-            
         
         # Handle POST requests
         def post(self):
@@ -511,7 +498,7 @@ class CryptoExpertServer():
             print(self.request.body.decode("utf-8"));
             
             # Handle registration requests
-            if (self.request.uri[0:9] == "/register"):
+            if self.request.uri[0:9] == "/register":
                 
                 # Parse the incoming data
                 data = json.loads(self.request.body.decode("utf-8"))
@@ -520,7 +507,7 @@ class CryptoExpertServer():
                 self.LOGGER.log("Recieved register POST request data: {}".format(data))
                 
                 # Make sure all expected keys are specfied in data
-                if (Safe.keysInDict(data, self.EXPECTED_REGISTRATION_KEYS)):
+                if Safe.keysInDict(data, self.EXPECTED_REGISTRATION_KEYS):
                     
                     # Define account data
                     accountData = {
@@ -532,7 +519,7 @@ class CryptoExpertServer():
                     }
                     
                     # Try to create the new account
-                    if (self.accountManager.createNewAccount(accountData)):
+                    if self.accountManager.createNewAccount(accountData):
                 
                         # Define credentials object
                         credentials = {'username': data['username'],
@@ -542,7 +529,7 @@ class CryptoExpertServer():
                         clientID = self.authenticator.registerCredentials(credentials)
                         
                         # Make sure successful
-                        if (clientID):
+                        if clientID:
                             
                             # Redirect to login if successful
                             self.redirectJSON("/login")
@@ -560,16 +547,15 @@ class CryptoExpertServer():
                 # Redirect to register via JSON if registration failed
                 self.writeMessage("All fields are mandatory. Make sure you have them all correctly filled.")
                 return
-                
-                
+
             # Handle login requests
-            elif (self.request.uri[0:6] == "/login"):
+            elif self.request.uri[0:6] == "/login":
                 
                 # Parse incoming request body
                 data = json.loads(self.request.body.decode("utf-8"))
                 
                 # Make sure expected values are present
-                if (Safe.keysInDict(data, ['username', 'password'])):
+                if Safe.keysInDict(data, ['username', 'password']):
                     
                     # Define credentials obj
                     credentials = { 'username': data['username'],
@@ -579,42 +565,39 @@ class CryptoExpertServer():
                     authToken, clientID = self.authenticator.authenticateCredentials(credentials)
                     
                     # Make sure successfully authenticated
-                    if (clientID and authToken):
+                    if clientID and authToken:
                         
                         # Set secure cookies for authentication
                         self.set_secure_cookie("client-id", clientID)
                         self.set_secure_cookie("auth-token", authToken)
                         
                         # Redirect to index page on succesful login
-                        self.redirect("/")
+                        self.redirectJSON("/")
                         return
                         
                 # If login failed, redirect to login with fail msg
                 self.sendMessage("Login failed!")
                 return
-                        
-                    
-                
+
         # Handle GET requests
         def get(self):
             
             self.LOGGER.log("GET: {}".format(self.request.uri))
 
             # Define auth app urls
-            auth_app_urls = ["/login", "/register"];
+            auth_app_urls = ["/login", "/register"]
             
             # Handle login requests
-            if (self.request.uri in auth_app_urls):
+            if self.request.uri in auth_app_urls:
 
                 # Send index.html app page
                 self.render(BASE_PATH + "/index.html")
                 return
-            
-            
-            # Handle log out requests
-            elif (self.request.uri[0:7] == "/logout"):
 
-                print(self.get_secure_cookie("client-id"));
+            # Handle log out requests
+            elif self.request.uri[0:7] == "/logout":
+
+                print(self.get_secure_cookie("client-id"))
                 
                 # Attempt authentication by token
                 if self.authenticateToken():    
@@ -627,15 +610,12 @@ class CryptoExpertServer():
                     self.set_secure_cookie("client-id", "")
 
                 else:
-
                     print("Not authenticated for logout...")
                         
             # Redirect to index page
             self.redirect("/")
             return
-        
-        
-        
+
     #
     # Handle GET requests for unprotected HTTP requests (usually HTML files)
     # For handling files via HTTP requests
@@ -649,11 +629,12 @@ class CryptoExpertServer():
         
             # Define the crypto analytics helper for data
             # self.cryptoAnalytics = CryptoAnalyitics()
+
+            # Define a dataset manager
+            self.datasetManager = DatasetManager()
             
             # Define logger instance
             self.LOGGER = Logger("DataHandler")
-            
-            pass;
         
         #
         # Handler for GET functions to server database data
@@ -666,8 +647,8 @@ class CryptoExpertServer():
             # Authenticate user and get username
             username = self.authenticateToken()
             
-            # If a data based request
-            if (self.request.uri[0:12] == "/data/prices"):
+            # If a data request for prices
+            if self.request.uri[0:12] == "/data/prices":
                 
                 # Get query arguemnt or default to GDAX
                 exchange = self.get_query_argument("exchange", default="GDAX")
@@ -691,15 +672,22 @@ class CryptoExpertServer():
                 self.LOGGER.log("Sent {0} prices and {1} media for interval [{2}] in {3:.2f} seconds.".format(len(prices), len(media), interval, time.time() - endTime))
                 
                 # Define data schema to send as json
-                data = { 'prices': prices,
-                         'media': media }
+                data = {
+                    'prices': prices,
+                    'media': media
+                }
 
                 # Write out to client
                 self.write(json.dumps(data))
                 return
-            
+
+            # Data request for datasets listing
+            elif self.request.uri[0:14] == "/data/datasets":
+
+                # Send dataset summaries from dataset manager
+                self.write(json.dumps(self.datasetManager.getDatasetSummaries()))
+
             else:
-                
                 # Write 404 not found
                 self.write("404")
                 return
@@ -717,6 +705,8 @@ class CryptoExpertServer():
             # Define base path for html files 
             self.BASE_PATH = BASE_PATH
             self.HTML_BASE_PATH = BASE_PATH + "html/"
+
+            self.LOGGER = Logger("HTMLHandler")
         
         #
         # Define get function for handling requests
@@ -740,6 +730,5 @@ class CryptoExpertServer():
                     
             # Else, GET is not recognized
             else:
-                print(str(datetime.datetime.now()) + " - Unrecognized GET:", self.request.uri)
+                self.LOGGER.log("Unrecognized GET: {}".format(self.request.uri))
                 self.write("404")
-                

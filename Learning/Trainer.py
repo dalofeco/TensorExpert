@@ -119,9 +119,9 @@ class DNNTrainer(Trainer):
         
         # Performance metrics
         self.startTime = time.time()
-        self.LOGGER.log("---------------------------------------------------------", True)
-        self.LOGGER.log("-- Starting DNN Training - {0} Epochs - {1} Dataset --".format(epochs, self.name), True)
-        self.LOGGER.log("---------------------------------------------------------", True)
+        self.LOGGER.log("---------------------------------------------------------")
+        self.LOGGER.log("-- Starting DNN Training - {0} Epochs - {1} Dataset --".format(epochs, self.name))
+        self.LOGGER.log("---------------------------------------------------------")
         
         # Define tensorflow session
         with tf.Session() as sess:
@@ -259,7 +259,6 @@ class DNNTrainer(Trainer):
             #plt.ylim([0, 5])
             plt.show()
             
-            
 
     #
     ## Print a summary of the metrics results
@@ -276,20 +275,17 @@ class DNNTrainer(Trainer):
         seconds = int(elapsedTime - (hours * 3600) - (minutes * 60))
         
         # And log them
-        self.LOGGER.log("-----------------------------------------------", True)
-        self.LOGGER.log("------------ DNN Training Results ------------ ", True)
-        self.LOGGER.log("-----------------------------------------------", True)
+        self.LOGGER.log("-----------------------------------------------")
+        self.LOGGER.log("------------ DNN Training Results ------------ ")
+        self.LOGGER.log("-----------------------------------------------")
         self.LOGGER.log("-------- Time Elapsed {0:02d}:{1:02d}:{2:02d} (h/m/s) --------".format(hours, minutes, seconds))
-        self.LOGGER.log("-----------------------------------------------", True)
-        self.LOGGER.log("-- Train Average Accuracy    : {:.3f}%".format(metrics['train_accuracy']*100), True)
-        self.LOGGER.log("-- Train Avg Acc Efficiency  : {:.3f}%".format(metrics['accuracy_efficiency']*100), True)
-        self.LOGGER.log("-- Train Avg Loss (MSE)      : {:.2f}".format(metrics['train_loss']), True)
-        self.LOGGER.log("-- Train Avg Loss Efficiency : {:.3f}%".format(metrics['loss_efficiency']*100), True)
-        self.LOGGER.log("-- Testing Average Accuracy  : {:.3f}%".format(metrics['test_accuracy']*100), True)
-        self.LOGGER.log("-- Testing Avg Loss (MSE)    : {:.2f}".format(metrics['test_loss']), True)
-        self.LOGGER.log("-----------------------------------------------", True)
+        self.LOGGER.log("-----------------------------------------------")
+        self.LOGGER.log("-- Train Average Accuracy    : {:.3f}%".format(metrics['train_accuracy']*100))
+        self.LOGGER.log("-- Train Avg Acc Efficiency  : {:.3f}%".format(metrics['accuracy_efficiency']*100))
+        self.LOGGER.log("-- Train Avg Loss (MSE)      : {:.2f}".format(metrics['train_loss']))
+        self.LOGGER.log("-- Train Avg Loss Efficiency : {:.3f}%".format(metrics['loss_efficiency']*100))
+        self.LOGGER.log("-- Testing Average Accuracy  : {:.3f}%".format(metrics['test_accuracy']*100))
+        self.LOGGER.log("-- Testing Avg Loss (MSE)    : {:.2f}".format(metrics['test_loss']))
+        self.LOGGER.log("-----------------------------------------------")
 
         return
-        
-        
-        

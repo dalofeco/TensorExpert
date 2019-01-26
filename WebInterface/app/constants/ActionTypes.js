@@ -19,3 +19,9 @@ export const UIActionTypes = {
 export const RouterActionTypes = {
     ROUTER_NAVIGATE: 'ROUTER_NAVIGATE',
 };
+
+// Actions for Datasets
+export const DatasetActionTypes = {
+    DATASETS_REFRESH: 'DATASETS_REFRESH',
+    DATASETS_LOADING: 'DATASETS_LOADING',
+};

@@ -8,15 +8,18 @@ data storage and retrieval.
 March 2018
 '''
 
-import hashlib
-import os, sys
+import os
+import sys
 import base64
+import hashlib
 
 from Databases.AuthMongoHelper import AuthMongoHelper
+from utils.Logger import Logger
 from utils import Safe
 
+
 # Authenticator class responsible for all user authentication 
-class Authenticator():
+class Authenticator:
     
     # Define class variable constants
     _USERNAME_MAX_LENGTH = 20
@@ -29,20 +32,21 @@ class Authenticator():
     _EXPECTED_CREDENTIAL_KEYS = ['clientID', 'credentials', 'salt']
     _EXPECTED_TOKEN_KEYS = ['clientID', 'value']
     
-    # Constructor for initalizing an instance of Authenticator
+    # Constructor for initializing an instance of Authenticator
     # Defines the instance authMongoHelper for DB operations
     #
     def __init__(self):
         
         # Define mongo helper for db access
-        self.authMongoHelper = AuthMongoHelper()    
-        
+        self.authMongoHelper = AuthMongoHelper()
+
+        self.LOGGER = Logger("Authenticator")
         
     # Attempts to match the given credentials for the clientID to the existing
     # entry for authentication. Should be called for logging into the system.  
     #
     # PARAMETERS:
-    #   rawCredentials: {'username': 'usernome', 'password': 'passward'}
+    #   rawCredentials: {'username': 'username', 'password': 'password'}
     # RETURNS: (tuple)
     #   ( authToken: <string/byte string> - holding token value
     #     clientID: <string> - holding client ID )
@@ -52,12 +56,9 @@ class Authenticator():
         
         authToken = None
         clientID = None
-        
-        # Initialize None auth token
-        authorizedClient = None
-            
+
         # Make sure all expected keys are in credentials
-        if (Safe.keysInDict(rawCredentials, ['username', 'password'])):
+        if Safe.keysInDict(rawCredentials, ['username', 'password']):
 
             # Get the username
             username = rawCredentials['username']
@@ -66,20 +67,20 @@ class Authenticator():
             credentials = self.authMongoHelper.getDataForUsername(username)
 
             # Make sure credentials entry was returned
-            if (credentials):
+            if credentials:
 
                 # Make sure credentials has all expected values
                 if not (Safe.keysInDict(credentials, self._EXPECTED_CREDENTIAL_KEYS)):
-                    raise Exception("authenticateCredentials(): Credentials loaded from mongo helper does not have all expected keys!")
-
+                    self.LOGGER.logError("Credentials loaded from mongo helper does not have all expected keys!")
+                    raise Exception("Credentials loaded from mongo helper does not have all expected keys!")
 
                 # Hash the supplied password with the stored salt
                 suppliedHash = self._hashCredentials(rawCredentials['password'], credentials['salt'])
 
                 # Make sure hashes match
-                if (suppliedHash['hash'] == credentials['credentials']):
+                if suppliedHash['hash'] == credentials['credentials']:
 
-                    # Get clinentID
+                    # Get clientID
                     clientID = credentials['clientID']
 
                     # Generate auth token and store for returning
@@ -90,9 +91,8 @@ class Authenticator():
             else:
                 print("User is not registered. Username not found.")
                 
-        return (authToken, clientID)
-    
-    
+        return authToken, clientID
+
     # Attempts to match the given authToken for the clientID to the existing
     # entry for authentication. Should be called to authenticate requests.
     #
@@ -104,7 +104,7 @@ class Authenticator():
     #
     def authenticateToken(self, authToken, clientID):
     
-        # Initialize authenticated state to faalse
+        # Initialize authenticated state to false
         authenticated = False
     
         # Make sure token is expected length
@@ -114,17 +114,16 @@ class Authenticator():
             clientData = self.authMongoHelper.getDataForClientID(clientID)
 
             # Make sure all expected values are present
-            if (Safe.keysInDict(clientData, ['token', 'username'])):
+            if Safe.keysInDict(clientData, ['token', 'username']):
 
                 # Get the token stored from client data
                 storedToken = clientData['token']
 
                 # Compare tokens 
-                if (storedToken == authToken):
+                if storedToken == authToken:
 
                     # Mark as authenticated
                     authenticated = clientData['username']
-
 
         # Debugging: Token length mismatch
         else:
@@ -132,8 +131,7 @@ class Authenticator():
             
         # Returns authenticated username
         return authenticated
-    
-    
+
     # Deauthenticates a token by removing it from database
     #
     # PARAMETERS:
@@ -143,8 +141,7 @@ class Authenticator():
         
         # Unregister the token on the database
         self.authMongoHelper.unregisterAuthToken(clientID)
-        
-                        
+
     # Registers new credentials to the database, storing them securely 
     # password cryptographic hash functions. (NEW ENTRIES ONLY)
     #
@@ -159,7 +156,6 @@ class Authenticator():
         # Make sure all expected values for credentials are present
         if not (Safe.keysInDict(credentials, ['username', 'password'])):
             raise Exception("Credentials does not contain necessary info.")
-            sys.exit()
         
         # Hash credentials
         hashedCredentials = self._hashCredentials(credentials['password'])
@@ -180,7 +176,6 @@ class Authenticator():
         self.authMongoHelper.registerCredentials(fullCredentials)
         
         return clientID
-        
     
     # Unregisters credentials from the database and deletes entries (DELETE)
     #
@@ -193,7 +188,6 @@ class Authenticator():
         
         # Register the new set of credentials to clientID
         return self.authMongoHelper.unregisterCredentials(clientID)
-
         
     # Updates credentials for existing client to the database, storing them
     # securely using password cryptographic hash functions. (OVERWRITE) 
@@ -205,17 +199,14 @@ class Authenticator():
     def updateCredentials(self, credentials, oldCredentials):
         
         if not (Safe.keysInDict(credentials, ['username', 'password'])):
+            self.LOGGER.logError("Credentials does not contain necessary info.")
             raise Exception("Credentials does not contain necessary info.")
-            sys.exit()
-            
-        
+
         # Hash credentials
         hashedCredentials = self._hashCredentials(credentials['password'])
         
         # Get user ID from supplied credentials
         userID = credentials['username']
-    
-    
     
     # Generates an auth token for the supplied clientID 
     # and registers it to the database associating the clientID
@@ -234,20 +225,21 @@ class Authenticator():
         self.authMongoHelper.registerAuthToken(tokenValue, clientID)
 
         return tokenValue
-        
-    
     
     # Provides a secure cryptographic hashing of user credentials
     # by using the built-in hashlib.pbkdf2_hmac function on the
     # password and the provided/generated salt.
     #
     # PARAMETERS:
-    #   credentials: {'username': usernome, 'password': passward}
+    #   credentials: {'username': username, 'password': password}
     #   salt: 64 byte optional salt value (only specify when validating)
     # RETURNS:
     #   hashedCredentials: { 'hash': <hash>, 'salt': <salt> }
     #
     def _hashCredentials(self, credentials, salt=None):
+
+        # Initialize return value to None
+        hashedCredentials = None
         
         # Make sure credentials is string as expected
         if isinstance(credentials, str):
@@ -268,11 +260,9 @@ class Authenticator():
             hashedCredentials = {
                 "hash": credentialsHash,
                 "salt": salt
-            }    
-        
+            }
         
         return hashedCredentials
-        
         
     # Generates a new, unique client ID and returns it
     #

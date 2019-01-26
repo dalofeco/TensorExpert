@@ -14,7 +14,7 @@ class Logger:
     def __init__(self, tag, console=True):
     
         # Save the tag, must be a string
-        if (isinstance(tag, str)):
+        if isinstance(tag, str):
             self._TAG = tag
         else:
             self._TAG = "LOGGER"

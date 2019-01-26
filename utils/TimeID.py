@@ -1,4 +1,6 @@
-import time, datetime
+
+
+import datetime
 from utils import Safe
 
 # Expected value definitions
@@ -35,7 +37,6 @@ def getTimeID(self, time=None, seconds=False):
 
     return timeID
 
-
 # Returns time values as integers in dictionary form
 #
 # PARAMETERS:
@@ -65,7 +66,6 @@ def getTimeDict(self, time=None):
     timeDict['second'] = int(currentDate.strftime("%S"))
 
     return timeDict
-
 
 # Returns the time dictionary for a timeID
 #
@@ -117,7 +117,6 @@ def getTimeDictFromID(self, timeID, seconds=False):
 
 
     return timeDict
-
 
 # Gets the timestamp from the timeDict
 #
