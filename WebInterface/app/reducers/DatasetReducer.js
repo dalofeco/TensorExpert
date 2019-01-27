@@ -1,7 +1,9 @@
 import {DatasetActionTypes} from "../constants/ActionTypes";
 
 const initialState = {
-    details: {},
+    datasets: [],
+    dataset: null,
+    loading: false,
 };
 
 const DatasetReducer = (state = initialState, action) => {
@@ -21,6 +23,13 @@ const DatasetReducer = (state = initialState, action) => {
             return {
                 ...state,
                 loading: action.loading,
+            };
+
+        // Action to change loading state of UI
+        case DatasetActionTypes.DATASET_SELECT:
+            return {
+                ...state,
+                dataset: action.dataset,
             };
 
         default:

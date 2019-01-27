@@ -1,47 +1,72 @@
 import React, {Component} from 'react';
 import Footer from '../components/Footer';
-import {connect} from 'react-redux'
 import {
+    Button,
     Container, Divider, Grid,
     Header, Image, List, Segment
 } from "semantic-ui-react";
-import DatasetCard from "../components/DatasetCard";
 
-class DatasetContainer extends Component {
+import { VictoryLine, VictoryChart, VictoryTheme } from 'victory';
+
+import PropTypes from "prop-types";
+
+
+class DatasetDetails extends Component {
+
+    processDataset = (dataset) => {
+
+        const { data } = dataset;
+        let processedData = [];
+
+        for (let i = 0; i < data.length; i++) {
+            processedData.push({
+                time: new Date(data[i]['time'] * 1000),
+                price: data[i]['price'],
+            });
+        }
+
+        return processedData;
+
+    };
 
     // Renders the container
     render = () => {
 
-        const { Layout } = this.props;
+        const { dataset, goBack } = this.props;
+
+        const data = this.processDataset(dataset);
 
         return (
 
             <Container style={{marginTop: '6em', paddingLeft: '6em'}}>
 
-                <Layout>
+                <Header>{dataset.name}</Header>
 
-                </Layout>
+                <VictoryChart theme={VictoryTheme.material} scale={{ x: "time" }}>
+                    <VictoryLine data={data} x="time" y="price"/>
+                </VictoryChart>
+
+                <Button onClick={goBack}>Go Back</Button>
 
             </Container>
         );
     }
 }
 
-
-// Maps the AuthPage's state to properties
-const mapStateToProps = state => {
-    return {
-        "authenticated": state.auth.authenticated,
-        "datasets": state.datasets.datasets,
-    }
+DatasetDetails.propTypes = {
+    dataset: PropTypes.objectOf(
+        PropTypes.shape({
+            name: PropTypes.string,
+            author: PropTypes.string,
+            description: PropTypes.string,
+            date: PropTypes.string,
+            vars: PropTypes.arrayOf(PropTypes.string),
+            id: PropTypes.string,
+            size: PropTypes.string,
+            data: PropTypes.object,
+        })
+    ).isRequired,
+    goBack: PropTypes.func.isRequired,
 };
 
-// Maps the dispatcher wrapper methods to properties
-const mapDispatchToProps = dispatch => {
-    return {}
-};
-
-export default connect(
-    mapStateToProps,
-    mapDispatchToProps
-)(DatasetContainer);
+export default DatasetDetails;

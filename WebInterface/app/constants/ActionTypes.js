@@ -24,4 +24,5 @@ export const RouterActionTypes = {
 export const DatasetActionTypes = {
     DATASETS_REFRESH: 'DATASETS_REFRESH',
     DATASETS_LOADING: 'DATASETS_LOADING',
+    DATASET_SELECT: 'DATASET_SELECT'
 };

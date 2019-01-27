@@ -34,7 +34,6 @@ class CryptoAnalytics:
         self.cryptoMongoHelper = CryptoMongoHelper(exchange)
         self.mediaMongoHelper = MediaMongoHelper()
         
-        
     # Get prices for defined currency pair and exchange in defined interval
     # 
     # PARAMETERS:
@@ -60,8 +59,6 @@ class CryptoAnalytics:
                     prices.append(priceEntry)
                 
         return prices
-    
-    
     
     # Gets price data for defined interval, currencyPair and exchange
     #
@@ -110,8 +107,6 @@ class CryptoAnalytics:
             
         # Finally, return
         return prices
-    
-            
         
     # Get media entries in defined interval
     # 
@@ -137,8 +132,7 @@ class CryptoAnalytics:
                     media.append(entry)
                 
         return media
-    
-    
+
     # Gets media data for defined time interval
     #
     # PARAMETERS:
@@ -173,16 +167,13 @@ class CryptoAnalytics:
         for entry in mediaEntries:
     
             # Only add a media entry every defined interval
-            if (counter % interval == 0):
+            if counter % interval == 0:
 
                 # Append the media entry to list
                 media.append(entry)
                 
             # Increment counter
-            counter += 1;
-            
-            
+            counter += 1
+
         # Finally, return
         return media
-        
-    

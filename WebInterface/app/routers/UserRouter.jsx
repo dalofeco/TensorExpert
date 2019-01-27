@@ -3,17 +3,19 @@ import {
     BrowserRouter as Router, Redirect,
     Route, Switch
 } from "react-router-dom";
+import { Segment, Sidebar } from "semantic-ui-react";
+import { connect } from "react-redux";
 
 import AuthPage from "../containers/AuthPage";
-import DatasetsContainer from "../components/DatasetCards";
+import DatasetsContainer from "../containers/DatasetsContainer";
 import ModelsContainer from "../containers/ModelCards";
 import Navbar from "../containers/Navbar";
 import NavSidebar from "../containers/NavSidebar";
 import Dashboard from "../containers/Dashboard";
-import {Sidebar} from "semantic-ui-react";
-import {Segment} from "semantic-ui-react";
 
-class GuestRouter extends Component {
+import { LogoutAction } from "../actions/AuthActions";
+
+class UserRouter extends Component {
 
     // Code runs when component mounts
     componentDidMount = () => {
@@ -22,6 +24,8 @@ class GuestRouter extends Component {
 
     // Rendering method called by state change
     render = () => {
+
+        const { dispatchLogoutAction } = this.props;
 
         return (
             <Router>
@@ -32,6 +36,7 @@ class GuestRouter extends Component {
                         <Sidebar.Pusher>
                             <Segment>
                                 <div style={{top: '6em', overflowY: 'hidden'}}>
+
                                     <Switch>
                                         <Route exact path="/"
                                                component={Dashboard}
@@ -49,9 +54,11 @@ class GuestRouter extends Component {
                                                component={DatasetsContainer}
                                         />
 
-                                        <Route exact path="/login"
-                                               component={Dashboard}
+                                        <Route exact path="/logout"
+                                               component={() => (<AuthPage logout={true}/>)}
                                         />
+
+                                        <Redirect to="/" from="/login"/>
 
                                     </Switch>
                                 </div>
@@ -65,6 +72,23 @@ class GuestRouter extends Component {
 }
 
 // Define required properties for rendering app router
-GuestRouter.propTypes = {};
+UserRouter.propTypes = {};
 
-export default GuestRouter;
+// Maps the AuthPage's state to properties
+const mapStateToProps = state => {
+    return {
+        "authenticated": state.auth.authenticated,
+    }
+};
+
+// Maps the dispatcher wrapper methods to properties
+const mapDispatchToProps = dispatch => {
+    return {
+        dispatchLogoutAction: () => dispatch(LogoutAction())
+    }
+};
+
+export default connect(
+    mapStateToProps,
+    mapDispatchToProps
+)(UserRouter);

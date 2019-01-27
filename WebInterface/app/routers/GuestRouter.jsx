@@ -9,6 +9,8 @@ import ModelsContainer from "../containers/ModelCards";
 import Navbar from "../containers/Navbar";
 import NavSidebar from "../containers/NavSidebar";
 import { Sidebar, Segment } from "semantic-ui-react";
+import {LoadCookieAction} from "../actions/AuthActions";
+import { connect } from "react-redux";
 
 class GuestRouter extends Component {
 
@@ -20,6 +22,8 @@ class GuestRouter extends Component {
     // Rendering method called by state change
     render = () => {
 
+    const { authenticated } = this.props;
+
         return (
             <Router>
                 <div style={{top: '6em', overflowY: 'hidden'}}>
@@ -30,9 +34,6 @@ class GuestRouter extends Component {
                             <Segment>
                                 <div style={{top: '6em', overflowY: 'hidden'}}>
                                     <Switch>
-                                        <Route exact path="/"
-                                               component={AuthPage}
-                                        />
 
                                         <Route exact path="/login"
                                                component={AuthPage}
@@ -42,7 +43,8 @@ class GuestRouter extends Component {
                                                component={ModelsContainer}
                                         />
 
-                                        <Redirect to='/login'/>
+                                        <Redirect to="/login" from="*"/>
+
 
                                     </Switch>
                                 </div>
@@ -58,4 +60,20 @@ class GuestRouter extends Component {
 // Define required properties for rendering app router
 GuestRouter.propTypes = {};
 
-export default GuestRouter;
+
+// Maps the AuthPage's state to properties
+const mapStateToProps = state => {
+    return {
+        "authenticated": state.auth.authenticated,
+    }
+};
+
+// Maps the dispatcher wrapper methods to properties
+const mapDispatchToProps = dispatch => {
+    return {}
+};
+
+export default connect(
+    mapStateToProps,
+    mapDispatchToProps
+)(GuestRouter);

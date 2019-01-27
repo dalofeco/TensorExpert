@@ -597,23 +597,25 @@ class CryptoExpertServer:
             # Handle log out requests
             elif self.request.uri[0:7] == "/logout":
 
-                print(self.get_secure_cookie("client-id"))
-                
                 # Attempt authentication by token
-                if self.authenticateToken():    
+                if self.authenticateToken():
 
-                    # Deauth token for future use
-                    self.authenticator.deauthToken(self.get_secure_cookie("client-id"))
+                    client_id = self.get_secure_cookie("client-id")
 
-                    # Clear user cookie
-                    self.set_secure_cookie("auth-token", "")
-                    self.set_secure_cookie("client-id", "")
+                    if client_id:
+
+                        # Deauth token for future use
+                        self.authenticator.deauthToken(client_id.decode())
 
                 else:
                     print("Not authenticated for logout...")
+
+                # Clear user cookie
+                self.clear_cookie("auth-token")
+                self.clear_cookie("client-id")
                         
             # Redirect to index page
-            self.redirect("/")
+            self.redirectJSON("/")
             return
 
     #

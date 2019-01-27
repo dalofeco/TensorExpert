@@ -16,6 +16,13 @@ export const RefreshDatasetsAction = (datasets) => {
     };
 };
 
+export const DatasetSelectAction = (dataset) => {
+    return {
+        type: DatasetActionTypes.DATASET_SELECT,
+        dataset,
+    };
+};
+
 
 // Refresh databases 'thunk' Action
 export const RefreshDatasets = () => {
@@ -51,8 +58,6 @@ export const RefreshDatasets = () => {
 
             // Parse the response and redirect if needed
         }).then((datasets) => {
-
-            console.log(datasets);
 
             // If url is specified
             if ( datasets )

@@ -5,6 +5,7 @@ import {connect} from "react-redux";
 
 import {RouterNavigateAction} from "../actions/RouterActions";
 import {ShowSidebarAction} from "../actions/UIActions";
+import {LogoutAction} from "../actions/AuthActions";
 
 import '../styles/Navbar.scss';
 
@@ -20,6 +21,8 @@ class Navbar extends Component {
 
     // Render component
     render() {
+
+        const { dispatchLogoutAction } = this.props;
 
         return (
             <Menu fixed='top' inverted>
@@ -54,7 +57,7 @@ class Navbar extends Component {
                                     <i className='user icon'/>
                                     <span className='text'>My Account</span>
                                 </Dropdown.Item>
-                                <Dropdown.Item>
+                                <Dropdown.Item onClick={() => dispatchLogoutAction()}>
                                     <i className='lock icon'/>
                                     <span className='text'>Logout</span>
                                 </Dropdown.Item>
@@ -85,7 +88,7 @@ class Navbar extends Component {
 // Define required properties
 Navbar.propTypes = {
     authenticated: PropTypes.bool.isRequired,
-}
+};
 
 
 // Maps the state to properties
@@ -94,13 +97,14 @@ const mapStateToProps = state => {
         "authenticated": state.auth.authenticated,
         "sidebarVisible": state.ui.sidebar.visible,
     }
-}
+};
 
 // Maps the dispatcher wrapper methods to properties
 const mapDispatchToProps = dispatch => {
     return {
         dispatchSidebar: () => dispatch(ShowSidebarAction(null)),
         dispatchRouter: (location) => dispatch(RouterNavigateAction(location)),
+        dispatchLogoutAction: () => dispatch(LogoutAction()),
     }
 }
 

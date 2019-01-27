@@ -8,7 +8,6 @@ export const LoadCookieAction = () => {
 
     return (dispatch) => {
         const cookie = getCookie('client-id');
-        console.log(cookie);
         if (cookie)
             dispatch(AuthStateChange(true));
         else
@@ -33,6 +32,7 @@ export const LoginAction = (credentials) => {
             credentials: 'same-origin',
             mode: 'same-origin',
             referrer: "no-referrer",
+            redirect: "follow",
             headers: {
                 "Content-Type": "application/json"
             },
@@ -79,6 +79,62 @@ export const LoginAction = (credentials) => {
     }
 };
 
+// Logout 'thunk' Action
+export const LogoutAction = () => {
+
+    return (dispatch) => {
+
+        // Show loading animation
+        dispatch(AuthLoadingAction(true));
+
+        // Define request options
+        const url = "/logout";
+        const options = {
+            method: "GET",
+            credentials: 'same-origin',
+            mode: 'same-origin',
+            referrer: "no-referrer",
+        };
+
+        // Fetch url and handle response
+        fetch(url, options).then((response) => {
+
+            // If error in response, throw with msg for handler
+            if (!response.ok) {
+                console.log(response);
+                throw Error(response.statusText);
+            }
+
+            return response.json();
+
+
+            // Parse the response and redirect if needed
+        }).then((response) => {
+
+            // Parse JSON response into expected values
+            const { redirect_url: redirectURL } = response;
+            console.log(response);
+
+            // If url is specified
+            if ( redirectURL )
+
+            // Logout true
+            dispatch(AuthStateChange(false));
+        })
+
+        // Catch errors with global error display action
+            .catch((msg) => {
+                console.log(msg);
+
+                // And display error message
+                dispatch(DisplayErrorAction(true, msg));
+
+                throw Error(msg);
+
+                // Dispatch loading action to stop loading
+            }).then(() => dispatch(AuthLoadingAction(false)));
+    }
+};
 
 export const AuthStateChange = (authenticated) => {
     return {
