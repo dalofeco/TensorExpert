@@ -6,10 +6,12 @@ import {
     Header, Image, List, Segment
 } from "semantic-ui-react";
 
-import { VictoryLine, VictoryChart, VictoryTheme } from 'victory';
+import { VictoryAxis, VictoryLine, VictoryChart, VictoryCursorContainer, VictoryTheme } from 'victory';
 
 import PropTypes from "prop-types";
 
+
+// import '../styles/DatasetDetails.scss'
 
 class DatasetDetails extends Component {
 
@@ -38,12 +40,42 @@ class DatasetDetails extends Component {
 
         return (
 
-            <Container style={{marginTop: '6em', paddingLeft: '6em'}}>
+            <Container>
 
-                <Header>{dataset.name}</Header>
+                <Header id="ChartHeader">{dataset.name}</Header>
 
-                <VictoryChart theme={VictoryTheme.material} scale={{ x: "time" }}>
-                    <VictoryLine data={data} x="time" y="price"/>
+                <VictoryChart id="VictoryChart"
+                              scale={{ x: "time" }}
+                              style={{
+                                  data: { stroke: "2px #c43a31" },
+                                  parent: { border: "1px solid #ccc"},
+                              }}
+                              containerComponent={
+                                  <VictoryCursorContainer
+                                      cursorLabel={(d) => [d.x.toString(), d.y]}
+                                  />
+                              }
+                >
+                    <VictoryAxis label="Time" style={
+                        {
+                            axisLabel: { fontSize: 10, marginTop: '1em', },
+                            tickLabels: { fontSize: 8 },
+                        }
+                    }/>
+                    <VictoryAxis dependentAxis domain={[3548, 3551]} label="Price"
+                                 style={{
+                                     axisLabel: { fontSize: 10, paddingRight: '3em' },
+                                     tickLabels: { fontSize: 8 },
+                                 }
+                    }/>
+                    <VictoryLine interpolation="natural"
+                                 data={data}
+                                 x="time"
+                                 y="price"
+                                 style={{
+                                     data: { stroke: "#c43a31", strokeWidth: 1 },
+                                 }}
+                    />
                 </VictoryChart>
 
                 <Button onClick={goBack}>Go Back</Button>

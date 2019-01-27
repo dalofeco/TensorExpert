@@ -1,0 +1,17 @@
+#ChartHeader {
+  font-size: large;
+}
+
+#VictoryChart {
+  width: 100%;
+}
+
+.VictoryLine {
+  data {
+    stroke: #c43a31;
+  };
+
+  parent {
+    border: 1px solid #ccc;
+  }
+}
