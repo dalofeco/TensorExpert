@@ -22,6 +22,9 @@ class Agent(abc.ABC):
         # Active is false
         self.active = False
 
+        # Define status
+        self.status = "Active"
+
         # Define a logger
         self.LOGGER = Logger("Agent")
 

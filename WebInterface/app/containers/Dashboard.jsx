@@ -5,25 +5,39 @@ import {
     Header, Image, List, Segment
 } from "semantic-ui-react";
 
+import AgentStatus from "../components/AgentStatus";
+import {FetchStatusAction} from "../actions/AgentActions";
+
 class Dashboard extends Component {
+
+    componentDidMount() {
+
+        const {dispatchFetchStatus} = this.props;
+        dispatchFetchStatus();
+
+    }
 
     // Renders the container
     render() {
+
+        const {agentStatus} = this.props;
+
         return (
-
             <div>
-                <Container text style={{marginTop: '6em'}}>
-                    <Header as='h1'>Dashboard</Header>
-                    <p>This is a basic fixed menu template using fixed size containers.</p>
-                    <p>
-                        A text container is used for the main container, which is useful for single column layouts.
-                    </p>
+                <Container center algined grid style={{marginTop: '6em'}}>
 
-                    <p>Status for CryptoExpert Services
-                    </p>
-
+                    <Container text style={{marginTop: '1em'}}>
+                        <Header as='h1'>Dashboard</Header>
+                        <p>This is a basic fixed menu template using fixed size containers.</p>
+                        <p>
+                            A text container is used for the main container, which is useful for single column layouts.
+                        </p>
+                    </Container>
+                    <div style={{marginTop: '2em'}}>
+                        <Header as='h2'>Agent Status</Header>
+                        <AgentStatus status={agentStatus}/>
+                    </div>
                 </Container>
-
                 <Segment inverted vertical style={{margin: '5em 0em 0em', padding: '5em 0em'}}>
                     <Container textAlign='center'>
                         <Grid divided inverted stackable>
@@ -94,12 +108,15 @@ const mapStateToProps = state => {
     return {
         "authenticated": state.auth.authenticated,
         "sidebar": state.ui.sidebar,
+        "agentStatus": state.agents.status,
     }
 };
 
 // Maps the dispatcher wrapper methods to properties
 const mapDispatchToProps = dispatch => {
-    return {}
+    return {
+        dispatchFetchStatus: () => dispatch(FetchStatusAction())
+    }
 };
 
 export default connect(

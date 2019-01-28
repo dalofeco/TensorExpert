@@ -16,6 +16,7 @@ import time
 import datetime
 import tornado
 from tornado.web import RequestHandler
+from tornado import httpclient
 
 
 from Constants import CurrencyPairs
@@ -27,10 +28,7 @@ from Learning.Trainer import DNNTrainer
 from utils.Logger import Logger
 from utils import Safe
 
-
-# Define server base path
 BASE_PATH = os.getcwd() + "/WebInterface/"
-
 
 # ----------------------------------------------------------- #
 #                     CryptoExpertServer                      #
@@ -44,6 +42,8 @@ class CryptoExpertServer:
         
         # Class variables definitions
         self.PORT = port
+
+        # Define server base path
         self.BASE_PATH = BASE_PATH
 
         # Define the paths for static files
@@ -58,7 +58,7 @@ class CryptoExpertServer:
         
         try:
             # Open the cookie secret file
-            with open(BASE_PATH + "secure/cookie-secret.json") as secretFile:
+            with open(self.BASE_PATH + "secure/cookie-secret.json") as secretFile:
 
                 # Load the cookie secret onto a variable
                 secret = json.loads(secretFile.read())['cookie-secret']
@@ -109,6 +109,9 @@ class CryptoExpertServer:
                     # Chart data authenticated endpoints
                     (r'/data/prices', CryptoExpertServer.DataHandler),
                     (r'/data/datasets', CryptoExpertServer.DataHandler),
+
+                    # Agent status
+                    (r'/agents/status', CryptoExpertServer.AgentHandler),
 
 
 
@@ -623,39 +626,39 @@ class CryptoExpertServer:
     # For handling files via HTTP requests
     #
     class DataHandler(AuthenticatedRequestHandler):
-        
+
         #
         # Constructor from AuthenticatedRequestHandler
         #
         def constructor(self):
-        
+
             # Define the crypto analytics helper for data
             # self.cryptoAnalytics = CryptoAnalyitics()
 
             # Define a dataset manager
             self.datasetManager = DatasetManager()
-            
+
             # Define logger instance
             self.LOGGER = Logger("DataHandler")
-        
+
         #
         # Handler for GET functions to server database data
         #
         def get(self):
-            
+
             # LOGGING
             self.LOGGER.log("DataHandler GET: {}".format(self.request.uri))
-            
+
             # Authenticate user and get username
             username = self.authenticateToken()
-            
+
             # If a data request for prices
             if self.request.uri[0:12] == "/data/prices":
-                
+
                 # Get query arguemnt or default to GDAX
                 exchange = self.get_query_argument("exchange", default="GDAX")
                 currencyPair = self.get_query_argument("currencyPair", default="BTC-USD")
-                    
+
                 # Define start/end times to last 12 hrs
                 endTime = time.time()
                 startTime = endTime - (60 * 60 * 12)
@@ -672,7 +675,7 @@ class CryptoExpertServer:
 
                 # Log prices sent
                 self.LOGGER.log("Sent {0} prices and {1} media for interval [{2}] in {3:.2f} seconds.".format(len(prices), len(media), interval, time.time() - endTime))
-                
+
                 # Define data schema to send as json
                 data = {
                     'prices': prices,
@@ -693,6 +696,67 @@ class CryptoExpertServer:
                 # Write 404 not found
                 self.write("404")
                 return
+
+    #
+    # Handle GET requests for unprotected HTTP requests (usually HTML files)
+    # For handling files via HTTP requests
+    #
+    class AgentHandler(AuthenticatedRequestHandler):
+
+        #
+        # Constructor from AuthenticatedRequestHandler
+        #
+        def constructor(self):
+
+            # Define logger instance
+            self.LOGGER = Logger("AgentHandler")
+
+            # Define URL for agent status queries
+            self.STATUS_URL = "http://127.0.0.1:8726/status"
+
+        #
+        # Handler for GET functions to server database data
+        #
+        async def get(self):
+
+            # LOGGING
+            self.LOGGER.log("DataHandler GET: {}".format(self.request.uri))
+
+            # Authenticate user and get username
+            # username = self.authenticateToken()
+
+            # If a data request for prices
+            if self.request.uri[0:14] == "/agents/status":
+
+                print('in')
+
+                httpClient = httpclient.AsyncHTTPClient()
+
+                try:
+
+                    response = await httpClient.fetch(self.STATUS_URL)
+                    status = response.body
+
+                    print(response)
+
+                    if response.code == 200 and status:
+                        self.write(status)
+                    else:
+                        self.send_error(503)
+
+                except httpclient.HTTPError as e:
+                    self.send_error(503)
+                    print("HTTP Error: " + str(e))
+
+                except Exception as e:
+                    self.send_error(500)
+                    print("Error: " + str(e))
+
+                finally:
+                    httpClient.close()
+
+
+
 
     #
     # RequestHandler class that handles HTML file requests

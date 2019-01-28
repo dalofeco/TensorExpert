@@ -26,3 +26,9 @@ export const DatasetActionTypes = {
     DATASETS_LOADING: 'DATASETS_LOADING',
     DATASET_SELECT: 'DATASET_SELECT'
 };
+
+// Actions for Agents
+export const AgentActionTypes = {
+    STATUS_CHANGE: 'STATUS_CHANGE',
+    STATUS_LOADING: 'STATUS_LOADING',
+};

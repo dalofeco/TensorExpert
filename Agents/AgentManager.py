@@ -5,6 +5,7 @@ from Constants.Exchanges import Exchanges
 from Constants.MediaSources import MediaSources
 from utils.Logger import Logger
 from utils import Safe
+from threading import Thread
 import asyncio
 import time
 
@@ -73,9 +74,6 @@ class AgentManager:
             # And create an async task for starting agent
             tasks.append(asyncio.ensure_future(agent.start()))
 
-        # Gets event loop and runs infinitely 
-        loop = asyncio.get_event_loop()
-        loop.run_until_complete(asyncio.gather(*tasks))
 
     #
     # Stops all agents
@@ -90,18 +88,23 @@ class AgentManager:
     #   Parameters:
     #       exchange: <string> - exchange for which agent to get status of
     #   Returns:
-    #       active: <boolean> - True if agent is active
+    #       agentStatus: {
+    #           name: { status: <string>, active: <boolean }
+    #        }
     #
-    def getAgentStatus(self, exchange):
+    def getAgentStatus(self):
         
         # Assume false
-        active = False
+        agentStatus = {}
         
         # Make sure exchange present in agents
-        if exchange in self.agents.keys():
+        for name, agent in self.agents.items():
         
             # Check if agent is active
-            active = self.agents[exchange].active
+            agentStatus[name] = {
+                'status': agent.status,
+                'active': agent.active,
+            }
 
-        return active
+        return agentStatus
 
