@@ -9,10 +9,7 @@ starting the AgentManager. UI is started separately for now.
 import tornado
 from tornado.web import RequestHandler
 import asyncio
-import sys
 import os
-import keyboard
-import time
 import json
 
 
@@ -20,7 +17,6 @@ from Agents.AgentManager import AgentManager
 from Constants.Exchanges import Exchanges
 from Constants.MediaSources import MediaSources
 from utils.Logger import Logger
-from threading import Thread
 
 
 class AgentManagerServer:
