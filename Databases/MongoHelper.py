@@ -8,7 +8,8 @@ The MongoHelper file provides a base class declaration for MongoHelper Database 
 import datetime
 from pymongo import MongoClient
 
-class MongoHelper():
+
+class MongoHelper:
 
     # Define the URL and PORT for the MongoDB server
     _MONGO_HOST = '127.0.0.1'
@@ -22,10 +23,9 @@ class MongoHelper():
         self.db = self.client[dbName]
         
         # Only load collection if it's name is specified (optional)
-        if (collectionName):
+        if collectionName:
             self.collection = self.db[collectionName]
-    
-    
+
     # Expected value definitions
     _EXPECTED_TIME_DICT_VALUES = ["year", "month", "day", "hour", "minutes", "seconds"]
 

@@ -87,9 +87,9 @@ class Authenticator:
                     authToken = self._generateAuthToken(credentials['clientID'])
                 
                 else:
-                    print("Invalid login!")
+                    self.LOGGER.log("Invalid login!")
             else:
-                print("User is not registered. Username not found.")
+                self.LOGGER.log("User is not registered. Username not found.")
                 
         return authToken, clientID
 
@@ -107,14 +107,14 @@ class Authenticator:
         # Initialize authenticated state to false
         authenticated = False
     
-        # Make sure token is expected length
-        if len(authToken) == self._AUTH_TOKEN_LENGTH:
+        # Make sure non null and token is expected length
+        if authToken and clientID and len(authToken) == self._AUTH_TOKEN_LENGTH:
 
             # Fetch data for client ID
             clientData = self.authMongoHelper.getDataForClientID(clientID)
 
             # Make sure all expected values are present
-            if Safe.keysInDict(clientData, ['token', 'username']):
+            if clientData and Safe.keysInDict(clientData, ['token', 'username']):
 
                 # Get the token stored from client data
                 storedToken = clientData['token']
@@ -125,9 +125,13 @@ class Authenticator:
                     # Mark as authenticated
                     authenticated = clientData['username']
 
+            # Invalid client id
+            else:
+                self.LOGGER.log("authenticateToken(): Invalid client id supplied.")
+
         # Debugging: Token length mismatch
         else:
-            print("authenticateToken(): Token length mismatch!")
+            self.LOGGER.log("authenticateToken(): Token length mismatch!")
             
         # Returns authenticated username
         return authenticated

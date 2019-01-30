@@ -2,8 +2,8 @@ import React, {Component} from "react";
 import {Container, Dropdown, Grid, Header, Image, Menu, Segment} from "semantic-ui-react";
 import PropTypes from "prop-types";
 import {connect} from "react-redux";
+import {withRouter} from "react-router-dom";
 
-import {RouterNavigateAction} from "../actions/RouterActions";
 import {ShowSidebarAction} from "../actions/UIActions";
 import {LogoutAction} from "../actions/AuthActions";
 
@@ -47,7 +47,6 @@ class Navbar extends Component {
                         <Dropdown fluid item simple text='My Account'>
                             <Dropdown.Menu id="NavbarAccountDropdown">
 
-
                                 <Dropdown.Divider/>
                                 <Dropdown.Header>
                                     <span className="text">Account Settings</span>
@@ -57,7 +56,7 @@ class Navbar extends Component {
                                     <i className='user icon'/>
                                     <span className='text'>My Account</span>
                                 </Dropdown.Item>
-                                <Dropdown.Item onClick={() => dispatchLogoutAction()}>
+                                <Dropdown.Item onClick={() => dispatchLogoutAction(this.props.history)}>
                                     <i className='lock icon'/>
                                     <span className='text'>Logout</span>
                                 </Dropdown.Item>
@@ -88,6 +87,7 @@ class Navbar extends Component {
 // Define required properties
 Navbar.propTypes = {
     authenticated: PropTypes.bool.isRequired,
+    history: PropTypes.object.isRequired,
 };
 
 
@@ -103,12 +103,11 @@ const mapStateToProps = state => {
 const mapDispatchToProps = dispatch => {
     return {
         dispatchSidebar: () => dispatch(ShowSidebarAction(null)),
-        dispatchRouter: (location) => dispatch(RouterNavigateAction(location)),
-        dispatchLogoutAction: () => dispatch(LogoutAction()),
+        dispatchLogoutAction: (history) => dispatch(LogoutAction(history)),
     }
 }
 
-export default connect(
+export default withRouter(connect(
     mapStateToProps,
     mapDispatchToProps)
-(Navbar);
+(Navbar));

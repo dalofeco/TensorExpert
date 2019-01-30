@@ -8,9 +8,9 @@ import AuthPage from "../containers/AuthPage";
 import ModelsContainer from "../containers/ModelCards";
 import Navbar from "../containers/Navbar";
 import NavSidebar from "../containers/NavSidebar";
-import { Sidebar, Segment } from "semantic-ui-react";
+import {Sidebar, Segment} from "semantic-ui-react";
 import {LoadCookieAction} from "../actions/AuthActions";
-import { connect } from "react-redux";
+import {connect} from "react-redux";
 
 class GuestRouter extends Component {
 
@@ -22,33 +22,34 @@ class GuestRouter extends Component {
     // Rendering method called by state change
     render = () => {
 
-    const { authenticated } = this.props;
+        const {authenticated} = this.props;
 
         return (
             <Router>
-                <div style={{top: '6em', overflowY: 'hidden'}}>
+                <div>
                     <Navbar/>
                     <NavSidebar/>
-                    <Sidebar.Pushable style={{minHeight: '100vh'}}>
+                    <Sidebar.Pushable
+                        style={{minHeight: '100vh', marginTop: '6em', marginLeft: '6em', marginRight: '6em'}}>
                         <Sidebar.Pusher>
-                            <Segment>
-                                <div style={{top: '6em', overflowY: 'hidden'}}>
-                                    <Switch>
+                            <Switch>
 
-                                        <Route exact path="/login"
-                                               component={AuthPage}
-                                        />
+                                <Route exact path="/login"
+                                       component={AuthPage}
+                                />
 
-                                        <Route exact path="/about"
-                                               component={ModelsContainer}
-                                        />
+                                <Route exact path="/register"
+                                       render={() => (<AuthPage register/>)}
+                                />
 
-                                        <Redirect to="/login" from="*"/>
+                                <Route exact path="/about"
+                                       component={ModelsContainer}
+                                />
+
+                                <Redirect to="/login" from="*"/>
 
 
-                                    </Switch>
-                                </div>
-                            </Segment>
+                            </Switch>
                         </Sidebar.Pusher>
                     </Sidebar.Pushable>
                 </div>

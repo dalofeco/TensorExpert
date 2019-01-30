@@ -14,10 +14,11 @@ March 2018
 from Accounts.Wallet import Wallet
 from utils import Safe
 
-class Account():
+
+class Account:
     
     # Details every account should have
-    EXPECTED_ACCOUNT_DETAILS = ["username", "name", "lastName", "email", "walletName", "wallet"]
+    EXPECTED_ACCOUNT_DETAILS = ["username", "name", "lastName", "email", "wallet"]
     EXPECTED_NEW_ACCOUNT_DETAILS = ["username", "name", "lastName", "email"]
     
     # Constructor method creates an instance of Account
@@ -28,7 +29,7 @@ class Account():
     def __init__(self, accountDetails):
         
         # Make sure all details are specified
-        if not (Safe.keysInDict(accountDetails, self.EXPECTED_ACCOUNT_DETAILS)):
+        if not (Safe.keysInDict(accountDetails, self.EXPECTED_NEW_ACCOUNT_DETAILS)):
             raise Exception("Insufficient details provided to new Account()")
         
         # Set all account details
@@ -36,10 +37,8 @@ class Account():
         self.name = accountDetails['name']
         self.lastName = accountDetails['lastName']
         self.email = accountDetails['email']
-        self.walletName = accountDetails['walletName']
-        self.wallet = Wallet(accountDetails['wallet'])
-        
-     
+        self.wallet = None
+
     # Constructor method creates a new instance of Account
     #
     # PARAMETERS:
@@ -56,9 +55,12 @@ class Account():
         self.name = accountDetails['name']
         self.lastName = accountDetails['lastName']
         self.email = accountDetails['email']
-        self.walletName = "Default"
-        self.wallet = Wallet()
-        
+        self.wallet = None
+
+    # Need this, may not be right !!!
+    def createWallet(self, walletName):
+
+        self.wallet = Wallet(walletName)
         
     # Adds a new tx to the wallet
     #
@@ -73,10 +75,8 @@ class Account():
         return self.wallet.addTransaction(txData)
     
     def loadFromCSVData(self, csvData):
-        self.wallet.loadTransactionsFromCSV(csvData);
-        
-        
-        
+        self.wallet.loadTransactionsFromCSV(csvData)
+
     # Get wallet balance and return
     #
     # Returns:
@@ -86,8 +86,7 @@ class Account():
         return self.wallet.getBalances()
     
     def exportWalletInfo(self):
-        return self.wallet.export();
-        
+        return self.wallet.export()
         
     # Get wallet transactions and return them
     #
@@ -96,8 +95,7 @@ class Account():
     #    
     def getWalletTransactions(self):
         return self.wallet.exportTransactions()
-    
-    
+
     # Get the latest prices from wallet and return
     #
     # Returns:
@@ -105,7 +103,6 @@ class Account():
     #    
     def getWalletLatestPrices(self):
         return self.wallet.getLatestPriceFromJSON()
-        
         
     # Exports the account details into a dictionary format 
     #
@@ -120,16 +117,8 @@ class Account():
             'name': self.name,
             'lastName': self.lastName,
             'email': self.email,
-            'walletName': self.walletName,
             'wallet': self.wallet.export()
         }
         
-        # Aaand return it
+        # And return it
         return accountDetails
-        
-        
-    
-   
-        
-        
-    

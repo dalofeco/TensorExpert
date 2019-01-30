@@ -1,41 +1,47 @@
-import React  from "react";
+import React from "react";
 import PropTypes from "prop-types";
-import { Segment, Form, Message, Button, Checkbox, Container, Header } from "semantic-ui-react";
+import {Segment, Form, Message, Button, Checkbox, Container, Grid, Header, Image } from "semantic-ui-react";
+import {Link} from "react-router-dom";
 
 /*
  * Define simple function based LoginForm component
  */
 const LoginForm = ({username, password, title, message, onChange, onSubmit, loading}) => {
     return (
-        <div>
-            <Header as='h2'>{title}</Header>
-            <Form size='large' loading={loading} onSubmit={onSubmit}>
-                <Segment stacked>
+        <div className='login-form' style={{marginTop: '3em'}}>
+            <Grid textAlign='center' style={{height: '100%'}} verticalAlign='middle'>
+                <Grid.Column style={{maxWidth: 450}}>
 
-                    <Form.Input
-                        fluid icon='user' iconPosition='left'
-                        label="Username" placeholder="Username" name="username"
-                        type="text"
-                        onChange={onChange}
-                        value={username}
-                    />
+                    <Header as='h2'>{title}</Header>
+                    <Form size='large' loading={loading} onSubmit={onSubmit}>
+                        <Segment stacked>
 
-                    <Form.Input
-                        fluid icon='lock' iconPosition='left'
-                        label="Password" placeholder="Password" name="password"
-                        type="password"
-                        onChange={onChange}
-                        value={password}
-                    />
-                    <Form.Input>
-                        <Checkbox label="Remember Me" type="checkbox" name="remember"/>
-                    </Form.Input>
-                    <Form.Button fluid color='teal' size='large' type='submit'> Log In </Form.Button>
-                </Segment>
-            </Form>
-            <Message>
-                New to us? <a href='#'>Sign Up</a>
-            </Message>
+                            <Form.Input
+                                fluid icon='user' iconPosition='left'
+                                label="Username" placeholder="Username" name="username"
+                                type="text"
+                                onChange={onChange}
+                                value={username}
+                            />
+
+                            <Form.Input
+                                fluid icon='lock' iconPosition='left'
+                                label="Password" placeholder="Password" name="password"
+                                type="password"
+                                onChange={onChange}
+                                value={password}
+                            />
+                            <Form.Input>
+                                <Checkbox label="Remember Me" type="checkbox" name="remember"/>
+                            </Form.Input>
+                            <Form.Button fluid color='teal' size='large' type='submit'> Log In </Form.Button>
+                        </Segment>
+                    </Form>
+                    <Message>
+                        New to us? <Link to='/register'>Register</Link>
+                    </Message>
+                </Grid.Column>
+            </Grid>
 
         </div>
 

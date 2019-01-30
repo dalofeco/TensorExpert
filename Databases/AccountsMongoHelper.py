@@ -7,21 +7,20 @@ within the Accounts MongoDB instance.
 
 '''
 
-import time, sys
-from pymongo import MongoClient
-from Constants.Exchanges import Exchanges
+
 from Databases.MongoHelper import MongoHelper
 from utils import Safe
+
 
 # Database helper for AccountManager class
 class AccountsMongoHelper(MongoHelper):
     
     # Details every account should have
-    EXPECTED_ACCOUNT_DETAILS = ["username", "name", "lastName", "email", "walletName"]
+    EXPECTED_ACCOUNT_DETAILS = ["username", "name", "lastName", "email"]
     
     # Define DB related class constants
     _ACCOUNTS_DB_NAME = "Accounts"
-    _ACCOUNT_DATA_COLLECTION_NAME ="AccountData" 
+    _ACCOUNT_DATA_COLLECTION_NAME = "AccountData"
 
     # Constructor builds an instance of AccountsMongoHelper
     # and connects it to the database
@@ -37,7 +36,6 @@ class AccountsMongoHelper(MongoHelper):
         # Create username index for performant queries
         # self.collection.createIndex({"username": 1})
         
-        
     # Adds a new account to the accounts collection in the
     # MongoDB database. 
     #
@@ -52,15 +50,15 @@ class AccountsMongoHelper(MongoHelper):
         success = False
         
         # Make sure all expected keys are present
-        if (Safe.keysInDict(accountDetails, self.EXPECTED_ACCOUNT_DETAILS)):
+        if Safe.keysInDict(accountDetails, self.EXPECTED_ACCOUNT_DETAILS):
 
             # If there already exists an entry with the same username
-            if (self.collection.find_one({'username': accountDetails['username']})):
+            if self.collection.find_one({'username': accountDetails['username']}):
 
                 print("addAccount(): Account already exists")
 
             # Else, make sure all details are present
-            elif (Safe.keysInDict(accountDetails, self.EXPECTED_ACCOUNT_DETAILS)):
+            elif Safe.keysInDict(accountDetails, self.EXPECTED_ACCOUNT_DETAILS):
 
                 # Add to accounts collection in db and mark success
                 self.collection.insert_one(accountDetails)
@@ -72,7 +70,6 @@ class AccountsMongoHelper(MongoHelper):
 
         return success
 
-    
     # Updates an existing account with the new provided details
     # in the parameter account object.
     #
@@ -87,7 +84,7 @@ class AccountsMongoHelper(MongoHelper):
         success = False
         
         # Make sure all expected keys are present
-        if (Safe.keysInDict(accountDetails, self.EXPECTED_ACCOUNT_DETAILS)):
+        if Safe.keysInDict(accountDetails, self.EXPECTED_ACCOUNT_DETAILS):
 
             # Define the username find query
             query = {'username': accountDetails['username']}
@@ -98,7 +95,7 @@ class AccountsMongoHelper(MongoHelper):
                 print("updateAccount(): Account does not exist")
 
             # Else, make sure all details are present
-            elif (Safe.keysInDict(accountDetails, self.EXPECTED_ACCOUNT_DETAILS)):
+            elif Safe.keysInDict(accountDetails, self.EXPECTED_ACCOUNT_DETAILS):
 
                 # Replace account details in collection and mark success
                 self.collection.find_one_and_replace(query, accountDetails)
@@ -109,8 +106,7 @@ class AccountsMongoHelper(MongoHelper):
                 print("Insufficient details in updateAccount() from account.export()")
 
         return success
-        
-        
+
     # Gets and returns the account for the specified username
     # from the accounts collection. Returns None if not found.
     #
@@ -162,5 +158,3 @@ class AccountsMongoHelper(MongoHelper):
     
             else:
                 print("Insufficient details in account DB entry")
-
-     

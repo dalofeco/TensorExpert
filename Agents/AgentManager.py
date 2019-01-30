@@ -5,9 +5,7 @@ from Constants.Exchanges import Exchanges
 from Constants.MediaSources import MediaSources
 from utils.Logger import Logger
 from utils import Safe
-from threading import Thread
 import asyncio
-import time
 
 
 class AgentManager:
@@ -73,7 +71,6 @@ class AgentManager:
 
             # And create an async task for starting agent
             tasks.append(asyncio.ensure_future(agent.start()))
-
 
     #
     # Stops all agents

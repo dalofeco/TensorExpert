@@ -1,4 +1,5 @@
-@import url(https://fonts.googleapis.com/css?family=Lato:400,700,400italic,700italic&subset=latin);#ModelSummaryCard{width:100%}#ModelSummaryCard .img{height:8em}#ModelSummaryCard h5{text-align:center}
+@import url(https://fonts.googleapis.com/css?family=Lato:400,700,400italic,700italic&subset=latin);#LoginForm{border:1px black solid;width:50%;position:relative}#LoginForm .h2{font-style:italic;position:absolute;left:50%;transform:translate(-50%, -50%)}#LoginForm .field{position:relative}#LoginForm .label{position:absolute}#LoginForm .input{width:60%;margin:0 40% 0 50%;position:absolute}
+#ModelSummaryCard{width:100%}#ModelSummaryCard .img{height:8em}#ModelSummaryCard h5{text-align:center}
 #Navbar{display:flex;flex-wrap:nowrap;justify-content:space-between;height:auto}#NavbarLogoButton{width:6em;height:6em}#titleHeader{color:white;text-align:center;width:100%;font-size:x-large}#NavbarSubheader{padding-left:4em;color:white}a.item{margin:auto}a.item .ui.mini.image{width:4.8em;padding:0;margin:0}
 #SidebarComponent{width:6em;top:0;height:fit-content;position:fixed;z-index:1}#SidebarComponent a.item{width:6em;height:6em;display:flex;justify-content:center}#SidebarComponent a.item i{margin:auto;width:100%}
 #DatasetSummaryCard{width:100%}#DatasetSummaryCard .img{height:8em}#DatasetSummaryCard h5{text-align:center}

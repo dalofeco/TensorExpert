@@ -1,6 +1,6 @@
 import {AuthActionTypes, UIActionTypes} from '../constants/ActionTypes';
-import { DisplayErrorAction } from "./UIActions";
-import { getCookie } from "./cookie";
+import {DisplayErrorAction} from "./UIActions";
+import {getCookie} from "./cookie";
 
 
 // Attempts to load cookie to check if logged in
@@ -17,7 +17,7 @@ export const LoadCookieAction = () => {
 };
 
 // Login 'thunk' Action
-export const LoginAction = (credentials) => {
+export const LoginAction = (credentials, history) => {
 
     return (dispatch) => {
 
@@ -50,21 +50,23 @@ export const LoginAction = (credentials) => {
             return response.json();
 
 
-        // Parse the response and redirect if needed
+            // Parse the response and redirect if needed
         }).then((response) => {
 
             // Parse JSON response into expected values
-            const { redirect_url: redirectURL } = response;
+            const {redirect_url: redirectURL} = response;
             console.log(response);
 
             // If url is specified
-            if ( redirectURL )
+            if (redirectURL) {
 
                 // Login true
                 dispatch(AuthStateChange(true));
+                history.push(redirectURL)
+            }
         })
 
-            // Catch errors with global error display action
+        // Catch errors with global error display action
             .catch((msg) => {
                 console.log(msg);
 
@@ -73,14 +75,14 @@ export const LoginAction = (credentials) => {
 
                 throw Error(msg);
 
-            // Dispatch loading action to stop loading
+                // Dispatch loading action to stop loading
             }).then(() => dispatch(AuthLoadingAction(false)));
 
     }
 };
 
 // Logout 'thunk' Action
-export const LogoutAction = () => {
+export const LogoutAction = (history) => {
 
     return (dispatch) => {
 
@@ -112,14 +114,16 @@ export const LogoutAction = () => {
         }).then((response) => {
 
             // Parse JSON response into expected values
-            const { redirect_url: redirectURL } = response;
+            const {redirect_url: redirectURL} = response;
             console.log(response);
 
             // If url is specified
-            if ( redirectURL )
+            if (redirectURL) {
 
-            // Logout true
-            dispatch(AuthStateChange(false));
+                // Logout true
+                dispatch(AuthStateChange(false));
+                history.push(redirectURL)
+            }
         })
 
         // Catch errors with global error display action
@@ -135,6 +139,72 @@ export const LogoutAction = () => {
             }).then(() => dispatch(AuthLoadingAction(false)));
     }
 };
+
+
+// Register 'thunk' Action
+export const RegisterAction = (userData, history) => {
+
+    return (dispatch) => {
+
+        // Show loading animation
+        dispatch(AuthLoadingAction(true));
+
+        // Define request options
+        const url = "/register";
+        const options = {
+            method: "POST",
+            body: JSON.stringify(userData),
+            credentials: 'same-origin',
+            mode: 'same-origin',
+            referrer: "no-referrer",
+            redirect: "follow",
+            headers: {
+                "Content-Type": "application/json"
+            },
+        };
+
+        // Fetch url and handle response
+        fetch(url, options).then((response) => {
+
+            // If error in response, throw with msg for handler
+            if (!response.ok) {
+                console.log(response);
+                throw Error(response.statusText);
+            }
+
+            return response.json();
+
+
+            // Parse the response and redirect if needed
+        }).then((response) => {
+
+            // Parse JSON response into expected values
+            const {redirect_url: redirectURL} = response;
+
+            // If url is specified
+            if (redirectURL) {
+
+                // Logout true
+                dispatch(AuthStateChange(false));
+                history.push(redirectURL)
+            }
+        })
+
+        // Catch errors with global error display action
+            .catch((msg) => {
+                console.log(msg);
+
+                // And display error message
+                dispatch(DisplayErrorAction(true, msg));
+
+                throw Error(msg);
+
+                // Dispatch loading action to stop loading
+            }).finally(() => dispatch(AuthLoadingAction(false)));
+
+    }
+};
+
 
 export const AuthStateChange = (authenticated) => {
     return {

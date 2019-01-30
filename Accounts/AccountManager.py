@@ -10,8 +10,9 @@ from Accounts.Accounts import Account
 from Authenticator.Authenticator import Authenticator
 from Databases.AccountsMongoHelper import AccountsMongoHelper
 from utils import Safe
-    
-class AccountManager():
+
+
+class AccountManager:
         
     # Constructor to create an instance of an account manager
     def __init__(self):
@@ -39,15 +40,14 @@ class AccountManager():
         success = False
         
         # Make sure all details are specified
-        if not (Safe.keysInDict(accountDetails, Account.EXPECTED_ACCOUNT_DETAILS)):
-            if (not (Safe.keysInDict(accountDetails, Account.EXPECTED_NEW_ACCOUNT_DETAILS))):
-                raise Exception("Insufficient details provided to createNewAccount()")
+        if not (Safe.keysInDict(accountDetails, Account.EXPECTED_NEW_ACCOUNT_DETAILS)):
+            raise Exception("Insufficient details provided to createNewAccount()")
         
         # Make sure username not already taken
         if not (self.accountsMongoHelper.getAccountForUsername(accountDetails['username'])):
             
             # If the database accepts and enters the data
-            if (self.accountsMongoHelper.addAccount(accountDetails)):
+            if self.accountsMongoHelper.addAccount(accountDetails):
             
                 # Mark success
                 success = True
@@ -66,19 +66,19 @@ class AccountManager():
     def createNewTransaction(self, username, txDetails):
         
         # Initialize success to false
-        success = False;
+        success = False
         
         # Get account data and add a new transaction
         account = self._getAccount(username)
         
         # Add new transaction to account
-        if (account.addTransaction(txDetails)):
+        if account.addTransaction(txDetails):
             
             # Export new account details
             newAccountDetails = account.export()
 
             # Update the account in the database
-            if (self.accountsMongoHelper.updateAccount(newAccountDetails)):
+            if self.accountsMongoHelper.updateAccount(newAccountDetails):
                 success = True
             
         return success
@@ -98,11 +98,11 @@ class AccountManager():
         success = False
         
         account = self._getAccount(username)
-        if (account):
+        if account:
             account.loadFromCSVData(csvData)
         
             # Update account details in DB
-            if (self.accountsMongoHelper.updateAccount(account.export())):
+            if self.accountsMongoHelper.updateAccount(account.export()):
                 success = True
     
         return success

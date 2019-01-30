@@ -3,8 +3,8 @@ import {
     BrowserRouter as Router, Redirect,
     Route, Switch
 } from "react-router-dom";
-import { Segment, Sidebar } from "semantic-ui-react";
-import { connect } from "react-redux";
+import {Segment, Sidebar} from "semantic-ui-react";
+import {connect} from "react-redux";
 
 import AuthPage from "../containers/AuthPage";
 import DatasetsContainer from "../containers/DatasetsContainer";
@@ -13,7 +13,7 @@ import Navbar from "../containers/Navbar";
 import NavSidebar from "../containers/NavSidebar";
 import Dashboard from "../containers/Dashboard";
 
-import { LogoutAction } from "../actions/AuthActions";
+import {LogoutAction} from "../actions/AuthActions";
 
 class UserRouter extends Component {
 
@@ -25,44 +25,40 @@ class UserRouter extends Component {
     // Rendering method called by state change
     render = () => {
 
-        const { dispatchLogoutAction } = this.props;
+        const {dispatchLogoutAction} = this.props;
 
         return (
             <Router>
                 <div>
                     <Navbar/>
                     <NavSidebar/>
-                    <Sidebar.Pushable style={{minHeight: '100vh'}}>
+                    <Sidebar.Pushable
+                        style={{minHeight: '100vh', marginTop: '6em', marginLeft: '6em', marginRight: '6em'}}>
                         <Sidebar.Pusher>
-                            <Segment>
-                                <div style={{top: '6em', overflowY: 'hidden'}}>
+                            <Switch>
+                                <Route exact path="/"
+                                       component={Dashboard}
+                                />
 
-                                    <Switch>
-                                        <Route exact path="/"
-                                               component={Dashboard}
-                                        />
+                                <Route exact path="/dashboard"
+                                       component={Dashboard}
+                                />
 
-                                        <Route exact path="/dashboard"
-                                               component={Dashboard}
-                                        />
+                                <Route exact path="/models"
+                                       component={ModelsContainer}
+                                />
 
-                                        <Route exact path="/models"
-                                               component={ModelsContainer}
-                                        />
+                                <Route exact path="/datasets"
+                                       component={DatasetsContainer}
+                                />
 
-                                        <Route exact path="/datasets"
-                                               component={DatasetsContainer}
-                                        />
+                                <Route exact path="/logout"
+                                       render={() => (<AuthPage logout/>)}
+                                />
 
-                                        <Route exact path="/logout"
-                                               component={() => (<AuthPage logout={true}/>)}
-                                        />
+                                <Redirect to="/" from="/login"/>
 
-                                        <Redirect to="/" from="/login"/>
-
-                                    </Switch>
-                                </div>
-                            </Segment>
+                            </Switch>
                         </Sidebar.Pusher>
                     </Sidebar.Pushable>
                 </div>

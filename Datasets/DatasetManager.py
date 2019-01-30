@@ -7,7 +7,6 @@ January 2019
 '''
 
 from Authenticator.Authenticator import Authenticator
-from Databases.CryptoMongoHelper import CryptoMongoHelper
 from Analytics.CryptoAnalytics import CryptoAnalytics
 from utils import Safe
 import time

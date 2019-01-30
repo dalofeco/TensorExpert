@@ -164,8 +164,7 @@ class CryptoExpertServer:
         #
         def constructor(self):
             pass
-        
-        
+
         #
         # Authenticate a user using the defined authenticator and
         # the token in the clients' cookies. 
@@ -506,10 +505,10 @@ class CryptoExpertServer:
                 # Parse the incoming data
                 data = json.loads(self.request.body.decode("utf-8"))
 
-                # Log data recieved
-                self.LOGGER.log("Recieved register POST request data: {}".format(data))
+                # Log data received
+                self.LOGGER.log("Received register POST request data: {}".format(data))
                 
-                # Make sure all expected keys are specfied in data
+                # Make sure all expected keys are specified in data
                 if Safe.keysInDict(data, self.EXPECTED_REGISTRATION_KEYS):
                     
                     # Define account data
@@ -518,7 +517,6 @@ class CryptoExpertServer:
                         "lastName": data['lastName'],
                         "username": data['username'],
                         "email": data['email'],
-                        "walletName": data['walletName']
                     }
                     
                     # Try to create the new account
@@ -541,14 +539,14 @@ class CryptoExpertServer:
                         else:
                             msg = "Created account but couldn't register credentials... Uh-oh"
                             self.LOGGER.log(str(msg))
-                            self.writeMessage(msg)
+                            self.sendMessage(msg)
                             
                     else:
-                        self.writeMessage("Username or email is already taken.")
+                        self.sendMessage("Username or email is already taken.")
                         return
                             
                 # Redirect to register via JSON if registration failed
-                self.writeMessage("All fields are mandatory. Make sure you have them all correctly filled.")
+                self.sendMessage("All fields are mandatory. Make sure you have them all correctly filled.")
                 return
 
             # Handle login requests
@@ -723,30 +721,35 @@ class CryptoExpertServer:
             self.LOGGER.log("DataHandler GET: {}".format(self.request.uri))
 
             # Authenticate user and get username
-            # username = self.authenticateToken()
+            username = self.authenticateToken()
 
             # If a data request for prices
             if self.request.uri[0:14] == "/agents/status":
-
-                print('in')
 
                 httpClient = httpclient.AsyncHTTPClient()
 
                 try:
 
+                    # Fetch the status through async request to agent server
                     response = await httpClient.fetch(self.STATUS_URL)
-                    status = response.body
 
                     print(response)
 
-                    if response.code == 200 and status:
-                        self.write(status)
+                    # Verify proper response code and nonnull body
+                    if response.code == 200 and response.body:
+
+                        # Forward the status in body
+                        self.write(response.body)
                     else:
                         self.send_error(503)
 
                 except httpclient.HTTPError as e:
                     self.send_error(503)
-                    print("HTTP Error: " + str(e))
+                    self.LOGGER.log("HTTP Client Error: " + str(e))
+
+                except ConnectionRefusedError as e:
+                    self.send_error(503)
+                    self.LOGGER.log("Connection Refused: Agents offline.")
 
                 except Exception as e:
                     self.send_error(500)

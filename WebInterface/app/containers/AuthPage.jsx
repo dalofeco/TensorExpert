@@ -1,13 +1,14 @@
-import React, { Component } from 'react';
-import { Grid, Header, Image } from "semantic-ui-react";
+import React, {Component} from 'react';
+import {Grid, Header, Image} from "semantic-ui-react";
 
-import { connect } from 'react-redux';
-import { Redirect } from 'react-router-dom';
+import {connect} from 'react-redux';
+import {Redirect, withRouter} from 'react-router-dom';
 import PropTypes from "prop-types";
 
-import { LoginAction } from "../actions/AuthActions";
+import {LoginAction, RegisterAction} from "../actions/AuthActions";
 
 import LoginForm from '../components/LoginForm';
+import RegisterForm from '../components/RegisterForm';
 import LoadingPage from "../components/LoadingPage";
 
 //
@@ -17,10 +18,13 @@ class AuthPage extends Component {
 
     // Initialize default state
     state = {
-        'loginFailed': false,
-        'username': "",
-        'password': "",
-        'loading': false,
+        loginFailed: false,
+        registerRedirect: false,
+        firstName: "",
+        lastName: "",
+        email: "",
+        username: "",
+        password: "",
     };
 
     // Define login failed message
@@ -28,7 +32,7 @@ class AuthPage extends Component {
     defaultMessage = "Enter your username and password:";
 
     // Form submit button handler
-    onFormSubmit = (e) => {
+    onLoginSubmit = (e) => {
 
         // Prevent default actions on event
         e.preventDefault();
@@ -42,8 +46,34 @@ class AuthPage extends Component {
         // Assume login fails for messages on next render
         this.state.loginFailed = true;
 
+        // Get history for redirect
+        const { history } = this.props;
+
         // Call dispatcher method for handling login
-        this.props.dispatchLogin(credentials);
+        this.props.dispatchLogin(credentials, history);
+
+    };
+
+    // Form submit button handler
+    onRegisterSubmit = (e) => {
+
+        // Prevent default actions on event
+        e.preventDefault();
+
+        // Get value of credentials
+        const userData = {
+            name: this.state.firstName,
+            lastName: this.state.lastName,
+            username: this.state.username,
+            password: this.state.password,
+            email: this.state.email,
+        };
+
+        // Get history for redirect
+        const { history } = this.props;
+
+        // Call dispatcher method for handling login
+        this.props.dispatchRegister(userData, history);
 
     };
 
@@ -55,9 +85,9 @@ class AuthPage extends Component {
     // Renders the container
     render() {
 
-        // Check if logout mode
-        const { logout } = this.props;
+        const {logout, register} = this.props;
 
+        // Check if logout page
         if (logout) {
             const {dispatchLogout} = this.props;
             dispatchLogout();
@@ -65,6 +95,24 @@ class AuthPage extends Component {
             return (
                 <LoadingPage/>
             )
+
+            // Check if register page
+        } else if (register) {
+            const {loading} = this.props;
+
+            return (
+                <RegisterForm
+                    id='RegisterForm'
+                    title="Register"
+                    message="I like the way you die; boy."
+                    onSubmit={this.onRegisterSubmit}
+                    onChange={this.onFormChange}
+                    loading={loading}
+                />
+            )
+
+
+            // Must be login page
         } else {
             return (
                 this.props.authenticated ?
@@ -73,32 +121,14 @@ class AuthPage extends Component {
                         state: {from: "/login"}
                     }}/>
                     :
-                    <div className='login-form'>
-
-                        <style>{`
-                        body > div,
-                        body > div > div,
-                        body > div > div > div.login-form {
-                            height: 100%;
-                        }
-                    `}</style>
-
-                        <Grid textAlign='center' style={{height: '100%'}} verticalAlign='middle'>
-                            <Grid.Column style={{maxWidth: 450}}>
-                                <Header as='h2' color='teal' textAlign='center'>
-                                    <Image src='/img/logo.png'/> Log-in to your account
-                                </Header>
-                                <LoginForm id='LoginForm'
-                                           title="Log In"
-                                           message={this.state.loginFailed ? this.loginFailedMessage : this.defaultMessage}
-                                           onSubmit={this.onFormSubmit}
-                                           onChange={this.onFormChange}
-                                           loading={this.props.loading}
-                                />
-                            </Grid.Column>
-                        </Grid>
-                    </div>
-            );
+                    <LoginForm id='LoginForm'
+                               title="Log In"
+                               message={this.state.loginFailed ? this.loginFailedMessage : this.defaultMessage}
+                               onSubmit={this.onLoginSubmit}
+                               onChange={this.onFormChange}
+                               loading={this.props.loading}
+                    />
+                    );
         }
     }
 }
@@ -109,7 +139,9 @@ AuthPage.propTypes = {
     // Is user authenticated?
     authenticated: PropTypes.bool.isRequired,
     loading: PropTypes.bool.isRequired,
-    mode: PropTypes.string,
+    logout: PropTypes.string,
+    register: PropTypes.string,
+    history: PropTypes.object,
 };
 
 
@@ -124,11 +156,12 @@ const mapStateToProps = state => {
 // Maps the dispatcher wrapper methods to properties
 const mapDispatchToProps = dispatch => {
     return {
-        dispatchLogin: (credentials) => dispatch(LoginAction(credentials)),
+        dispatchLogin: (credentials, history) => dispatch(LoginAction(credentials, history)),
+        dispatchRegister: (userData, history) => dispatch(RegisterAction(userData, history)),
     }
 };
 
-export default connect(
+export default withRouter(connect(
     mapStateToProps,
     mapDispatchToProps
-)(AuthPage);
+)(AuthPage));
