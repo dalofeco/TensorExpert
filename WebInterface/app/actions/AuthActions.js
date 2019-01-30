@@ -4,14 +4,68 @@ import {getCookie} from "./cookie";
 
 
 // Attempts to load cookie to check if logged in
-export const LoadCookieAction = () => {
+export const AuthTokenAction = () => {
 
     return (dispatch) => {
         const cookie = getCookie('client-id');
-        if (cookie)
-            dispatch(AuthStateChange(true));
-        else
-            dispatch(AuthStateChange(false));
+        if (cookie) {
+
+            console.log("AuthTokenAction");
+
+            dispatch(AuthLoadingAction(true));
+
+            // Define request options
+            const url = "/auth";
+            const options = {
+                method: "GET",
+                credentials: 'same-origin',
+                mode: 'same-origin',
+                referrer: "no-referrer",
+                headers: {
+                    "Content-Type": "application/json"
+                },
+            };
+
+            fetch(url, options).then((response) => {
+
+                // If error in response, throw with msg for handler
+                if (!response.ok) {
+                    console.log(response);
+                    throw Error(response.statusText);
+                }
+
+                return response.json();
+
+
+                // Parse the response and redirect if needed
+            }).then((response) => {
+
+                // Parse JSON response into expected values
+                const {auth} = response;
+                console.log(response);
+
+                // If auth is true
+                if (auth) {
+
+                    // Login true
+                    dispatch(AuthStateChange(true));
+                }
+            })
+
+            // Catch errors with global error display action
+                .catch((msg) => {
+                    console.log(msg);
+
+                    // And display error message
+                    dispatch(DisplayErrorAction(true, msg));
+
+                    throw Error(msg);
+
+                    // Dispatch loading action to stop loading
+                }).then(() => dispatch(AuthLoadingAction(false)));
+        } else {
+            console.log("No cookie")
+        }
 
     };
 };

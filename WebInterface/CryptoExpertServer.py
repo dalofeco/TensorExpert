@@ -83,6 +83,7 @@ class CryptoExpertServer:
                     # Credential login handler
                     (r'/login', CryptoExpertServer.LoginHandler),
                     (r'/logout', CryptoExpertServer.LoginHandler),
+                    (r'/auth', CryptoExpertServer.LoginHandler),
                     (r'/register', CryptoExpertServer.LoginHandler),
                     (r'/forgot-password', CryptoExpertServer.LoginHandler),
                     
@@ -614,7 +615,18 @@ class CryptoExpertServer:
                 # Clear user cookie
                 self.clear_cookie("auth-token")
                 self.clear_cookie("client-id")
-                        
+
+            # Handle auth state checks
+            elif self.request.uri[0:5] == "/auth":
+
+                # Determine if authenticated
+                if self.authenticateToken():
+
+                    # Send auth state
+                    self.write(json.dumps({'auth': True}))
+
+                return
+
             # Redirect to index page
             self.redirectJSON("/")
             return

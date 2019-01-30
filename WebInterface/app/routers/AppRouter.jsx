@@ -5,7 +5,7 @@ import GuestRouter from "./GuestRouter";
 import UserRouter from "./UserRouter";
 import LoadingPage from "../components/LoadingPage";
 
-import { LoadCookieAction } from "../actions/AuthActions"
+import { AuthTokenAction } from "../actions/AuthActions"
 
 
 class AppRouter extends Component {
@@ -14,10 +14,10 @@ class AppRouter extends Component {
     componentDidMount = () => {
 
         // Get function to fetch cookie
-        const { dispatchCookieFetch } = this.props;
+        const { dispatchAuthTokenAuth, authenticated } = this.props;
 
-        // Attempt to authenticate via cookie
-        dispatchCookieFetch();
+        // Attempt to authenticate via cookie if not authenticated
+        if (!authenticated) dispatchAuthTokenAuth();
     };
 
     // Rendering method called by state change
@@ -53,7 +53,7 @@ const mapStateToProps = state => {
 // Maps the dispatcher wrapper methods to properties
 const mapDispatchToProps = dispatch => {
     return {
-        dispatchCookieFetch: () => dispatch(LoadCookieAction()),
+        dispatchAuthTokenAuth: () => dispatch(AuthTokenAction()),
     }
 };
 

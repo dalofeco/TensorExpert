@@ -9,7 +9,7 @@ import ModelsContainer from "../containers/ModelCards";
 import Navbar from "../containers/Navbar";
 import NavSidebar from "../containers/NavSidebar";
 import {Sidebar, Segment} from "semantic-ui-react";
-import {LoadCookieAction} from "../actions/AuthActions";
+import {AuthTokenAction} from "../actions/AuthActions";
 import {connect} from "react-redux";
 
 class GuestRouter extends Component {

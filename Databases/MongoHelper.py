@@ -7,13 +7,21 @@ The MongoHelper file provides a base class declaration for MongoHelper Database 
 
 import datetime
 from pymongo import MongoClient
-
+from utils import Safe
 
 class MongoHelper:
 
     # Define the URL and PORT for the MongoDB server
-    _MONGO_HOST = '192.168.0.100'
+    _MONGO_HOST = '127.0.0.1'
     _MONGO_PORT = 27017
+
+    # Constructor
+    def __init__(self):
+
+        # Define class variables
+        self.client = None
+        self.db = None
+        self.collection = None
     
     # Connects the mongo helper to the specified database and client
     def connectDatabase(self, dbName, collectionName=None):
@@ -44,7 +52,7 @@ class MongoHelper:
         currentTime = None
 
         # Initialize datetime object from time if specified
-        if (time):
+        if time:
             currentDate = datetime.datetime.utcfromtimestamp(time)
 
         # Or get current time if not specified
@@ -53,13 +61,12 @@ class MongoHelper:
 
         timeID = ""
 
-        if (seconds):
+        if seconds:
             timeID = currentDate.strftime("%y%m%d%H%M%S")
         else:
             timeID = currentDate.strftime("%y%m%d%H")
 
         return timeID
-
 
     # Returns time values as integers in dictionary form
     #
@@ -72,14 +79,15 @@ class MongoHelper:
         currentTime = None
 
         # Initialize datetime object (UTC) from time if specified
-        if (time):
+        if time:
             currentDate = datetime.datetime.utcfromtimestamp(time)
 
         # Or get current time in UTC if not specified
         else:
             currentDate = datetime.datetime.utcnow()
 
-        timeDict = {}
+        # Define a dict
+        timeDict = dict()
 
         # Get all components of date in integer form
         timeDict['year'] = int(currentDate.strftime("%y"))
@@ -90,7 +98,6 @@ class MongoHelper:
         timeDict['second'] = int(currentDate.strftime("%S"))
 
         return timeDict
-
 
     # Returns the time dictionary for a timeID
     #
@@ -104,14 +111,14 @@ class MongoHelper:
         idLen = len(timeID)
 
         # Check if ID is of right length
-        if (idLen != 8 and idLen != 12):
+        if idLen != 8 and idLen != 12:
             # Define error message, log and raise exception
             errorMsg = "Invalid length for timeID supplied to getTimeDictFromID()"
             self.LOGGER.log(errorMsg)
             raise Exception(errorMsg)
 
         # Define empty timeDict
-        timeDict = {}
+        timeDict = dict()
 
         # Get year month day and hour from ID
         timeDict['year'] = 2000 + int(timeID[0:2])
@@ -120,10 +127,10 @@ class MongoHelper:
         timeDict['hour'] = int(timeID[6:8])
 
         # If seconds specify, account for seconds
-        if (seconds):
+        if seconds:
 
             # Make sure proper id length
-            if (idLen == 12):
+            if idLen == 12:
                 # Set minutes and seconds
                 timeDict['minute'] = int(timeID[8:10])
                 timeDict['second'] = int(timeID[10:12])
@@ -140,9 +147,7 @@ class MongoHelper:
             timeDict['minute'] = 0
             timeDict['second'] = 0
 
-
         return timeDict
-
 
     # Gets the timestamp from the timeDict
     #
@@ -155,7 +160,7 @@ class MongoHelper:
         timestamp = 0
 
         # Make sure expected keys available in timeDict
-        if (Safe.keysInDict(timeDict, _EXPECTED_TIME_DICT_VALUES)):        
+        if Safe.keysInDict(timeDict, _EXPECTED_TIME_DICT_VALUES):
 
             # Get the date for the timeDict
             date = datetime.datetime(
@@ -170,6 +175,5 @@ class MongoHelper:
 
             # Get the timestamp
             timestamp = date.timestamp()
-
 
         return timestamp
