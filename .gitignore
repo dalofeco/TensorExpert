@@ -14,12 +14,12 @@ WebInterface/tickers/*.json
 WebInterface/secure/*.json
 WebInterface/node_modules
 
-Datasets/Datasets
-Models/Models
+Datasets/Datasets/*
+Models/Models/*
 
 test*.py
 
 *.crt
 *.key
 
-!*/.empty
+!**/.empty
