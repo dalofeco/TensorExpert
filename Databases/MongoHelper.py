@@ -9,6 +9,7 @@ import datetime
 from pymongo import MongoClient
 from utils import Safe
 
+
 class MongoHelper:
 
     # Define the URL and PORT for the MongoDB server

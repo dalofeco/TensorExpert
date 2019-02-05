@@ -1,3 +1,15 @@
+/*
+    ActionTypes.js
+
+    Defines all action types that dispatch state changes.
+
+ */
+
+// Actions for Agents
+export const AgentActionTypes = {
+    STATUS_CHANGE: 'STATUS_CHANGE',
+    STATUS_LOADING: 'STATUS_LOADING',
+};
 
 // Actions for authentication purposes
 export const AuthActionTypes = {
@@ -5,6 +17,23 @@ export const AuthActionTypes = {
     AUTH_CHANGE: 'AUTH_CHANGE',
 };
 
+// Actions for Datasets
+export const DatasetActionTypes = {
+    DATASETS_REFRESH: 'DATASETS_REFRESH',
+    DATASETS_LOADING: 'DATASETS_LOADING',
+    DATASET_CREATE_MODE: 'DATASET_CREATE_MODE',
+    DATASET_INSPECT_MODE: 'DATASET_INSPECT_MODE',
+    DATASET_CARDS_MODE: 'DATASET_CARDS_MODE',
+};
+
+// Actions for Models
+export const ModelActionTypes = {
+    MODELS_REFRESH: 'MODELS_REFRESH',
+    MODELS_LOADING: 'MODELS_LOADING',
+    MODEL_CREATE_MODE: 'MODEL_CREATE_MODE',
+    MODEL_INSPECT_MODE: 'MODEL_INSPECT_MODE',
+    MODEL_CARDS_MODE: 'MODEL_CARDS_MODE',
+};
 
 // Actions for UI state
 export const UIActionTypes = {
@@ -15,20 +44,3 @@ export const UIActionTypes = {
 };
 
 
-// Actions for Router
-export const RouterActionTypes = {
-    ROUTER_NAVIGATE: 'ROUTER_NAVIGATE',
-};
-
-// Actions for Datasets
-export const DatasetActionTypes = {
-    DATASETS_REFRESH: 'DATASETS_REFRESH',
-    DATASETS_LOADING: 'DATASETS_LOADING',
-    DATASET_SELECT: 'DATASET_SELECT'
-};
-
-// Actions for Agents
-export const AgentActionTypes = {
-    STATUS_CHANGE: 'STATUS_CHANGE',
-    STATUS_LOADING: 'STATUS_LOADING',
-};

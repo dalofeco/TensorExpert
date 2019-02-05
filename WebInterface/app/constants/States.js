@@ -1,31 +1,50 @@
+/*
+    states.js
 
-// Define initial states for all stores
+    Defines all the initial states for the store reducers
+    - AgentState
+    - AuthState
+    - DatasetState
+    - UIState
+ */
 
-export const UIState = () => {
-    return {
-        "sidebar": false,
-    }
-};
+import { DatasetsContainerModes, ModelsContainerModes } from '../constants/ContainerModes'
+
+export const AgentState = () => ({
+    loading: false,
+    status: {
+        GDAX: { status: 'Disconnected', active: false },
+        BINANCE: { status: 'Disconnected', active: false },
+        COINDESK:  { status: 'Disconnected', active: false },
+        CCN:  { status: 'Disconnected', active: false },
+        COINTELEGRAPH:  { status: 'Disconnected', active: false },
+        BTCWIRES:  { status: 'Disconnected', active: false },
+    },
+});
+
+export const AuthState = () => ({
+    authenticated: false,
+    loading: false,
+});
+
+export const DatasetState = () => ({
+    datasets: {},
+    loading: false,
+    mode: DatasetsContainerModes.CARDS_MODE,
+    target: null,
+});
+
+export const ModelState = () => ({
+    models: {},
+    loading: false,
+    mode: ModelsContainerModes.CARDS_MODE,
+    target: null,
+});
 
 
-export const AuthState = () => {
-    return {
-        "authenticated": false,
-        "username": "",
-        "password": "",
-        "authToken": "",
-    }
-};
+export const UIState = () => ({
+    loading: false,
+    sidebar: { visible: true },
+});
 
-export const DatasetState = () => {
-    return {
-        "details": {},
-    }
-};
 
-export const RouteState = () => {
-    return {
-        "location": "/",
-        "authenticated": false,
-    }
-}

@@ -1,4 +1,4 @@
-import React { Component } from 'react';
+import React, { Component } from 'react';
 import { VictoryPie, VictoryAnimation, VictoryLabel } from 'victory';
 
 
@@ -15,11 +15,12 @@ class VictoryLoading extends Component {
         let percent = 25;
         this.setStateInterval = window.setInterval(() => {
             percent += (Math.random() * 25);
-            percent = (percent > 100) ? 0 : percent;
+            // percent = (percent === 100) ? 0 : percent; // This line kinda works, kinda breaks it (NOTE)
+            percent = (percent > 100) ? 100 : percent;
             this.setState({
                 percent, data: this.getData(percent)
             });
-        }, 2000);
+        }, 1000);
     }
 
     componentWillUnmount() {
@@ -50,7 +51,7 @@ class VictoryLoading extends Component {
                             }
                         }}
                     />
-                    <VictoryAnimation duration={1000} data={this.state}>
+                    <VictoryAnimation duration={200} data={this.state}>
                         {(newProps) => {
                             return (
                                 <VictoryLabel

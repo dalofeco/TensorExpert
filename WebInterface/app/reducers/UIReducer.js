@@ -1,14 +1,16 @@
-import { UIActionTypes } from "../constants/ActionTypes";
+/*
+    UIReducer.js
 
-const initialState = {
-    sidebar: {
-        visible: true,
-    },
-    loading: false,
-};
+    Defines the reducer for global UI related actions.
+
+ */
+
+import { UIActionTypes } from "../constants/ActionTypes";
+import { UIState } from "../constants/States";
+
 
 // Reducers for UI related state
-const UIReducer = (state = initialState, action) => {
+const UIReducer = (state = UIState(), action) => {
 
     switch (action.type) {
 

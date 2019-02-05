@@ -1,3 +1,10 @@
+/*
+    UIActions.js
+
+    Defines state altering actions related to global UI.
+
+ */
+
 import { UIActionTypes } from '../constants/ActionTypes';
 
 export const ShowSidebarAction = (visible) => {

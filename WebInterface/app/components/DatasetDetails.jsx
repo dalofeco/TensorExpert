@@ -34,7 +34,7 @@ class DatasetDetails extends Component {
     // Renders the container
     render = () => {
 
-        const { dataset, goBack } = this.props;
+        const { dataset } = this.props;
 
         const data = this.processDataset(dataset);
 
@@ -78,8 +78,6 @@ class DatasetDetails extends Component {
                     />
                 </VictoryChart>
 
-                <Button onClick={goBack}>Go Back</Button>
-
             </Container>
         );
     }
@@ -98,7 +96,6 @@ DatasetDetails.propTypes = {
             data: PropTypes.object,
         })
     ).isRequired,
-    goBack: PropTypes.func.isRequired,
 };
 
 export default DatasetDetails;

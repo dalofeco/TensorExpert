@@ -1,5 +1,10 @@
 
-// Attempts to load cookie to check if logged in
+/*
+    AgentActions.js
+
+    Defines state altering and thunk actions for external communications related to agents.
+
+ */
 
 import { AgentActionTypes } from '../constants/ActionTypes'
 import { DisplayErrorAction } from "./UIActions";

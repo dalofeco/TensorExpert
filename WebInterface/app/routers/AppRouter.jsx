@@ -3,7 +3,7 @@ import {connect} from "react-redux";
 
 import GuestRouter from "./GuestRouter";
 import UserRouter from "./UserRouter";
-import LoadingPage from "../components/LoadingPage";
+import Loading from "../components/Loading";
 
 import { AuthTokenAction } from "../actions/AuthActions"
 
@@ -35,7 +35,7 @@ class AppRouter extends Component {
 
         // If not authentication must be loading
         } else if (authenticated === null) {
-            return <LoadingPage />
+            return <Loading />
         }
     };
 }

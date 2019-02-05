@@ -3,29 +3,25 @@ import {
     BrowserRouter as Router, Redirect,
     Route, Switch
 } from "react-router-dom";
-import {Segment, Sidebar} from "semantic-ui-react";
-import {connect} from "react-redux";
+import { Segment, Sidebar } from "semantic-ui-react";
+import { connect } from "react-redux";
 
 import AuthPage from "../containers/AuthPage";
 import DatasetsContainer from "../containers/DatasetsContainer";
-import ModelsContainer from "../containers/ModelCards";
+import ModelsContainer from "../containers/ModelsContainer";
 import Navbar from "../containers/Navbar";
 import NavSidebar from "../containers/NavSidebar";
 import Dashboard from "../containers/Dashboard";
 
-import {LogoutAction} from "../actions/AuthActions";
-
 class UserRouter extends Component {
 
     // Code runs when component mounts
-    componentDidMount = () => {
-
-    };
+    // componentDidMount = () => {
+    //
+    // };
 
     // Rendering method called by state change
     render = () => {
-
-        const {dispatchLogoutAction} = this.props;
 
         return (
             <Router>
@@ -33,12 +29,9 @@ class UserRouter extends Component {
                     <Navbar/>
                     <NavSidebar/>
                     <Sidebar.Pushable
-                        style={{minHeight: '100vh', marginTop: '6em', marginLeft: '6em', marginRight: '6em'}}>
+                        style={{minHeight: '100vh', marginTop: '6em', marginLeft: '6em'}}>
                         <Sidebar.Pusher>
                             <Switch>
-                                <Route exact path="/"
-                                       component={Dashboard}
-                                />
 
                                 <Route exact path="/dashboard"
                                        component={Dashboard}
@@ -56,7 +49,9 @@ class UserRouter extends Component {
                                        render={() => (<AuthPage logout/>)}
                                 />
 
-                                <Redirect to="/" from="/login"/>
+                                <Redirect to="/dashboard" from="/" />
+                                <Redirect to="/dashboard" from="/login"/>
+                                <Redirect to="/dashboard" from = "*"/>
 
                             </Switch>
                         </Sidebar.Pusher>
@@ -79,9 +74,7 @@ const mapStateToProps = state => {
 
 // Maps the dispatcher wrapper methods to properties
 const mapDispatchToProps = dispatch => {
-    return {
-        dispatchLogoutAction: () => dispatch(LogoutAction())
-    }
+    return {}
 };
 
 export default connect(

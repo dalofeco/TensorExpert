@@ -1,16 +1,18 @@
 import React, {Component} from "react";
+import { connect } from "react-redux";
+
 import {
     BrowserRouter as Router, Redirect,
     Route, Switch
 } from "react-router-dom";
 
+import {Sidebar, Segment} from "semantic-ui-react";
+
 import AuthPage from "../containers/AuthPage";
-import ModelsContainer from "../containers/ModelCards";
 import Navbar from "../containers/Navbar";
 import NavSidebar from "../containers/NavSidebar";
-import {Sidebar, Segment} from "semantic-ui-react";
-import {AuthTokenAction} from "../actions/AuthActions";
-import {connect} from "react-redux";
+import ModelsContainer from "../containers/ModelsContainer";
+
 
 class GuestRouter extends Component {
 

@@ -1,37 +1,16 @@
-import { AgentActionTypes } from "../constants/ActionTypes";
+/*
+    AgentReducer.js
 
-const initialState = {
-    status: {
-        GDAX: {
-            status: 'Disconnected',
-            active: false,
-        },
-        BINANCE: {
-            status: 'Disconnected',
-            active: false,
-        },
-        COINDESK: {
-            status: 'Disconnected',
-            active: false,
-        },
-        CCN: {
-            status: 'Disconnected',
-            active: false,
-        },
-        COINTELEGRAPH: {
-            status: 'Disconnected',
-            active: false,
-        },
-        BTCWIRES: {
-            status: 'Disconnected',
-            active: false,
-        },
-    },
-    loading: false
-};
+    Defines the reducer for agent related actions.
+
+ */
+
+import { AgentActionTypes } from "../constants/ActionTypes";
+import { AgentState } from "../constants/States";
+
 
 // Reducers for Agent related state
-const AgentReducer = (state = initialState, action) => {
+const AgentReducer = (state = AgentState(), action) => {
 
     switch (action.type) {
 

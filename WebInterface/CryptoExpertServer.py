@@ -24,7 +24,8 @@ from Analytics.CryptoAnalytics import CryptoAnalytics
 from Accounts.AccountManager import AccountManager
 from Authenticator.Authenticator import Authenticator
 from Datasets.DatasetManager import DatasetManager
-from Learning.Trainer import DNNTrainer
+from Models.ModelManager import ModelManager
+from Trainer.Trainer import DNNTrainer
 from utils.Logger import Logger
 from utils import Safe
 
@@ -80,6 +81,13 @@ class CryptoExpertServer:
                     (r'/img/(.*)', tornado.web.StaticFileHandler, {"path": imgPath},),
                     (r'/(favicon.ico)', tornado.web.StaticFileHandler, {"path": imgPath},),
 
+                    # Serve react application
+                    (r'/', CryptoExpertServer.AppHandler),
+                    (r'/index.html', CryptoExpertServer.AppHandler),
+                    (r'/dashboard', CryptoExpertServer.AppHandler),
+                    (r'/models', CryptoExpertServer.AppHandler),
+                    (r'/datasets', CryptoExpertServer.AppHandler),
+
                     # Credential login handler
                     (r'/login', CryptoExpertServer.LoginHandler),
                     (r'/logout', CryptoExpertServer.LoginHandler),
@@ -89,10 +97,10 @@ class CryptoExpertServer:
                     
                     # Account authentication based 
                     # UI
-                    (r'/', CryptoExpertServer.AccountHandler),
-                    (r'/models', CryptoExpertServer.AccountHandler),
-                    (r'/datasets', CryptoExpertServer.AccountHandler),
-                    (r'/dashboard', CryptoExpertServer.AccountHandler),
+                    # (r'/', CryptoExpertServer.AccountHandler),
+                    # (r'/models', CryptoExpertServer.AccountHandler),
+                    # (r'/datasets', CryptoExpertServer.AccountHandler),
+                    # (r'/dashboard', CryptoExpertServer.AccountHandler),
                     # Data based requests
                     (r'/wallet', CryptoExpertServer.AccountHandler),
                     (r'/wallet/details', CryptoExpertServer.AccountHandler),
@@ -109,7 +117,12 @@ class CryptoExpertServer:
 
                     # Chart data authenticated endpoints
                     (r'/data/prices', CryptoExpertServer.DataHandler),
+
+                    # Datasets
                     (r'/data/datasets', CryptoExpertServer.DataHandler),
+
+                    # Models
+                    (r'/data/models', CryptoExpertServer.DataHandler),
 
                     # Agent status
                     (r'/agents/status', CryptoExpertServer.AgentHandler),
@@ -280,7 +293,7 @@ class CryptoExpertServer:
             self.LOGGER = Logger("TrainerHandler")
             
             # Define trainer class
-            self.trainer = DNNTrainer(1.0, "GDAX", "BTC-USD")
+            self.trainer = DNNTrainer(1.0)
 
         #
         # Handles an incoming Training related GET request and returns
@@ -345,21 +358,11 @@ class CryptoExpertServer:
             # Attempt to authenticate user via cookie token
             username = self.authenticateToken()
 
-            # Define valid app urls
-            valid_app_urls = ["/", "/index.html", "/dashboard", "/models", "/datasets"]
-
             # Make sure username is not None, and was successfully authenticated
             if username:
-                
-                # Send app html if url in defined valid app urls
-                if self.request.uri in valid_app_urls:
-                    
-                    # Send index.html file
-                    self.sendHTML("../index.html")
-                    return
 
                 # Balance requests
-                elif self.request.uri == "/wallet/details":
+                if self.request.uri == "/wallet/details":
                     
                     # Get the account wallet info
                     walletInfo = self.accountManager.getAccountWalletInfo(username)
@@ -645,9 +648,6 @@ class CryptoExpertServer:
             # Define the crypto analytics helper for data
             # self.cryptoAnalytics = CryptoAnalyitics()
 
-            # Define a dataset manager
-            self.datasetManager = DatasetManager()
-
             # Define logger instance
             self.LOGGER = Logger("DataHandler")
 
@@ -699,8 +699,19 @@ class CryptoExpertServer:
             # Data request for datasets listing
             elif self.request.uri[0:14] == "/data/datasets":
 
+                # Create a dataset manager
+                datasetManager = DatasetManager()
+
                 # Send dataset summaries from dataset manager
-                self.write(json.dumps(self.datasetManager.getDatasetSummaries()))
+                self.write(json.dumps(datasetManager.getDatasetSummaries()))
+
+            elif self.request.uri[0:12] == "/data/models":
+
+                # Create a model manager
+                modelManager = ModelManager()
+
+                # Send model sumarries from model manager
+                self.write(json.dumps(modelManager.getModelSummaries()))
 
             else:
                 # Write 404 not found
@@ -770,9 +781,6 @@ class CryptoExpertServer:
                 finally:
                     httpClient.close()
 
-
-
-
     #
     # RequestHandler class that handles HTML file requests
     #
@@ -813,3 +821,43 @@ class CryptoExpertServer:
             else:
                 self.LOGGER.log("Unrecognized GET: {}".format(self.request.uri))
                 self.write("404")
+
+    #
+    # RequestHandler class that handles requests for frontend app
+    #
+    class AppHandler(RequestHandler):
+
+        #
+        # Custom RequestHandler initialization hook for subclasses from superclass
+        #
+        def initialize(self):
+
+            # Define base path for html files
+            self.BASE_PATH = BASE_PATH
+            self.LOGGER = Logger("AppHandler")
+
+        #
+        # Define get function for handling requests
+        #
+        #   Parameters
+        #       query: <string> - query string
+        #
+        def get(self):
+
+            # Logging
+            self.LOGGER.log("GET: {}".format(self.request.uri))
+
+            # Define valid app urls
+            valid_app_urls = ["/", "/index.html", "/dashboard", "/models", "/datasets"]
+
+            # Send app html if url in defined valid app urls
+            if self.request.uri in valid_app_urls:
+
+                # Send index.html file
+                self.render(self.BASE_PATH + "index.html")
+
+            # Else, GET is not recognized
+            else:
+                self.LOGGER.log("Invalid app request: {}".format(self.request.uri))
+                self.write("404")
+

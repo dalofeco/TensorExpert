@@ -1,3 +1,10 @@
+/*
+    AuthActions.js
+
+    Defines state altering and thunk actions for external communications related to authentication.
+
+ */
+
 import {AuthActionTypes, UIActionTypes} from '../constants/ActionTypes';
 import {DisplayErrorAction} from "./UIActions";
 import {getCookie} from "./cookie";

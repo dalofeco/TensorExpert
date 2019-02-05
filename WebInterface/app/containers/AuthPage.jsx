@@ -9,7 +9,7 @@ import {LoginAction, RegisterAction} from "../actions/AuthActions";
 
 import LoginForm from '../components/LoginForm';
 import RegisterForm from '../components/RegisterForm';
-import LoadingPage from "../components/LoadingPage";
+import Loading from "../components/Loading";
 
 //
 // Defines AuthPage container containing the entire authentication page
@@ -93,7 +93,7 @@ class AuthPage extends Component {
             dispatchLogout();
 
             return (
-                <LoadingPage/>
+                <Loading/>
             )
 
             // Check if register page

@@ -1,11 +1,14 @@
-import {AuthActionTypes} from "../constants/ActionTypes";
+/*
+    AuthReducer.js
 
-const initialState = {
-    authenticated: false,
-    loading: false,
-};
+    Defines the reducer for authentication related actions.
 
-const AuthReducer = (state = initialState, action) => {
+ */
+
+import { AuthActionTypes } from "../constants/ActionTypes";
+import { AuthState } from "../constants/States";
+
+const AuthReducer = (state = AuthState(), action) => {
 
     switch (action.type) {
 

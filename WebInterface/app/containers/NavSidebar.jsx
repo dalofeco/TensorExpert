@@ -7,7 +7,6 @@ import { Sidebar, Segment, Button, Menu, Icon, Image, Header } from 'semantic-ui
 import { ShowSidebarAction } from '../actions/UIActions';
 
 import '../styles/NavSidebar.scss'
-import {RouterNavigateAction} from "../actions/RouterActions";
 
 /*
  * Define SidebarContainer class container
@@ -72,7 +71,6 @@ const mapStateToProps = state => {
 const mapDispatchToProps = dispatch => {
     return {
         dispatchShowSidebar: (visible) => dispatch(ShowSidebarAction(visible)),
-        dispatchRouter: (location) => dispatch(RouterNavigateAction(location)),
     }
 };
 

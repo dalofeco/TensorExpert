@@ -1,0 +1,105 @@
+/*
+    ModelActions.js
+
+    Defines state altering and thunk actions for external communications related to models.
+
+ */
+
+import {ModelActionTypes} from '../constants/ActionTypes';
+import {DisplayErrorAction} from "./UIActions";
+import {ModelsContainerModes} from "../constants/ContainerModes";
+
+
+export const ModelsLoadingAction = (loading) => {
+    return {
+        type: ModelActionTypes.MODELS_LOADING,
+        loading: loading,
+    };
+};
+
+export const ModelsRefreshAction = (models) => {
+    return {
+        type: ModelActionTypes.MODELS_REFRESH,
+        models,
+    };
+};
+
+export const ModelCreateModeAction = () => {
+    return {
+        type: ModelActionTypes.MODEL_CREATE_MODE,
+        mode: ModelsContainerModes.CREATE_MODE,
+    };
+};
+
+export const ModelInspectModeAction = (model_id) => {
+    return {
+        type: ModelActionTypes.MODEL_INSPECT_MODE,
+        mode: ModelsContainerModes.INSPECT_MODE,
+        targetID: model_id,
+    };
+};
+
+export const ModelCardsModeAction = () => {
+    return {
+        type: ModelActionTypes.MODEL_CARDS_MODE,
+        mode: ModelsContainerModes.CARDS_MODE,
+    };
+};
+
+
+// Refresh models 'thunk' Action
+export const ModelsRefresh = () => {
+
+    return (dispatch) => {
+
+        // Show loading animation
+        dispatch(ModelsLoadingAction(true));
+
+        // Define request options
+        const url = "/data/models";
+        const options = {
+            method: "GET",
+            credentials: 'same-origin',
+            mode: 'same-origin',
+            referrer: "no-referrer",
+            headers: {
+                "Content-Type": "application/json"
+            },
+        };
+
+        // Fetch url and handle response
+        fetch(url, options).then((response) => {
+
+            // If error in response, throw with msg for handler
+            if (!response.ok) {
+                console.log(response);
+                throw Error(response.statusText);
+            }
+
+            return response.json();
+
+
+            // Parse the response and redirect if needed
+        }).then((models) => {
+
+            // If url is specified
+            if ( models )
+
+            // Login true
+                dispatch(ModelsRefreshAction(models));
+        })
+
+        // Catch errors with global error display action
+            .catch((msg) => {
+                console.log(msg);
+
+                // And display error message
+                dispatch(DisplayErrorAction(true, msg));
+
+                throw Error(msg);
+
+                // Dispatch loading action to stop loading
+            }).then(() => dispatch(ModelsLoadingAction(false)));
+
+    }
+};

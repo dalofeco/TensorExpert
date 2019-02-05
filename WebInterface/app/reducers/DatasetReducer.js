@@ -1,12 +1,14 @@
-import {DatasetActionTypes} from "../constants/ActionTypes";
+/*
+    DatasetReducer.js
 
-const initialState = {
-    datasets: [],
-    dataset: null,
-    loading: false,
-};
+    Defines the reducer for dataset related actions.
 
-const DatasetReducer = (state = initialState, action) => {
+ */
+
+import { DatasetActionTypes } from "../constants/ActionTypes";
+import { DatasetState } from "../constants/States";
+
+const DatasetReducer = (state = DatasetState(), action) => {
 
     switch (action.type) {
 
@@ -25,11 +27,14 @@ const DatasetReducer = (state = initialState, action) => {
                 loading: action.loading,
             };
 
-        // Action to change loading state of UI
-        case DatasetActionTypes.DATASET_SELECT:
+        // Cases to change dataset container mode
+        case DatasetActionTypes.DATASET_CREATE_MODE:
+        case DatasetActionTypes.DATASET_INSPECT_MODE:
+        case DatasetActionTypes.DATASET_CARDS_MODE:
             return {
                 ...state,
-                dataset: action.dataset,
+                mode: action.mode,
+                targetID: action.targetID ? action.targetID : null,
             };
 
         default:

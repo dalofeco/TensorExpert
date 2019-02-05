@@ -1,12 +1,10 @@
-import time
-from Learning.Trainer import DNNTrainer
-from Learning.DatasetHelper import DatasetHelper
+from Trainer.Trainer import DNNTrainer
 
 # Define DNN trainer with dataset BTC for GDAX BTC-USD
 trainer = DNNTrainer("BTC")
 
 # Run trainer with x epochs and x hrs of data
-trainer.train(100)
+trainer.train(10000)
 
 #currentTime = time.time()
 #datasetHours = 372

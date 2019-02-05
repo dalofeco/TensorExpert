@@ -14,7 +14,8 @@ WebInterface/tickers/*.json
 WebInterface/secure/*.json
 WebInterface/node_modules
 
-Learning/Datasets
+Datasets/Datasets
+Models/Models
 
 test*.py
 

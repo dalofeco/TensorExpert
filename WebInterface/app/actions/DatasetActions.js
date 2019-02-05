@@ -1,5 +1,13 @@
+/*
+    DatasetActions.js
+
+    Defines state altering and thunk actions for external communications related to datasets.
+
+ */
+
 import {DatasetActionTypes} from '../constants/ActionTypes';
 import {DisplayErrorAction} from "./UIActions";
+import {DatasetsContainerModes} from "../constants/ContainerModes";
 
 
 export const DatasetsLoadingAction = (loading) => {
@@ -22,6 +30,29 @@ export const DatasetSelectAction = (dataset) => {
         dataset,
     };
 };
+
+export const DatasetCreateModeAction = () => {
+    return {
+        type: DatasetActionTypes.DATASET_CREATE_MODE,
+        mode: DatasetsContainerModes.CREATE_MODE,
+    };
+};
+
+export const DatasetInspectModeAction = (dataset_id) => {
+    return {
+        type: DatasetActionTypes.DATASET_INSPECT_MODE,
+        mode: DatasetsContainerModes.INSPECT_MODE,
+        targetID: dataset_id,
+    };
+};
+
+export const DatasetCardsModeAction = () => {
+    return {
+        type: DatasetActionTypes.DATASET_CARDS_MODE,
+        mode: DatasetsContainerModes.CARDS_MODE,
+    };
+};
+
 
 
 // Refresh databases 'thunk' Action
