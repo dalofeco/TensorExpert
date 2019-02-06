@@ -1,0 +1,192 @@
+'''
+CryptoExpertServer.py
+
+Defines the CryptoExpertServer class, responsible for starting
+the Tornado server to serve the web application for the browser,
+and the backend data interface.
+
+Handler classes are defined for different request scopes.
+
+'''
+
+
+import os
+import json
+import tornado
+from tornado.web import RequestHandler
+
+from WebInterface.CryptoExpertServer.AccountHandler import AccountHandler
+from WebInterface.CryptoExpertServer.AppHandler import AppHandler
+from WebInterface.CryptoExpertServer.AgentHandler import AgentHandler
+from WebInterface.CryptoExpertServer.DataHandler import DataHandler
+from WebInterface.CryptoExpertServer.LoginHandler import LoginHandler
+# from WebInterface.CryptoExpertServer.TrainerHandler import TrainerHandler
+
+from utils.Logger import Logger
+from utils import Safe
+
+
+BASE_PATH = os.getcwd() + "/WebInterface/"
+
+
+# ----------------------------------------------------------- #
+#                     CryptoExpertServer                      #
+#   Defines a class to handle a tornado web application that  #
+#   establishes the link between request and handler classes  #
+# ----------------------------------------------------------- #
+class CryptoExpertServer:
+    
+    # Constructor
+    def __init__(self, port=443):
+        
+        # Class variables definitions
+        self.PORT = port
+
+        # Define server base path
+        self.BASE_PATH = BASE_PATH
+
+        # Define the paths for static files
+        bundlePath = self.BASE_PATH + "bundle/"
+        jsPath = self.BASE_PATH + "js/"
+        cssPath = self.BASE_PATH + "css/"
+        imgPath = self.BASE_PATH + "img/"
+
+        # Define logger
+        self.LOGGER = Logger("CryptoExpertServer")
+        
+        try:
+            # Open the cookie secret file
+            with open(self.BASE_PATH + "secure/cookie-secret.json") as secretFile:
+
+                # Load the cookie secret onto a variable
+                secret = json.loads(secretFile.read())['cookie-secret']
+
+                # Define options for the web application
+                options = {
+                    "cookie_secret": secret,
+                    "login_url": "/login",
+                    "debug": True,
+                }
+
+                # Define tornado web application urls
+                application = tornado.web.Application([
+
+                    # Static files 
+                    (r'/bundle/(.*)',   tornado.web.StaticFileHandler, {"path": bundlePath},),
+                    (r'/js/(.*)',       tornado.web.StaticFileHandler, {"path": jsPath},),
+                    (r'/css/(.*)',      tornado.web.StaticFileHandler, {"path": cssPath},),
+                    (r'/img/(.*)',      tornado.web.StaticFileHandler, {"path": imgPath},),
+                    (r'/(favicon.ico)', tornado.web.StaticFileHandler, {"path": imgPath},),
+
+                    # Serve react application
+                    (r'/',           AppHandler),
+                    (r'/dashboard',  AppHandler),
+                    (r'/models',     AppHandler),
+                    (r'/datasets',   AppHandler),
+
+                    # Credential login handler
+                    (r'/login',             LoginHandler),
+                    (r'/logout',            LoginHandler),
+                    (r'/auth',              LoginHandler),
+                    (r'/register',          LoginHandler),
+                    (r'/forgot-password',   LoginHandler),
+                    
+                    # Account authentication based 
+                    # (r'/models', CryptoExpertServer.AccountHandler),
+                    # (r'/datasets', CryptoExpertServer.AccountHandler),
+                    # (r'/dashboard', CryptoExpertServer.AccountHandler),
+
+                    # Account based requests
+                    (r'/wallet',                        AccountHandler),
+                    (r'/wallet/details',                AccountHandler),
+                    (r'/wallet/submitNewTransaction',   AccountHandler),
+                    (r'/wallet/csvTxUpload',            AccountHandler),
+                    (r'/transactions',                  AccountHandler),
+                    (r'/ticker',                        AccountHandler),
+                    (r'/ticker/tickers',                AccountHandler),
+                    (r'/chart',                         AccountHandler),
+                    
+                    # Trainer html and active handlers
+                    # (r'/trainer/train', TrainerHandler),
+
+                    # Data request endpoints
+                    (r'/data/prices',   DataHandler),
+                    (r'/data/datasets', DataHandler),
+                    (r'/data/models',   DataHandler),
+
+                    # Agent endpoint
+                    (r'/agents/status', AgentHandler),
+
+
+
+                    # And a handler for all else (*WARNING: ONLY FOR NOW*)
+                    # (r'/(.*)', CryptoExpertServer.HTMLHandler),
+                ], **options)
+
+                # Define the class HTTP server with defined certificates for SSL
+                self.http_server = tornado.httpserver.HTTPServer(application, ssl_options={
+                    "certfile": self.BASE_PATH + "/secure/ce.crt",
+                    "keyfile": self.BASE_PATH + "/secure/ce.key"
+                })
+        except FileNotFoundError:
+            print("Certificate data is missing. Check the documentation for more details.")
+            return
+
+    # Starts server listening
+    def start(self):
+        
+        # Listen on defined port
+        self.http_server.listen(self.PORT)
+        
+        # Log server listening message
+        self.LOGGER.log("Starting to listen on port: {}".format(self.PORT))
+        
+        # Run current tornado io loop
+        tornado.ioloop.IOLoop.current().start()
+
+
+
+        
+    #
+    # RequestHandler class that handles HTML file requests
+    #
+    class HTMLHandler(RequestHandler):
+
+        #
+        # Custom RequestHandler initialization hook for subclasses from superclass
+        #
+        def initialize(self):
+
+            # Define base path for html files
+            self.BASE_PATH = BASE_PATH
+            self.HTML_BASE_PATH = BASE_PATH + "html/"
+
+            self.LOGGER = Logger("HTMLHandler")
+
+        #
+        # Define get function for handling requests
+        #
+        #   Parameters
+        #       query: <string> - query string
+        #
+        def get(self, query):
+
+            # Logging
+            self.LOGGER.log("HTMLHandler GET: {}".format(query))
+
+            # Make sure requested file exists, and render it
+            if os.path.exists(self.HTML_BASE_PATH + query):
+                self.render(self.HTML_BASE_PATH + query)
+
+            # If query is for favicon, send it
+            elif query == "favicon.ico":
+                with open(self.BASE_PATH + 'resources/favicon.ico', 'rb') as iconFile:
+                    self.write(iconFile.read())
+
+            # Else, GET is not recognized
+            else:
+                self.LOGGER.log("Unrecognized GET: {}".format(self.request.uri))
+                self.write("404")
+
+
+
