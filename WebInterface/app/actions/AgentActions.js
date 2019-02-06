@@ -13,7 +13,7 @@ export const FetchStatusAction = () => {
 
     return (dispatch) => {
 
-        dispatch(StatusLoadingAction(true))
+        dispatch(StatusLoadingAction(true));
 
         const url = '/agents/status';
         const options = {
@@ -40,7 +40,7 @@ export const FetchStatusAction = () => {
 
             dispatch(StatusChangeAction(status))
 
-        }).catch((err) => {
+        }).catch((err) => { 
             console.log(err);
 
             // And display error message

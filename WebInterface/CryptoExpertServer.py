@@ -201,13 +201,24 @@ class CryptoExpertServer:
                 cookieToken = tornado.escape.xhtml_escape(cookieToken)
                 cookieClientID = tornado.escape.xhtml_escape(cookieClientID)
 
+                # Decode byte strings if necessary
+                if type(cookieToken) == bytes:
+                    cookieToken = cookieToken.decode()
+                if type(cookieClientID) == bytes:
+                    cookieClientID = cookieClientID.decode()
+
                 # Authenticate user with token
                 username = self.authenticator.authenticateToken(cookieToken, cookieClientID)
                     
                 # Make sure username is returned to validate authentication
                 if username:
                     authenticated = username
-                    
+
+            # Clear cookies if they failed to authenticate
+            if not authenticated:
+                self.clear_cookie("auth-token")
+                self.clear_cookie("client-id")
+
             return authenticated
         
         #
@@ -627,6 +638,11 @@ class CryptoExpertServer:
 
                     # Send auth state
                     self.write(json.dumps({'auth': True}))
+
+                # Failed to authenticate token
+                else:
+                    # Send false auth result
+                    self.write(json.dumps({'auth': False}))
 
                 return
 

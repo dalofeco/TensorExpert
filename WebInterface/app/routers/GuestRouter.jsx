@@ -50,7 +50,6 @@ class GuestRouter extends Component {
 
                                 <Redirect to="/login" from="*"/>
 
-
                             </Switch>
                         </Sidebar.Pusher>
                     </Sidebar.Pushable>

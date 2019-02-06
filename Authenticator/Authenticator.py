@@ -125,6 +125,9 @@ class Authenticator:
                     # Mark as authenticated
                     authenticated = clientData['username']
 
+                else:
+                    self.LOGGER.log("authenticateToken(): Different tokens! ({}) vs ({})".format(storedToken, authToken))
+                    print(clientData['username'])
             # Invalid client id
             else:
                 self.LOGGER.log("authenticateToken(): Invalid client id supplied.")
@@ -289,21 +292,3 @@ class Authenticator:
                 unique = True
                 
         return newID
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        
-        

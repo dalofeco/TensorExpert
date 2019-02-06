@@ -51,7 +51,6 @@ class UserRouter extends Component {
 
                                 <Redirect to="/dashboard" from="/" />
                                 <Redirect to="/dashboard" from="/login"/>
-                                <Redirect to="/dashboard" from = "*"/>
 
                             </Switch>
                         </Sidebar.Pusher>

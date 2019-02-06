@@ -14,10 +14,8 @@ import {getCookie} from "./cookie";
 export const AuthTokenAction = () => {
 
     return (dispatch) => {
-        const cookie = getCookie('client-id');
+        const cookie = getCookie('client-id') && getCookie('auth-token');
         if (cookie) {
-
-            console.log("AuthTokenAction");
 
             dispatch(AuthLoadingAction(true));
 
@@ -28,9 +26,6 @@ export const AuthTokenAction = () => {
                 credentials: 'same-origin',
                 mode: 'same-origin',
                 referrer: "no-referrer",
-                headers: {
-                    "Content-Type": "application/json"
-                },
             };
 
             fetch(url, options).then((response) => {
@@ -43,19 +38,19 @@ export const AuthTokenAction = () => {
 
                 return response.json();
 
-
-                // Parse the response and redirect if needed
+            // Parse the response and check if authenticated
             }).then((response) => {
 
                 // Parse JSON response into expected values
                 const {auth} = response;
-                console.log(response);
 
                 // If auth is true
                 if (auth) {
-
-                    // Login true
+                    // Authenticated
                     dispatch(AuthStateChange(true));
+                } else {
+                    // Not authenticated
+                    dispatch(AuthStateChange(false));
                 }
             })
 
@@ -66,12 +61,13 @@ export const AuthTokenAction = () => {
                     // And display error message
                     dispatch(DisplayErrorAction(true, msg));
 
-                    throw Error(msg);
-
                     // Dispatch loading action to stop loading
-                }).then(() => dispatch(AuthLoadingAction(false)));
+                }).finally(() => dispatch(AuthLoadingAction(false)));
+
+        // No cookie available
         } else {
-            console.log("No cookie")
+            // Set as unauthenticated
+            dispatch(AuthStateChange(false))
         }
 
     };

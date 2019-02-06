@@ -2,212 +2,15 @@
 <project version="4">
   <component name="ChangeListManager">
     <list default="true" id="6a6dbc90-b4b1-4724-acc0-5558b2c45a56" name="Default Changelist" comment="">
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/train.npy" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/0.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/1.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/10.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/100.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/101.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/102.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/103.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/104.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/105.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/106.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/107.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/108.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/109.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/11.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/110.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/111.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/112.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/113.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/114.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/115.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/116.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/117.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/118.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/119.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/12.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/120.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/121.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/13.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/14.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/15.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/16.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/17.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/18.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/19.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/2.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/20.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/21.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/22.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/23.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/24.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/25.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/26.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/27.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/28.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/29.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/3.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/30.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/31.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/32.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/33.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/34.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/35.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/36.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/37.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/38.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/39.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/4.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/40.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/41.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/42.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/43.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/44.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/45.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/46.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/47.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/48.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/49.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/5.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/50.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/51.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/52.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/53.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/54.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/55.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/56.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/57.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/58.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/59.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/6.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/60.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/61.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/62.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/63.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/64.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/65.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/66.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/67.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/68.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/69.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/7.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/70.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/71.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/72.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/73.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/74.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/75.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/76.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/77.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/78.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/79.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/8.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/80.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/81.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/82.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/83.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/84.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/85.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/86.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/87.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/88.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/89.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/9.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/90.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/91.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/92.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/93.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/94.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/95.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/96.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/97.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/98.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/training/99.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/validation.npy" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/validation/0.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/validation/1.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/validation/10.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/validation/11.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/validation/12.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/validation/13.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/validation/14.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/validation/15.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/validation/16.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/validation/17.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/validation/18.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/validation/19.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/validation/2.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/validation/20.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/validation/21.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/validation/22.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/validation/23.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/validation/24.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/validation/25.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/validation/26.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/validation/27.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/validation/28.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/validation/29.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/validation/3.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/validation/30.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/validation/31.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/validation/32.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/validation/33.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/validation/34.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/validation/35.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/validation/36.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/validation/4.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/validation/5.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/validation/6.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/validation/7.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/validation/8.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/../Datasets/Datasets/BTC/validation/9.tfrecord" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/app/actions/ModelActions.js" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/app/components/ModelDetails.jsx" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/app/components/SimpleNavbar.jsx" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/app/constants/ContainerModes.js" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/app/reducers/ModelReducer.js" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/app/styles/Global.scss" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/app/styles/ModelCard.scss" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/../.gitignore" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../Databases/MongoHelper.py" beforeDir="false" afterPath="$PROJECT_DIR$/../Databases/MongoHelper.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../Learning/DatasetHelper.py" beforeDir="false" afterPath="$PROJECT_DIR$/../Datasets/Dataset.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../Learning/Models.py" beforeDir="false" afterPath="$PROJECT_DIR$/../Models/Model.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../Learning/Trainer.py" beforeDir="false" afterPath="$PROJECT_DIR$/../Trainer/Trainer.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../Models/.empty" beforeDir="false" afterPath="$PROJECT_DIR$/../Datasets/Datasets/.empty" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/dictionaries/dalof.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/dictionaries/dalof.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../Authenticator/Authenticator.py" beforeDir="false" afterPath="$PROJECT_DIR$/../Authenticator/Authenticator.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/CryptoExpertServer.py" beforeDir="false" afterPath="$PROJECT_DIR$/CryptoExpertServer.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/App.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/App.jsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/actions/AgentActions.js" beforeDir="false" afterPath="$PROJECT_DIR$/app/actions/AgentActions.js" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/actions/AuthActions.js" beforeDir="false" afterPath="$PROJECT_DIR$/app/actions/AuthActions.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/actions/DatasetActions.js" beforeDir="false" afterPath="$PROJECT_DIR$/app/actions/DatasetActions.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/actions/RouterActions.js" beforeDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/actions/UIActions.js" beforeDir="false" afterPath="$PROJECT_DIR$/app/actions/UIActions.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/components/DatasetCard.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/components/DatasetCard.jsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/components/DatasetCards.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/components/CardsView.jsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/components/DatasetDetails.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/components/DatasetDetails.jsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/components/LoadingPage.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/components/Loading.jsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/components/ModelCard.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/components/ModelCard.jsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/components/VictoryLoading.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/components/VictoryLoading.jsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/constants/ActionTypes.js" beforeDir="false" afterPath="$PROJECT_DIR$/app/constants/ActionTypes.js" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/constants/States.js" beforeDir="false" afterPath="$PROJECT_DIR$/app/constants/States.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/containers/AuthPage.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/containers/AuthPage.jsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/containers/DatasetsContainer.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/containers/DatasetsContainer.jsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/containers/ModelCards.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/containers/ModelsContainer.jsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/containers/NavSidebar.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/containers/NavSidebar.jsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/reducers/AgentReducer.js" beforeDir="false" afterPath="$PROJECT_DIR$/app/reducers/AgentReducer.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/reducers/AuthReducer.js" beforeDir="false" afterPath="$PROJECT_DIR$/app/reducers/AuthReducer.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/reducers/DatasetReducer.js" beforeDir="false" afterPath="$PROJECT_DIR$/app/reducers/DatasetReducer.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/reducers/UIReducer.js" beforeDir="false" afterPath="$PROJECT_DIR$/app/reducers/UIReducer.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/routers/AppRouter.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/routers/AppRouter.jsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/routers/GuestRouter.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/routers/GuestRouter.jsx" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/routers/UserRouter.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/routers/UserRouter.jsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/stores/store.js" beforeDir="false" afterPath="$PROJECT_DIR$/app/stores/store.js" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/bundle/bundle.js" beforeDir="false" afterPath="$PROJECT_DIR$/bundle/bundle.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/bundle/main.css" beforeDir="false" afterPath="$PROJECT_DIR$/bundle/main.css" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../train.py" beforeDir="false" afterPath="$PROJECT_DIR$/../train.py" afterDir="false" />
     </list>
     <ignored path="$PROJECT_DIR$/public/js/" />
     <ignored path="$PROJECT_DIR$/.tmp/" />
@@ -229,8 +32,8 @@
           <file pinned="false" current-in-tab="false">
             <entry file="file://$PROJECT_DIR$/app/components/DatasetDetails.jsx">
               <provider selected="true" editor-type-id="text-editor">
-                <state relative-caret-position="850">
-                  <caret line="62" column="25" lean-forward="true" selection-end-line="101" />
+                <state relative-caret-position="884">
+                  <caret line="62" column="25" selection-end-line="101" />
                   <folding>
                     <element signature="e#0#39#0" expanded="true" />
                   </folding>
@@ -241,8 +44,8 @@
           <file pinned="false" current-in-tab="false">
             <entry file="file://$PROJECT_DIR$/app/components/LoginForm.jsx">
               <provider selected="true" editor-type-id="text-editor">
-                <state relative-caret-position="187">
-                  <caret line="11" column="18" lean-forward="true" selection-start-line="11" selection-start-column="18" selection-end-line="11" selection-end-column="36" />
+                <state relative-caret-position="136">
+                  <caret line="11" column="18" selection-start-line="11" selection-start-column="18" selection-end-line="11" selection-end-column="36" />
                   <folding>
                     <element signature="e#0#26#0" expanded="true" />
                   </folding>
@@ -254,16 +57,16 @@
             <entry file="file://$PROJECT_DIR$/app/components/Loading.jsx">
               <provider selected="true" editor-type-id="text-editor">
                 <state relative-caret-position="306">
-                  <caret line="24" column="20" lean-forward="true" selection-start-line="24" selection-start-column="20" selection-end-line="24" selection-end-column="20" />
+                  <caret line="24" column="20" selection-start-line="24" selection-start-column="20" selection-end-line="24" selection-end-column="20" />
                 </state>
               </provider>
             </entry>
           </file>
-          <file pinned="false" current-in-tab="true">
+          <file pinned="false" current-in-tab="false">
             <entry file="file://$PROJECT_DIR$/app/containers/ModelsContainer.jsx">
               <provider selected="true" editor-type-id="text-editor">
-                <state relative-caret-position="726">
-                  <caret line="160" column="56" selection-start-line="160" selection-start-column="56" selection-end-line="160" selection-end-column="56" />
+                <state relative-caret-position="454">
+                  <caret line="35" selection-start-line="35" selection-end-line="35" />
                   <folding>
                     <element signature="e#0#39#0" expanded="true" />
                   </folding>
@@ -274,11 +77,8 @@
           <file pinned="false" current-in-tab="false">
             <entry file="file://$PROJECT_DIR$/app/components/VictoryLoading.jsx">
               <provider selected="true" editor-type-id="text-editor">
-                <state relative-caret-position="204">
-                  <caret line="18" column="54" lean-forward="true" selection-start-line="18" selection-start-column="54" selection-end-line="18" selection-end-column="54" />
-                  <folding>
-                    <element signature="e#0#40#0" expanded="true" />
-                  </folding>
+                <state relative-caret-position="289">
+                  <caret line="18" column="54" selection-start-line="18" selection-start-column="54" selection-end-line="18" selection-end-column="54" />
                 </state>
               </provider>
             </entry>
@@ -286,11 +86,44 @@
           <file pinned="false" current-in-tab="false">
             <entry file="file://$PROJECT_DIR$/app/components/ModelDetails.jsx">
               <provider selected="true" editor-type-id="text-editor">
-                <state relative-caret-position="136">
+                <state relative-caret-position="425">
                   <caret line="35" column="19" selection-start-line="35" selection-start-column="19" selection-end-line="35" selection-end-column="19" />
                   <folding>
                     <element signature="e#0#39#0" expanded="true" />
                   </folding>
+                </state>
+              </provider>
+            </entry>
+          </file>
+          <file pinned="false" current-in-tab="false">
+            <entry file="file://$PROJECT_DIR$/app/routers/GuestRouter.jsx">
+              <provider selected="true" editor-type-id="text-editor">
+                <state relative-caret-position="623">
+                  <caret line="50" column="64" selection-start-line="50" selection-start-column="64" selection-end-line="50" selection-end-column="64" />
+                  <folding>
+                    <element signature="e#0#39#0" expanded="true" />
+                  </folding>
+                </state>
+              </provider>
+            </entry>
+          </file>
+          <file pinned="false" current-in-tab="false">
+            <entry file="file://$PROJECT_DIR$/app/actions/AuthActions.js">
+              <provider selected="true" editor-type-id="text-editor">
+                <state relative-caret-position="272">
+                  <caret line="18" selection-start-line="18" selection-end-line="18" />
+                  <folding>
+                    <element signature="n#!!doc" expanded="true" />
+                  </folding>
+                </state>
+              </provider>
+            </entry>
+          </file>
+          <file pinned="false" current-in-tab="true">
+            <entry file="file://$PROJECT_DIR$/app/actions/AgentActions.js">
+              <provider selected="true" editor-type-id="text-editor">
+                <state relative-caret-position="426">
+                  <caret line="42" column="28" selection-start-line="42" selection-start-column="28" selection-end-line="42" selection-end-column="28" />
                 </state>
               </provider>
             </entry>
@@ -307,12 +140,12 @@
         </leaf>
       </split-first>
       <split-second>
-        <leaf>
-          <file pinned="false" current-in-tab="false">
+        <leaf SIDE_TABS_SIZE_LIMIT_KEY="300">
+          <file pinned="false" current-in-tab="true">
             <entry file="file://$PROJECT_DIR$/app/containers/DatasetsContainer.jsx">
               <provider selected="true" editor-type-id="text-editor">
-                <state relative-caret-position="629">
-                  <caret line="55" column="59" lean-forward="true" selection-start-line="55" selection-start-column="59" selection-end-line="55" selection-end-column="59" />
+                <state relative-caret-position="374">
+                  <caret line="55" column="59" selection-start-line="55" selection-start-column="59" selection-end-line="55" selection-end-column="59" />
                   <folding>
                     <element signature="e#0#39#0" expanded="true" />
                   </folding>
@@ -323,8 +156,8 @@
           <file pinned="false" current-in-tab="false">
             <entry file="file://$PROJECT_DIR$/app/routers/UserRouter.jsx">
               <provider selected="true" editor-type-id="text-editor">
-                <state relative-caret-position="85">
-                  <caret line="14" lean-forward="true" selection-start-line="14" selection-end-line="14" />
+                <state relative-caret-position="187">
+                  <caret line="20" column="9" selection-start-line="20" selection-start-column="9" selection-end-line="20" selection-end-column="9" />
                   <folding>
                     <element signature="e#0#39#0" expanded="true" />
                   </folding>
@@ -333,10 +166,37 @@
             </entry>
           </file>
           <file pinned="false" current-in-tab="false">
+            <entry file="file://$PROJECT_DIR$/app/routers/AppRouter.jsx">
+              <provider selected="true" editor-type-id="text-editor">
+                <state relative-caret-position="612">
+                  <caret line="36" column="36" selection-start-line="36" selection-start-column="36" selection-end-line="36" selection-end-column="36" />
+                  <folding>
+                    <element signature="e#0#39#0" expanded="true" />
+                  </folding>
+                </state>
+              </provider>
+            </entry>
+          </file>
+          <file pinned="false" current-in-tab="false">
+            <entry file="file://$PROJECT_DIR$/app/constants/States.js">
+              <provider selected="true" editor-type-id="text-editor">
+                <state relative-caret-position="612">
+                  <caret line="36" column="22" selection-start-line="36" selection-start-column="22" selection-end-line="36" selection-end-column="22" />
+                  <folding>
+                    <element signature="n#!!doc" expanded="true" />
+                  </folding>
+                </state>
+              </provider>
+            </entry>
+          </file>
+          <file pinned="false" current-in-tab="false">
             <entry file="file://$PROJECT_DIR$/app/App.jsx">
               <provider selected="true" editor-type-id="text-editor">
-                <state relative-caret-position="170">
-                  <caret line="10" column="24" selection-start-line="10" selection-start-column="24" selection-end-line="10" selection-end-column="24" />
+                <state relative-caret-position="323">
+                  <caret line="19" column="16" selection-start-line="19" selection-start-column="16" selection-end-line="19" selection-end-column="16" />
+                  <folding>
+                    <element signature="e#0#26#0" expanded="true" />
+                  </folding>
                 </state>
               </provider>
             </entry>
@@ -344,8 +204,8 @@
           <file pinned="false" current-in-tab="false">
             <entry file="file://$PROJECT_DIR$/app/components/SimpleNavbar.jsx">
               <provider selected="true" editor-type-id="text-editor">
-                <state relative-caret-position="216">
-                  <caret line="18" column="37" lean-forward="true" selection-start-line="18" selection-start-column="37" selection-end-line="18" selection-end-column="37" />
+                <state relative-caret-position="249">
+                  <caret line="18" column="37" selection-start-line="18" selection-start-column="37" selection-end-line="18" selection-end-column="37" />
                   <folding>
                     <element signature="n#!!doc" expanded="true" />
                     <element signature="e#79#105#0" expanded="true" />
@@ -355,18 +215,6 @@
             </entry>
           </file>
           <file pinned="false" current-in-tab="false">
-            <entry file="file://$PROJECT_DIR$/app/routers/GuestRouter.jsx">
-              <provider selected="true" editor-type-id="text-editor">
-                <state relative-caret-position="351">
-                  <caret line="22" lean-forward="true" selection-start-line="22" selection-end-line="22" />
-                  <folding>
-                    <element signature="e#0#39#0" expanded="true" />
-                  </folding>
-                </state>
-              </provider>
-            </entry>
-          </file>
-          <file pinned="false" current-in-tab="true">
             <entry file="file://$PROJECT_DIR$/app/actions/ModelActions.js">
               <provider selected="true" editor-type-id="text-editor">
                 <state relative-caret-position="493">
@@ -382,8 +230,8 @@
           <file pinned="false" current-in-tab="false">
             <entry file="file://$PROJECT_DIR$/app/constants/ActionTypes.js">
               <provider selected="true" editor-type-id="text-editor">
-                <state relative-caret-position="629">
-                  <caret line="37" column="23" lean-forward="true" selection-start-line="37" selection-start-column="23" selection-end-line="37" selection-end-column="23" />
+                <state relative-caret-position="544">
+                  <caret line="37" column="23" selection-start-line="37" selection-start-column="23" selection-end-line="37" selection-end-column="23" />
                   <folding>
                     <element signature="n#!!doc" expanded="true" />
                   </folding>
@@ -394,7 +242,7 @@
           <file pinned="false" current-in-tab="false">
             <entry file="file://$PROJECT_DIR$/app/containers/AuthPage.jsx">
               <provider selected="true" editor-type-id="text-editor">
-                <state relative-caret-position="131">
+                <state relative-caret-position="1377">
                   <caret line="92" column="26" selection-start-line="92" selection-start-column="12" selection-end-line="92" selection-end-column="26" />
                   <folding>
                     <element signature="e#0#39#0" expanded="true" />
@@ -471,13 +319,10 @@
         <option value="$PROJECT_DIR$/app/components/RegisterForm.jsx" />
         <option value="$PROJECT_DIR$/app/containers/AuthPage.jsx" />
         <option value="$PROJECT_DIR$/app/containers/Navbar.jsx" />
-        <option value="$PROJECT_DIR$/app/routers/AppRouter.jsx" />
         <option value="$PROJECT_DIR$/app/containers/NavSidebar.jsx" />
         <option value="$PROJECT_DIR$/app/reducers/AuthReducer.js" />
         <option value="$PROJECT_DIR$/app/reducers/UIReducer.js" />
         <option value="$PROJECT_DIR$/app/reducers/AgentReducer.js" />
-        <option value="$PROJECT_DIR$/app/actions/AgentActions.js" />
-        <option value="$PROJECT_DIR$/app/actions/AuthActions.js" />
         <option value="$PROJECT_DIR$/app/actions/UIActions.js" />
         <option value="$PROJECT_DIR$/app/actions/DatasetActions.js" />
         <option value="$PROJECT_DIR$/app/components/Navbar.jsx" />
@@ -488,7 +333,6 @@
         <option value="$PROJECT_DIR$/app/actions/ModelActions.js" />
         <option value="$PROJECT_DIR$/app/constants/ActionTypes.js" />
         <option value="$PROJECT_DIR$/app/stores/store.js" />
-        <option value="$PROJECT_DIR$/app/routers/GuestRouter.jsx" />
         <option value="$PROJECT_DIR$/app/components/DatasetCards.jsx" />
         <option value="$PROJECT_DIR$/app/components/SimpleNavbar.jsx" />
         <option value="$PROJECT_DIR$/app/components/CardsView.jsx" />
@@ -498,12 +342,16 @@
         <option value="$PROJECT_DIR$/app/App.jsx" />
         <option value="$PROJECT_DIR$/app/styles/ModelCard.scss" />
         <option value="$PROJECT_DIR$/app/components/ModelCard.jsx" />
-        <option value="$PROJECT_DIR$/app/constants/States.js" />
         <option value="$PROJECT_DIR$/app/components/Loading.jsx" />
         <option value="$PROJECT_DIR$/app/components/VictoryLoading.jsx" />
-        <option value="$PROJECT_DIR$/app/routers/UserRouter.jsx" />
         <option value="$PROJECT_DIR$/app/containers/DatasetsContainer.jsx" />
         <option value="$PROJECT_DIR$/app/containers/ModelsContainer.jsx" />
+        <option value="$PROJECT_DIR$/app/constants/States.js" />
+        <option value="$PROJECT_DIR$/app/routers/AppRouter.jsx" />
+        <option value="$PROJECT_DIR$/app/routers/UserRouter.jsx" />
+        <option value="$PROJECT_DIR$/app/routers/GuestRouter.jsx" />
+        <option value="$PROJECT_DIR$/app/actions/AuthActions.js" />
+        <option value="$PROJECT_DIR$/app/actions/AgentActions.js" />
       </list>
     </option>
   </component>
@@ -734,12 +582,13 @@
       <workItem from="1548871974957" duration="2152000" />
       <workItem from="1549310517329" duration="605000" />
       <workItem from="1549317520763" duration="243000" />
-      <workItem from="1549335431536" duration="19866000" />
+      <workItem from="1549335431536" duration="20490000" />
+      <workItem from="1549420617635" duration="3786000" />
     </task>
     <servers />
   </component>
   <component name="TimeTrackingManager">
-    <option name="totallyTimeSpent" value="216017000" />
+    <option name="totallyTimeSpent" value="220427000" />
   </component>
   <component name="ToolWindowManager">
     <frame x="-7" y="-7" width="2575" height="1415" extended-state="6" />
@@ -747,8 +596,8 @@
     <layout>
       <window_info id="Favorites" order="0" sideWeight="0.5010846" side_tool="true" weight="0.18387777" />
       <window_info id="npm" order="1" sideWeight="0.501634" side_tool="true" weight="0.3108253" />
-      <window_info active="true" content_ui="combo" id="Project" order="2" sideWeight="0.498366" visible="true" weight="0.10323089" />
-      <window_info id="Structure" order="3" side_tool="true" weight="0.25" />
+      <window_info active="true" content_ui="combo" id="Project" order="2" sideWeight="0.49795502" visible="true" weight="0.10323089" />
+      <window_info id="Structure" order="3" sideWeight="0.502045" side_tool="true" visible="true" weight="0.10323089" />
       <window_info anchor="bottom" id="Inspection Results" order="0" weight="0.32968238" />
       <window_info anchor="bottom" id="Terminal" order="1" weight="0.26032737" />
       <window_info anchor="bottom" id="Event Log" order="2" sideWeight="0.50157607" side_tool="true" weight="0.23772408" />
@@ -823,13 +672,7 @@
         </state>
       </provider>
     </entry>
-    <entry file="file://$PROJECT_DIR$/app/actions/RouterActions.js">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="51">
-          <caret line="3" column="45" selection-end-line="13" />
-        </state>
-      </provider>
-    </entry>
+    <entry file="file://$PROJECT_DIR$/app/actions/RouterActions.js" />
     <entry file="file://$PROJECT_DIR$/app/actions/cookie.js">
       <provider selected="true" editor-type-id="text-editor">
         <state relative-caret-position="34">
@@ -869,16 +712,6 @@
         </state>
       </provider>
     </entry>
-    <entry file="file://$PROJECT_DIR$/app/routers/AppRouter.jsx">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="272">
-          <caret line="25" column="44" selection-start-line="25" selection-start-column="44" selection-end-line="25" selection-end-column="44" />
-          <folding>
-            <element signature="e#0#39#0" expanded="true" />
-          </folding>
-        </state>
-      </provider>
-    </entry>
     <entry file="file://$PROJECT_DIR$/app/containers/NavSidebar.jsx">
       <provider selected="true" editor-type-id="text-editor">
         <state relative-caret-position="221">
@@ -905,26 +738,6 @@
           <caret line="8" column="37" selection-start-line="8" selection-start-column="37" selection-end-line="8" selection-end-column="37" />
           <folding>
             <element signature="n#!!doc" expanded="true" />
-          </folding>
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/app/actions/AgentActions.js">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="102">
-          <caret line="7" lean-forward="true" selection-start-line="7" selection-end-line="7" />
-          <folding>
-            <element signature="e#51#110#0" expanded="true" />
-          </folding>
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/app/actions/AuthActions.js">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="51">
-          <caret line="3" column="98" selection-start-line="3" selection-start-column="98" selection-end-line="3" selection-end-column="98" />
-          <folding>
-            <element signature="e#0#72#0" expanded="true" />
           </folding>
         </state>
       </provider>
@@ -1002,37 +815,6 @@
         </state>
       </provider>
     </entry>
-    <entry file="file://$PROJECT_DIR$/app/routers/GuestRouter.jsx">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="351">
-          <caret line="22" lean-forward="true" selection-start-line="22" selection-end-line="22" />
-          <folding>
-            <element signature="e#0#39#0" expanded="true" />
-          </folding>
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/app/components/SimpleNavbar.jsx">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="216">
-          <caret line="18" column="37" lean-forward="true" selection-start-line="18" selection-start-column="37" selection-end-line="18" selection-end-column="37" />
-          <folding>
-            <element signature="n#!!doc" expanded="true" />
-            <element signature="e#79#105#0" expanded="true" />
-          </folding>
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/app/components/DatasetDetails.jsx">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="850">
-          <caret line="62" column="25" lean-forward="true" selection-end-line="101" />
-          <folding>
-            <element signature="e#0#39#0" expanded="true" />
-          </folding>
-        </state>
-      </provider>
-    </entry>
     <entry file="file://$PROJECT_DIR$/app/styles/Global.scss">
       <provider selected="true" editor-type-id="text-editor">
         <state relative-caret-position="34">
@@ -1044,16 +826,6 @@
       <provider selected="true" editor-type-id="text-editor">
         <state relative-caret-position="340">
           <caret line="28" column="28" lean-forward="true" selection-start-line="28" selection-start-column="28" selection-end-line="28" selection-end-column="28" />
-          <folding>
-            <element signature="e#0#39#0" expanded="true" />
-          </folding>
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/app/containers/AuthPage.jsx">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="131">
-          <caret line="92" column="26" selection-start-line="92" selection-start-column="12" selection-end-line="92" selection-end-column="26" />
           <folding>
             <element signature="e#0#39#0" expanded="true" />
           </folding>
@@ -1087,13 +859,6 @@
         </state>
       </provider>
     </entry>
-    <entry file="file://$PROJECT_DIR$/app/App.jsx">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="170">
-          <caret line="10" column="24" selection-start-line="10" selection-start-column="24" selection-end-line="10" selection-end-column="24" />
-        </state>
-      </provider>
-    </entry>
     <entry file="file://$PROJECT_DIR$/app/reducers/DatasetReducer.js">
       <provider selected="true" editor-type-id="text-editor">
         <state relative-caret-position="459">
@@ -1101,23 +866,6 @@
           <folding>
             <element signature="n#!!doc" expanded="true" />
           </folding>
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/app/constants/ActionTypes.js">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="629">
-          <caret line="37" column="23" lean-forward="true" selection-start-line="37" selection-start-column="23" selection-end-line="37" selection-end-column="23" />
-          <folding>
-            <element signature="n#!!doc" expanded="true" />
-          </folding>
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/app/styles/DatasetCard.scss">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="255">
-          <caret line="15" selection-end-line="15" />
         </state>
       </provider>
     </entry>
@@ -1148,30 +896,20 @@
         </state>
       </provider>
     </entry>
-    <entry file="file://$PROJECT_DIR$/app/components/ModelDetails.jsx">
+    <entry file="file://$PROJECT_DIR$/app/components/DatasetDetails.jsx">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="136">
-          <caret line="35" column="19" selection-start-line="35" selection-start-column="19" selection-end-line="35" selection-end-column="19" />
+        <state relative-caret-position="884">
+          <caret line="62" column="25" selection-end-line="101" />
           <folding>
             <element signature="e#0#39#0" expanded="true" />
           </folding>
         </state>
       </provider>
     </entry>
-    <entry file="file://$PROJECT_DIR$/app/constants/States.js">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="680">
-          <caret line="40" selection-start-line="40" selection-end-line="40" />
-          <folding>
-            <element signature="n#!!doc" expanded="true" />
-          </folding>
-        </state>
-      </provider>
-    </entry>
     <entry file="file://$PROJECT_DIR$/app/components/LoginForm.jsx">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="187">
-          <caret line="11" column="18" lean-forward="true" selection-start-line="11" selection-start-column="18" selection-end-line="11" selection-end-column="36" />
+        <state relative-caret-position="136">
+          <caret line="11" column="18" selection-start-line="11" selection-start-column="18" selection-end-line="11" selection-end-column="36" />
           <folding>
             <element signature="e#0#26#0" expanded="true" />
           </folding>
@@ -1181,34 +919,48 @@
     <entry file="file://$PROJECT_DIR$/app/components/Loading.jsx">
       <provider selected="true" editor-type-id="text-editor">
         <state relative-caret-position="306">
-          <caret line="24" column="20" lean-forward="true" selection-start-line="24" selection-start-column="20" selection-end-line="24" selection-end-column="20" />
+          <caret line="24" column="20" selection-start-line="24" selection-start-column="20" selection-end-line="24" selection-end-column="20" />
         </state>
       </provider>
     </entry>
-    <entry file="file://$PROJECT_DIR$/app/routers/UserRouter.jsx">
+    <entry file="file://$PROJECT_DIR$/app/components/VictoryLoading.jsx">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="85">
-          <caret line="14" lean-forward="true" selection-start-line="14" selection-end-line="14" />
+        <state relative-caret-position="289">
+          <caret line="18" column="54" selection-start-line="18" selection-start-column="54" selection-end-line="18" selection-end-column="54" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/app/components/ModelDetails.jsx">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="425">
+          <caret line="35" column="19" selection-start-line="35" selection-start-column="19" selection-end-line="35" selection-end-column="19" />
           <folding>
             <element signature="e#0#39#0" expanded="true" />
           </folding>
         </state>
       </provider>
     </entry>
-    <entry file="file://$PROJECT_DIR$/app/components/VictoryLoading.jsx">
+    <entry file="file://$PROJECT_DIR$/app/styles/DatasetCard.scss">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="204">
-          <caret line="18" column="54" lean-forward="true" selection-start-line="18" selection-start-column="54" selection-end-line="18" selection-end-column="54" />
+        <state relative-caret-position="255">
+          <caret line="15" selection-end-line="15" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/app/constants/ActionTypes.js">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="544">
+          <caret line="37" column="23" selection-start-line="37" selection-start-column="23" selection-end-line="37" selection-end-column="23" />
           <folding>
-            <element signature="e#0#40#0" expanded="true" />
+            <element signature="n#!!doc" expanded="true" />
           </folding>
         </state>
       </provider>
     </entry>
-    <entry file="file://$PROJECT_DIR$/app/containers/DatasetsContainer.jsx">
+    <entry file="file://$PROJECT_DIR$/app/containers/AuthPage.jsx">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="629">
-          <caret line="55" column="59" lean-forward="true" selection-start-line="55" selection-start-column="59" selection-end-line="55" selection-end-column="59" />
+        <state relative-caret-position="1377">
+          <caret line="92" column="26" selection-start-line="92" selection-start-column="12" selection-end-line="92" selection-end-column="26" />
           <folding>
             <element signature="e#0#39#0" expanded="true" />
           </folding>
@@ -1226,13 +978,101 @@
         </state>
       </provider>
     </entry>
+    <entry file="file://$PROJECT_DIR$/app/App.jsx">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="323">
+          <caret line="19" column="16" selection-start-line="19" selection-start-column="16" selection-end-line="19" selection-end-column="16" />
+          <folding>
+            <element signature="e#0#26#0" expanded="true" />
+          </folding>
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/app/components/SimpleNavbar.jsx">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="249">
+          <caret line="18" column="37" selection-start-line="18" selection-start-column="37" selection-end-line="18" selection-end-column="37" />
+          <folding>
+            <element signature="n#!!doc" expanded="true" />
+            <element signature="e#79#105#0" expanded="true" />
+          </folding>
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/app/constants/States.js">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="612">
+          <caret line="36" column="22" selection-start-line="36" selection-start-column="22" selection-end-line="36" selection-end-column="22" />
+          <folding>
+            <element signature="n#!!doc" expanded="true" />
+          </folding>
+        </state>
+      </provider>
+    </entry>
     <entry file="file://$PROJECT_DIR$/app/containers/ModelsContainer.jsx">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="726">
-          <caret line="160" column="56" selection-start-line="160" selection-start-column="56" selection-end-line="160" selection-end-column="56" />
+        <state relative-caret-position="454">
+          <caret line="35" selection-start-line="35" selection-end-line="35" />
           <folding>
             <element signature="e#0#39#0" expanded="true" />
           </folding>
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/app/routers/AppRouter.jsx">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="612">
+          <caret line="36" column="36" selection-start-line="36" selection-start-column="36" selection-end-line="36" selection-end-column="36" />
+          <folding>
+            <element signature="e#0#39#0" expanded="true" />
+          </folding>
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/app/routers/UserRouter.jsx">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="187">
+          <caret line="20" column="9" selection-start-line="20" selection-start-column="9" selection-end-line="20" selection-end-column="9" />
+          <folding>
+            <element signature="e#0#39#0" expanded="true" />
+          </folding>
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/app/containers/DatasetsContainer.jsx">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="374">
+          <caret line="55" column="59" selection-start-line="55" selection-start-column="59" selection-end-line="55" selection-end-column="59" />
+          <folding>
+            <element signature="e#0#39#0" expanded="true" />
+          </folding>
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/app/routers/GuestRouter.jsx">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="623">
+          <caret line="50" column="64" selection-start-line="50" selection-start-column="64" selection-end-line="50" selection-end-column="64" />
+          <folding>
+            <element signature="e#0#39#0" expanded="true" />
+          </folding>
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/app/actions/AuthActions.js">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="272">
+          <caret line="18" selection-start-line="18" selection-end-line="18" />
+          <folding>
+            <element signature="n#!!doc" expanded="true" />
+          </folding>
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/app/actions/AgentActions.js">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="426">
+          <caret line="42" column="28" selection-start-line="42" selection-start-column="28" selection-end-line="42" selection-end-column="28" />
         </state>
       </provider>
     </entry>

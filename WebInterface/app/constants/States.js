@@ -23,7 +23,7 @@ export const AgentState = () => ({
 });
 
 export const AuthState = () => ({
-    authenticated: false,
+    authenticated: null,
     loading: false,
 });
 
