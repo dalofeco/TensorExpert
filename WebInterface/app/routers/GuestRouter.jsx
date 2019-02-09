@@ -12,6 +12,7 @@ import AuthPage from "../containers/AuthPage";
 import Navbar from "../containers/Navbar";
 import NavSidebar from "../containers/NavSidebar";
 import ModelsContainer from "../containers/ModelsContainer";
+import ErrorModal from "../containers/ErrorModal";
 
 
 class GuestRouter extends Component {
@@ -53,6 +54,7 @@ class GuestRouter extends Component {
                             </Switch>
                         </Sidebar.Pusher>
                     </Sidebar.Pushable>
+                    <ErrorModal/>
                 </div>
             </Router>
         );

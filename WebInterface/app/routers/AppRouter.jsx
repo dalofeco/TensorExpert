@@ -5,7 +5,8 @@ import GuestRouter from "./GuestRouter";
 import UserRouter from "./UserRouter";
 import Loading from "../components/Loading";
 
-import { AuthTokenAction } from "../actions/AuthActions"
+import {AuthTokenAction} from "../actions/AuthActions"
+import {DisplayErrorAction} from "../actions/UIActions";
 
 
 class AppRouter extends Component {
@@ -14,28 +15,29 @@ class AppRouter extends Component {
     componentDidMount = () => {
 
         // Get function to fetch cookie
-        const { dispatchAuthTokenAuth, authenticated } = this.props;
+        const {dispatchAuthTokenAuth, dispatchError, authenticated} = this.props;
 
         // Attempt to authenticate via cookie if not authenticated
-        if (!authenticated) dispatchAuthTokenAuth();
+        if (!authenticated)
+            dispatchAuthTokenAuth().catch((msg) => dispatchError(msg));
     };
 
     // Rendering method called by state change
     render = () => {
 
-        const { authenticated } = this.props;
+        const {authenticated} = this.props;
 
         // If authenticated render user router
         if (authenticated === true) {
-            return <UserRouter />
+            return <UserRouter/>
 
-        // If unauthenticated render guest router
+            // If unauthenticated render guest router
         } else if (authenticated === false) {
-            return <GuestRouter />
+            return <GuestRouter/>
 
-        // If not authentication must be loading
+            // If not authentication must be loading
         } else if (authenticated === null) {
-            return <Loading />
+            return <Loading/>
         }
     };
 }
@@ -51,10 +53,9 @@ const mapStateToProps = state => {
 };
 
 // Maps the dispatcher wrapper methods to properties
-const mapDispatchToProps = dispatch => {
-    return {
-        dispatchAuthTokenAuth: () => dispatch(AuthTokenAction()),
-    }
+const mapDispatchToProps = {
+    dispatchAuthTokenAuth: AuthTokenAction,
+    dispatchError: DisplayErrorAction
 };
 
 export default connect(

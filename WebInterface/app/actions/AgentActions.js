@@ -38,13 +38,17 @@ export const FetchStatusAction = () => {
         // Parse the response and redirect if needed
         }).then((status) => {
 
-            dispatch(StatusChangeAction(status))
+            if (!status.error) {
+                dispatch(StatusChangeAction(status))
+            } else {
+                // display error message
+                dispatch(DisplayErrorAction(status.error))
+            }
 
-        }).catch((err) => { 
-            console.log(err);
+        }).catch((err) => {
+            // console.log(err);
 
-            // And display error message
-            dispatch(DisplayErrorAction(true, err));
+
 
             // Dispatch loading action to stop loading
         }).finally(() => dispatch(StatusLoadingAction(false)));

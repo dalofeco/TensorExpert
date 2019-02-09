@@ -7,6 +7,7 @@ import json
 
 from WebInterface.CryptoExpertServer.AppHandler import APP_ENTRYPOINT
 
+
 #
 # LoginHandler class for handling login requests
 #   and issuing authentication tokens
@@ -72,14 +73,14 @@ class LoginHandler(AuthenticatedRequestHandler):
                     else:
                         msg = "Created account but couldn't register credentials... Uh-oh"
                         self.LOGGER.log(str(msg))
-                        self.sendMessage(msg)
+                        self.sendError(msg)
 
                 else:
-                    self.sendMessage("Username or email is already taken.")
+                    self.sendError("Username or email is already taken.")
                     return
 
             # Redirect to register via JSON if registration failed
-            self.sendMessage("All fields are mandatory. Make sure you have them all correctly filled.")
+            self.sendError("All fields are mandatory. Make sure you have them all correctly filled.")
             return
 
         # Handle login requests
@@ -109,7 +110,7 @@ class LoginHandler(AuthenticatedRequestHandler):
                     return
 
             # If login failed, redirect to login with fail msg
-            self.sendMessage("Login failed!")
+            self.sendError("Login failed!")
             return
 
     # Handle GET requests

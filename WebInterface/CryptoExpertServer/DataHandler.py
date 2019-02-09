@@ -1,8 +1,11 @@
+
+from Datasets.Dataset import Dataset
 from Datasets.DatasetManager import DatasetManager
 from Models.ModelManager import ModelManager
 from Analytics.CryptoAnalytics import CryptoAnalytics
 from WebInterface.CryptoExpertServer.AuthenticatedRequestHandler import AuthenticatedRequestHandler
 from utils.Logger import Logger
+from utils import Safe
 import json
 import time
 
@@ -19,15 +22,15 @@ class DataHandler(AuthenticatedRequestHandler):
     def constructor(self):
 
         # Define the crypto analytics helper for data
-        # self.cryptoAnalytics = CryptoAnalyitics()
+        # self.cryptoAnalytics = CryptoAnalytics()
 
         # Define logger instance
         self.LOGGER = Logger("DataHandler")
 
     #
-    # Handler for GET functions to server database data
+    # Handler for GET functions to serve database data
     #
-    def get(self):
+    def get(self, query=None):
 
         # LOGGING
         self.LOGGER.log("DataHandler GET: {}".format(self.request.uri))
@@ -73,7 +76,7 @@ class DataHandler(AuthenticatedRequestHandler):
             return
 
         # Data request for datasets listing
-        elif self.request.uri[0:14] == "/data/datasets":
+        elif self.request.uri == "/data/datasets":
 
             # Create a dataset manager
             datasetManager = DatasetManager()
@@ -81,7 +84,25 @@ class DataHandler(AuthenticatedRequestHandler):
             # Send dataset summaries from dataset manager
             self.write(json.dumps(datasetManager.getDatasetSummaries()))
 
-        elif self.request.uri[0:12] == "/data/models":
+        # Data request for dataset data
+        elif self.request.uri[0:19] == "/data/datasets/data":
+
+            # Get dataset id from query
+            datasetID = self.request.uri[20:]
+
+            # Define a dataset manager and get the data for a dataset
+            datasetManager = DatasetManager()
+            data = datasetManager.getDatasetData(datasetID)
+
+            print(data)
+
+            if data:
+                self.write(json.dumps(data))
+            else:
+                self.sendError("Could not get data for specified id: {}".format(query))
+
+        # Data request for models listing
+        elif self.request.uri == "/data/models":
 
             # Create a model manager
             modelManager = ModelManager()
@@ -93,3 +114,74 @@ class DataHandler(AuthenticatedRequestHandler):
             # Write 404 not found
             self.write("404")
             return
+
+    #
+    # Handler for POST functions to modify database data
+    #
+    def post(self):
+
+        # Authenticate
+        username = self.authenticateToken()
+
+        # If authenticated
+        if username:
+
+            # Create dataset
+            if self.request.uri[0:21] == "/data/datasets/create":
+
+                # Parse the incoming data
+                data = json.loads(self.request.body.decode("utf-8"))
+
+                # Make sure all expected values supplied
+                if Safe.keysInDict(data, DatasetManager.EXPECTED_DETAILS):
+
+                    # Extract all values
+                    dataset_id = str(data['dataset_id'])
+                    name = str(data['name'])
+                    author = str(data['author'])
+                    description = str(data['description'])
+                    variables = data['variables']
+                    sets = data['sets']
+                    time_interval = [int(data['time_interval'][0]), int(data['time_interval'][1])]
+                    time_range = int(data['time_range'])
+                    lookahead = int(data['lookahead'])
+                    step_size = int(data['step_size'])
+                    exchange = str(data['exchange'])
+                    currency_pair = str(data['currency_pair'])
+
+                    # Create a dataset manager instance
+                    datasetManager = DatasetManager()
+                    datasetManager.generateCryptoDataset(dataset_id, name, author, description,
+                                                         variables, time_interval, time_range, lookahead, step_size,
+                                                         exchange, currency_pair, sets=None)
+
+                    # Send success msg
+                    self.sendSuccess()
+
+                else:
+                    self.sendError("Did not receive all expected entries.")
+
+            elif self.request.uri[0:21] == "/data/datasets/delete":
+
+                # Parse the incoming data
+                data = json.loads(self.request.body.decode("utf-8"))
+
+                # Make sure all expected values supplied
+                if 'selection' in data:
+
+                    # Create a dataset manager instance
+                    datasetManager = DatasetManager()
+
+                    for dataset_id in data['selection']:
+                        datasetManager.deleteDataset(dataset_id)
+
+                    self.sendSuccess()
+
+                else:
+                    self.LOGGER.log("Did not receive selection in request.")
+                    self.sendError("Did not receive selection in request.")
+
+
+        else:
+            self.LOGGER.log("Not authenticated for data POST")
+            self.send_error(500)

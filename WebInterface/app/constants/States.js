@@ -45,6 +45,14 @@ export const ModelState = () => ({
 export const UIState = () => ({
     loading: false,
     sidebar: { visible: true },
+    error: {
+        occurred: false,
+        message: null,
+        greenAction: null,
+        greenLabel: null,
+        redAction: null,
+        redLabel: null,
+    }
 });
 
 

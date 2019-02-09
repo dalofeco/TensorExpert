@@ -13,18 +13,22 @@ import {
     DatasetCardsModeAction,
     DatasetCreateModeAction,
     DatasetInspectModeAction,
-    DatasetSelectAction,
-    RefreshDatasets
+    RefreshDatasets,
+    CreateDataset,
+    DeleteDatasets, GetDatasetData,
 } from "../actions/DatasetActions";
-import { DatasetsContainerModes } from "../constants/ContainerModes";
+import {DatasetsContainerModes} from "../constants/ContainerModes";
 
 import SimpleNavbar from "../components/SimpleNavbar";
 import CardsView from "../components/CardsView";
+import DatasetForm from "../components/DatasetForm";
 import DatasetCard from "../components/DatasetCard";
 import DatasetDetails from "../components/DatasetDetails";
 import Loading from "../components/Loading";
+import { DisplayErrorAction } from "../actions/UIActions";
 
-
+// Strict directive
+"use strict";
 
 class DatasetsContainer extends Component {
 
@@ -38,7 +42,7 @@ class DatasetsContainer extends Component {
     };
 
     // Dispatches changed mode and resets selection
-    changeMode = (dispatchSelectedMode, parameter=null) => {
+    changeMode = (dispatchSelectedMode, parameter = null) => {
         this.setState({selection: []});
         if (parameter)
             dispatchSelectedMode(parameter);
@@ -50,10 +54,16 @@ class DatasetsContainer extends Component {
     cardClicked = (datasetID) => {
 
         // Get datasets prop and mode switching functions
-        const {datasets, dispatchInspectMode, dispatchCardsMode} = this.props;
+        const {datasets, dispatchInspectMode, dispatchCardsMode, dispatchGetDatasetData, dispatchError} = this.props;
 
         if (datasetID && datasets && datasets[datasetID])
-            this.changeMode(dispatchInspectMode, datasetID);
+            if (datasets[datasetID].data) {
+                this.changeMode(dispatchInspectMode, datasetID)
+            } else {
+                dispatchGetDatasetData(datasetID)
+                    .then(() => this.changeMode(dispatchInspectMode, datasetID))
+                    .catch((msg) => dispatchError(msg));
+            }
         else
             this.changeMode(dispatchCardsMode);
 
@@ -86,12 +96,52 @@ class DatasetsContainer extends Component {
         }
     };
 
+    //
+    // Method for creating dataset (form listener)
+    //
+    createDataset = (details) => {
 
+        // Create list for missing keys
+        let missing = [];
+
+        // Iterate through all key properties
+        for (let key in details) {
+            if (details.hasOwnProperty(key)) {
+
+                // If not specified, add to missing list
+                if (key !== "sets" && !details[key]) {
+                    missing.push(key);
+                }
+            }
+        }
+
+        // If none are missing
+        if (missing.length === 0) {
+
+            // Get the dispatch thunk action
+            const {dispatchCreateDataset, dispatchRefreshDatasets, dispatchError } = this.props;
+
+            // Create a dataset and refresh on success
+            dispatchCreateDataset(details)
+                .then(() => dispatchRefreshDatasets())
+                .catch((msg) => dispatchError(msg));
+        } else {
+            console.log("Rejected by container: missing variables");
+            console.log(missing);
+        }
+    };
+
+    //
+    // Delete dataset function listener
+    //
     deleteDatasets = () => {
 
-        console.log("Delete Datasets!");
-        console.log(this.state.selection);
-
+        // Get dispatch delete thunk action
+        const { dispatchDeleteDatasets, dispatchRefreshDatasets, dispatchError } = this.props;
+        dispatchDeleteDatasets(this.state.selection)
+            // Dispatch refresh datasets action
+            .then(() => dispatchRefreshDatasets())
+            .catch((msg)=> dispatchError(msg))
     };
 
     // Renders the container
@@ -103,11 +153,11 @@ class DatasetsContainer extends Component {
         if (loading) {
             return (<Loading/>);
 
-        // CARDS MODE
+            // CARDS MODE
         } else if (mode === DatasetsContainerModes.CARDS_MODE) {
 
             // Get datasets to display cards
-            const { datasets, dispatchCreateMode } = this.props;
+            const {datasets, dispatchCreateMode} = this.props;
 
             return (
                 <div>
@@ -130,10 +180,10 @@ class DatasetsContainer extends Component {
                 </div>
             );
 
-        // CREATE MODE
+            // CREATE MODE
         } else if (mode === DatasetsContainerModes.CREATE_MODE) {
 
-            const { dispatchCardsMode } = this.props;
+            const {dispatchCardsMode} = this.props;
 
             return (
                 <div>
@@ -147,16 +197,22 @@ class DatasetsContainer extends Component {
                                   }}
                     />
                     <Container id="MainAppContainer">
+                        <DatasetForm
+                            title="Create Dataset"
+                            loading={loading}
+                            createDataset={this.createDataset}
+                            onError={this.props.dispatchError}
+                        />
                     </Container>
                 </div>
 
             )
 
-        // INSPECT MODE
+            // INSPECT MODE
         } else if (mode === DatasetsContainerModes.INSPECT_MODE) {
 
             // Get dataset to display details
-            const {datasets, targetID, dispatchCardsMode } = this.props;
+            const {datasets, targetID, dispatchCardsMode} = this.props;
 
             if (targetID) {
                 return (
@@ -202,14 +258,15 @@ const mapStateToProps = (state) => ({
 });
 
 // Maps the dispatcher wrapper methods to properties
-const mapDispatchToProps = dispatch => {
-    return {
-        dispatchRefreshDatasets: () => dispatch(RefreshDatasets()),
-        dispatchSelectDataset: (dataset) => dispatch(DatasetSelectAction(dataset)),
-        dispatchCreateMode: () => dispatch(DatasetCreateModeAction()),
-        dispatchInspectMode: (datasetID) => dispatch(DatasetInspectModeAction(datasetID)),
-        dispatchCardsMode: () => dispatch(DatasetCardsModeAction()),
-    }
+const mapDispatchToProps = {
+    dispatchRefreshDatasets: RefreshDatasets,
+    dispatchCreateMode: DatasetCreateModeAction,
+    dispatchInspectMode: DatasetInspectModeAction,
+    dispatchCardsMode: DatasetCardsModeAction,
+    dispatchCreateDataset: CreateDataset,
+    dispatchDeleteDatasets: DeleteDatasets,
+    dispatchGetDatasetData: GetDatasetData,
+    dispatchError: DisplayErrorAction,
 };
 
 export default connect(

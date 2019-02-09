@@ -3,37 +3,108 @@ DatasetManager.py by Dalofeco
 
 The DatasetManager class manages datasets.
 
-January 2019
+February 2019
 '''
 
 from Authenticator.Authenticator import Authenticator
+from Datasets.TimeSeriesDataset import TimeSeriesDataset
+from Datasets.CryptoDataset import CryptoDataset
+from Datasets.Dataset import Dataset
 from Analytics.CryptoAnalytics import CryptoAnalytics
-from utils import Safe
-import time
+from utils.Logger import Logger
+import shutil
+import os
 
 
 class DatasetManager:
+
+    # Define expected details to generate new dataset
+    EXPECTED_DETAILS = [
+        "dataset_id", "name", "author", "description", "variables",  "sets",
+        "time_interval", "time_range", "lookahead", "step_size",
+        "exchange", "currency_pair"
+    ]
 
     # Constructor to create an instance of an dataset manager
     def __init__(self):
         # Create an authenticator
         self.authenticator = Authenticator()
 
+        # Create a logger
+        self.LOGGER = Logger("DatasetManager")
+
+        # Define dataset directory
+        self.DATASETS_DIR = "Datasets/Datasets/"
+
         # Initialize empty datasets dict storing datasets by id
         self.datasets = {}
 
-        # Generate 1 dataset
-        self.generateDataset("GDAX", "BTC-USD", (time.time() - 3600, time.time()))
+        # Load available datasets
+        self.loadDatasets()
 
-    # Gets the datasets available by name
+    #
+    # Deletes a dataset for specific id
+    #
+    def deleteDataset(self, dataset_id):
+        if os.path.isdir(self.DATASETS_DIR + dataset_id):
+            shutil.rmtree(self.DATASETS_DIR + dataset_id)
+
+    #
+    # Loads datasets summaries from disk
+    #
+    def loadDatasets(self):
+
+        # Iterate through folders in dataset dir
+        for datasetName in os.listdir(self.DATASETS_DIR):
+            if os.path.isdir(self.DATASETS_DIR + datasetName):
+                # Load dataset into dict
+                self.datasets[datasetName] = TimeSeriesDataset(datasetName)
+
+    #
+    # Gets the loaded datasets summaries by name
     #
     # RETURNS:
-    #   datasets: <dict> - contains datasets by name
+    #   datasets: <dict> - contains dataset details by id
     #
-    def getDatasets(self):
-        return self.datasets
+    def getDatasetSummaries(self):
 
-    # Gets the dataset summaries by name
+        datasetSummaries = {}
+
+        # Iterate through loaded datasets
+        for datasetName in self.datasets:
+            datasetSummaries[datasetName] = self.datasets[datasetName].summary()
+
+        return datasetSummaries
+
+    #
+    # Gets the data for a specific dataset
+    #
+    # Parameters:
+    #   dataset_id: <string> - id of dataset to get data for
+    #
+    # Returns:
+    #   data: {}
+    #
+    def getDatasetData(self, dataset_id):
+
+        data = None
+
+        # Load dataset
+        dataset = Dataset(dataset_id)
+        if dataset.type == "CryptoDataset":
+            dataset = CryptoDataset(dataset_id)
+            print(dataset.summary())
+            cryptoAnalytics = CryptoAnalytics(dataset.exchange)
+            data = cryptoAnalytics.getIntervalPrices(dataset.currency_pair, dataset.time_interval)
+
+        else:
+            self.LOGGER.logError("Did not recognize dataset type!")
+
+        return data
+
+
+    #
+    # Generates a crypto dataset
     #
     # PARAMETERS:
     #   exchange: <string>
@@ -43,34 +114,25 @@ class DatasetManager:
     # RETURNS:
     #   success: <boolean> - success value
     #
-    def generateDataset(self, exchange, currencyPair, timeInterval):
+    def generateCryptoDataset(self,
+                              datasetID,
+                              name,
+                              author,
+                              description,
+                              variables,
+                              time_interval,
+                              time_range,
+                              lookahead,
+                              step_size,
+                              exchange,
+                              currency_pair,
+                              sets=None):
         # Assume success
         success = True
 
-        # Create a crypto analytics instance to fetch data
-        cryptoAnalytics = CryptoAnalytics(exchange)
-        prices = cryptoAnalytics.getIntervalPrices(currencyPair, timeInterval)
-
-        dataset = {
-            'name': 'The Dataset #1',
-            'description': 'Best dataset!',
-            'author': 'Dalofeco',
-            'date': 'Jan 2019',
-            'size': '2 GB',
-            'vars': ['time', 'price', 'exchange'],
-            'id': 'dataset01',
-            'data': prices
-        }
-
-        self.datasets["dataset01"] = dataset
+        # Create new crypto dataset and generate it to populate and save it
+        dataset = CryptoDataset(datasetID, exchange, currency_pair)
+        dataset.generateDataset(name, author, variables, time_interval,
+                                time_range, lookahead, step_size, sets, description)
 
         return success
-
-    # Gets the dataset summaries by name
-    #
-    # RETURNS:
-    #   datasets: <dict> - contains datasets by name
-    #
-
-    def getDatasetSummaries(self):
-        return self.datasets

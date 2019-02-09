@@ -12,10 +12,12 @@ import tensorflow as tf
 import numpy as np
 import time
 
+from utils import Safe
 from utils.Logger import Logger
 
-from Datasets.CryptoDataset import CryptoDataset
+from Datasets.Dataset import Dataset
 from Models.DNNModel import DNNModel
+from Datasets.TimeSeriesDataset import TimeSeriesDataset
 
 
 #
@@ -104,14 +106,14 @@ class DNNTrainer(Trainer):
         self.model = DNNModel()
 
         # Define dataset
-        self.dataset = CryptoDataset(name)
+        self.dataset = TimeSeriesDataset(name)
 
         # Initialize other inner class variables to nothing
         self.startTime = None
 
     # Method to initiate training process
     def train(self, epochs=50):
-        
+
         # Performance metrics
         self.startTime = time.time()
         self.LOGGER.log("---------------------------------------------------------")
@@ -120,30 +122,35 @@ class DNNTrainer(Trainer):
         
         # Define tensorflow session
         with tf.Session() as sess:
-            
-            # Generate dataset and get their lengths
-            data, data_length = self.dataset.loadDataset()
 
-            # Extract train and test data and their lengths
-            (train_data, test_data) = data
-            (train_length, test_length) = data_length
+            # Load dataset
+            datasetSets = self.dataset.loadDataset()
+            datasetDetails = self.dataset.summary()
 
-            # Define input length
-            input_length = 110
-            
-            # Define an initializable iterator
-            train_iterator = train_data.make_initializable_iterator()
-            test_iterator = test_data.make_initializable_iterator()
-            
-            # Get inputs and outputs for iterations
-            # prices_data, future_data = train_iterator.get_next()
-            
+            input_length = datasetDetails['input_length']
+
+            # # Iterate through sets
+            # for setName in datasetSets:
+            #
+            #     # Generate dataset and get their lengths
+            #     data, data_length = datasetSets[setName]
+
+            # # Extract train and test data and their lengths
+            # (train_data, test_data) = data
+            # (train_length, test_length) = data_length
+
+            # Find out which sets are specified
+            train_key = Safe.whichKeyInDict(datasetSets, Dataset.TRAINING_KEYS)
+            validation_key = Safe.whichKeyInDict(datasetSets, Dataset.VALIDATION_KEYS)
+            test_key = Safe.whichKeyInDict(datasetSets, Dataset.TEST_KEYS)
+            holdout_key = Safe.whichKeyInDict(datasetSets, Dataset.HOLDOUT_KEYS)
+
             # Generate model
             model = self.model.generateModel(input_length)
-            
+
             # Print model summary
             model.summary()
-            
+
             # Define all training and testing data in this object
             history = {
                 "training": {
@@ -158,117 +165,174 @@ class DNNTrainer(Trainer):
                 }
             }
 
-            # Training Loop
-            # Iterate for each epoch
-            for i in range(0, epochs):
+            #
+            #################
+            # TRAINING MODE #
+            #################
+            #
+            if train_key:
 
-                # Initialize dataset (restart to first data point)
-                sess.run(train_iterator.initializer)
-                
-                count = 0
+                # Extract dataset and its length and make an initializable iterator
+                train_dataset, train_length = datasetSets[train_key]
+                train_iterator = train_dataset.make_initializable_iterator()
 
-                # prices_train, future_train = train_iterator.get_next()
+                # Training Loop
+                # Iterate for each epoch
+                for i in range(0, epochs):
 
-                # Get next data sample
-                # = sess.run(train_iterator.get_next())
-                        
-                # Fit model and save history data
-                metrics = model.fit(train_iterator,
-                                    epochs=1,
-                                    steps_per_epoch=int(train_length),
-                                    verbose=0)
-                count = count + 1
+                    # Initialize dataset (restart to first data point)
+                    sess.run(train_iterator.initializer)
 
-                # Save history values for training visualization
-                history['training']['loss'].append(metrics.history['loss'][0])
-                history['training']['acc'].append(metrics.history['acc'][0])
-                history['training']['mae'].append(metrics.history['mean_absolute_error'][0])
+                    count = 0
 
-                # Log epoch progress
-                self.LOGGER.log("Epoch {0:02d}: - Loss: {1:.5f} - MAE: {2:.5f} - Acc: {3:.5f} - Sample Count: {4}"
-                                .format(i, history['training']['loss'][i],
-                                        history['training']['mae'][i]*20000,
-                                        history['training']['acc'][i],
-                                        count)
-                                )
+                    # prices_train, future_train = train_iterator.get_next()
 
-            # Testing Loop
-            # Iterate for each epoch
-            # for i in range(0, epochs):
-            
-            # Initialize test dataset iterator
-            sess.run(test_iterator.initializer)
+                    # Get next data sample
+                    # = sess.run(train_iterator.get_next())
 
-            # Make test predictions and save metrics
-            metrics = model.evaluate(test_iterator,
-                                     steps=test_length,
-                                     verbose=0)
+                    # Fit model and save history data
+                    metrics = model.fit(train_iterator,
+                                        epochs=1,
+                                        steps_per_epoch=int(train_length),
+                                        verbose=0)
+                    count = count + 1
 
-            print(metrics)
+                    # Save history values for training visualization
+                    history['training']['loss'].append(metrics.history['loss'][0])
+                    history['training']['acc'].append(metrics.history['acc'][0])
+                    history['training']['mae'].append(metrics.history['mean_absolute_error'][0])
 
-            # Save to history object
-            history['testing']['loss'].append(metrics[0])
-            history['testing']['acc'].append(metrics[2])
-            history['testing']['mae'].append(metrics[3])
+                    # Log epoch progress
+                    self.LOGGER.log("Epoch {0:02d}: - Loss: {1:.5f} - MAE: {2:.5f} - Acc: {3:.5f} - Sample Count: {4}"
+                                    .format(i, history['training']['loss'][i],
+                                            history['training']['mae'][i] * 20000,
+                                            history['training']['acc'][i],
+                                            count)
+                                    )
+            else:
+                self.LOGGER.log("No TRAIN set specified!")
+
+            #
+            #############
+            # TEST MODE #
+            #############
+            #
+            if test_key:
+
+                # Divide test set into 8 timesteps for graphing
+                test_timesteps = 8
+
+                # Extract dataset and its length and make an initializable iterator
+                test_dataset, test_length = datasetSets[test_key]
+                test_iterator = test_dataset.make_initializable_iterator()
+
+                # Initialize test dataset iterator
+                sess.run(test_iterator.initializer)
+
+                # Testing Loop
+                # Iterate for each epoch
+                for i in range(0, test_timesteps):
+
+                    # Make test predictions and save metrics
+                    metrics = model.evaluate(test_iterator,
+                                             steps=test_length/test_timesteps,
+                                             verbose=0)
+
+                    # Save to history object
+                    history['testing']['loss'].append(metrics[0])
+                    history['testing']['acc'].append(metrics[2])
+                    history['testing']['mae'].append(metrics[3])
+
+            else:
+                self.LOGGER.log("No TEST set specified!")
+
+            #
+            ###################
+            # VALIDATION MODE #
+            ###################
+            #
+            if validation_key:
+                pass
+            else:
+                self.LOGGER.log("No VALIDATION/DEV set specified!")
+
+            #
+            ################
+            # HOLDOUT MODE #
+            ################
+            #
+            if holdout_key:
+                pass
+            else:
+                self.LOGGER.log("No HOLDOUT set specified!")
 
             #
             # Print metrics summary from history
             self.metricsSummary(history)
 
-            #
-            # Training Data Plot
-            #
-            plt.figure("Training Data")
-            plt.subplot(211)
-            plt.xlabel('Iterations')
-            plt.ylabel('Accuracy')
-            plt.plot(
-                range(0, len(history['training']['acc'])),
-                np.array(history['training']['acc']),
-                label='Accuracy'
-            )
-            plt.legend()
-            # plt.ylim([0, 5])
-            
-            plt.subplot(212)
-            plt.xlabel('Iterations')
-            plt.ylabel('Train Loss (MSE)')
-            plt.plot(
-                range(0, len(history['training']['loss'])),
-                np.array(history['training']['loss']),
-                label='Train Loss (MSE)'
-            )
-            plt.legend()
-            # plt.ylim([0, 5])
-            # plt.show()
+            # Generate plots from history
+            self.plotHistory(history)
 
-            #
-            # Testing Data Plot
-            #
-            plt.figure("Testing Data")
-            plt.subplot(211)
-            plt.xlabel('Epoch')
-            plt.ylabel('Accuracy')
-            plt.plot(
-                range(0, len(history['testing']['acc'])),
-                np.array(history['testing']['acc']),
-                label='Accuracy'
-            )
-            plt.legend()
-            # plt.ylim([0, 5])
-            
-            plt.subplot(212)
-            plt.xlabel('Epoch')
-            plt.ylabel('Testing Loss (MSE)')
-            plt.plot(
-                range(0, len(history['testing']['loss'])),
-                np.array(history['testing']['loss']),
-                label='Testing Loss (MSE)'
-            )
-            plt.legend()
-            # plt.ylim([0, 5])
+    #
+    # Plots the training history object into matplotlib graphs
+    #
+    @staticmethod
+    def plotHistory(history):
 
-            plt.show()
+        #
+        # Training Data Plot
+        #
+        plt.figure("Training Data")
+        plt.subplot(211)
+        plt.xlabel('Iterations')
+        plt.ylabel('Accuracy')
+        plt.plot(
+            range(0, len(history['training']['acc'])),
+            np.array(history['training']['acc']),
+            label='Accuracy'
+        )
+        plt.legend()
+        # plt.ylim([0, 5])
+
+        plt.subplot(212)
+        plt.xlabel('Iterations')
+        plt.ylabel('Train Loss (MSE)')
+        plt.plot(
+            range(0, len(history['training']['loss'])),
+            np.array(history['training']['loss']),
+            label='Train Loss (MSE)'
+        )
+        plt.legend()
+        # plt.ylim([0, 5])
+        # plt.show()
+
+        #
+        # Testing Data Plot
+        #
+        plt.figure("Testing Data")
+        plt.subplot(211)
+        plt.xlabel('Epoch')
+        plt.ylabel('Accuracy')
+        plt.plot(
+            range(0, len(history['testing']['acc'])),
+            np.array(history['testing']['acc']),
+            label='Accuracy'
+        )
+        plt.legend()
+        # plt.ylim([0, 5])
+
+        plt.subplot(212)
+        plt.xlabel('Epoch')
+        plt.ylabel('Testing Loss (MSE)')
+        plt.plot(
+            range(0, len(history['testing']['loss'])),
+            np.array(history['testing']['loss']),
+            label='Testing Loss (MSE)'
+        )
+        plt.legend()
+        # plt.ylim([0, 5])
+
+        plt.show()
 
     #
     # Print a summary of the metrics results

@@ -51,7 +51,7 @@ def inputValidator(originalValue, permittedValues):
     return False
 
 
-# Checks for the existance of each key specified in 
+# Checks for the existence of each key specified in
 # keyValues array in the specified dictObject. Returns
 # true if all keys were found, false if at least was not.
 # 
@@ -89,6 +89,43 @@ def keysInDict(dictObject, keyValues):
         return False
 
     return True
+
+
+# Checks for the existence of each key specified in
+# keyValues array in the specified dictObject. Returns
+# true if at least ONE key was found, false if none were.
+#
+# PARAMETERS:
+#   dictObject: dictionary
+#   keyValues: array
+#
+def whichKeyInDict(dictObject, keyValues):
+    # Values should be an array of key values
+
+    # Check that input variables are of expected type
+    if isinstance(keyValues, list) and isinstance(dictObject, dict):
+
+        # Iterate through all values
+        for v in keyValues:
+
+            # Make sure v is a string
+            if isinstance(v, str):
+
+                # Check that v is in the dictObject
+                if v in dictObject:
+                    if VERBOSE:
+                        print(v + " is in :")
+                        print(dictObject)
+
+                    return v
+
+            elif VERBOSE:
+                print("Invalid value in key values array parameter: expected a string")
+
+    elif VERBOSE:
+        print("Invalid parameters: expected dict and array, got {} and {}".format(type(dictObject), type(keyValues)))
+
+    return None
 
 
 # Tries to create directory without overwriting a 

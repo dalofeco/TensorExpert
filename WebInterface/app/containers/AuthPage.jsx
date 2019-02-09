@@ -10,6 +10,7 @@ import {LoginAction, RegisterAction} from "../actions/AuthActions";
 import LoginForm from '../components/LoginForm';
 import RegisterForm from '../components/RegisterForm';
 import Loading from "../components/Loading";
+import {DisplayErrorAction} from "../actions/UIActions";
 
 //
 // Defines AuthPage container containing the entire authentication page
@@ -47,10 +48,12 @@ class AuthPage extends Component {
         this.state.loginFailed = true;
 
         // Get history for redirect
-        const { history } = this.props;
+        const { history, dispatchLogin, dispatcherror } = this.props;
 
         // Call dispatcher method for handling login
-        this.props.dispatchLogin(credentials, history);
+        dispatchLogin(credentials)
+            .then((redirectURL) => history.push(redirectURL))
+            .catch((msg) => dispatchError(msg));
 
     };
 
@@ -70,10 +73,12 @@ class AuthPage extends Component {
         };
 
         // Get history for redirect
-        const { history } = this.props;
+        const { dispatchRegister, dispatchError, history } = this.props;
 
-        // Call dispatcher method for handling login
-        this.props.dispatchRegister(userData, history);
+        // Call dispatcher method for handling registration
+        dispatchRegister(userData)
+            .then((redirectURL) => history.push(redirectURL))
+            .catch((msg) => dispatchError(msg));
 
     };
 
@@ -154,11 +159,10 @@ const mapStateToProps = state => {
 };
 
 // Maps the dispatcher wrapper methods to properties
-const mapDispatchToProps = dispatch => {
-    return {
-        dispatchLogin: (credentials, history) => dispatch(LoginAction(credentials, history)),
-        dispatchRegister: (userData, history) => dispatch(RegisterAction(userData, history)),
-    }
+const mapDispatchToProps = {
+    dispatchLogin: LoginAction,
+    dispatchRegister: RegisterAction,
+    dispatchError: DisplayErrorAction,
 };
 
 export default withRouter(connect(

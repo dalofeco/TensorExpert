@@ -18,6 +18,7 @@ const DatasetReducer = (state = DatasetState(), action) => {
             return {
                 ...state,
                 datasets: action.datasets,
+                loading: false,
             };
 
         // Action to change loading state of UI
@@ -25,6 +26,27 @@ const DatasetReducer = (state = DatasetState(), action) => {
             return {
                 ...state,
                 loading: action.loading,
+            };
+
+        // Create dataset stub action
+        case DatasetActionTypes.DATASET_CREATE:
+            return {
+                ...state,
+                loading: false,
+            };
+
+        // Update dataset data
+        case DatasetActionTypes.DATASET_DATA_UPDATE:
+            return {
+                ...state,
+                loading: false,
+                datasets: {
+                    ...state.datasets,
+                    [action.datasetID]: {
+                        ...state.datasets[action.datasetID],
+                        data: action.data
+                    }
+                }
             };
 
         // Cases to change dataset container mode
@@ -35,6 +57,7 @@ const DatasetReducer = (state = DatasetState(), action) => {
                 ...state,
                 mode: action.mode,
                 targetID: action.targetID ? action.targetID : null,
+                loading: false,
             };
 
         default:

@@ -49,18 +49,18 @@ class AgentHandler(AuthenticatedRequestHandler):
                     # Forward the status in body
                     self.write(response.body)
                 else:
-                    self.send_error(503)
+                    self.sendError("Improper response recieved from agent!")
 
             except httpclient.HTTPError as e:
-                self.send_error(503)
+                self.sendError("Could not connect to the agent manager!")
                 self.LOGGER.log("HTTP Client Error: " + str(e))
 
             except ConnectionRefusedError as e:
-                self.send_error(503)
+                self.sendError("Could not connect to the agent manager!")
                 self.LOGGER.log("Connection Refused: Agents offline.")
 
             except Exception as e:
-                self.send_error(500)
+                self.sendError("Could not connect to the agent manager!")
                 print("Error: " + str(e))
 
             finally:

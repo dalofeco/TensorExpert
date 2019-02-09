@@ -17,12 +17,22 @@ export const ShowSidebarAction = (visible) => {
 };
 
 
-export const DisplayErrorAction = (display, errMsg) => {
+export const DisplayErrorAction = (message, greenLabel=null, greenAction=null, redAction=null, redLabel=null) => {
     return {
         type: UIActionTypes.DISPLAY_ERROR,
         error: {
-            display: display,
-            msg: errMsg
+            occurred: true,
+            message: message.toString(),
+            greenAction,
+            greenLabel,
+            redAction,
+            redLabel,
         }
     };
+};
+
+export const ClearErrorAction = () => {
+    return {
+        type: UIActionTypes.CLEAR_ERROR,
+    }
 };

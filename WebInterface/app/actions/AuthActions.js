@@ -5,18 +5,39 @@
 
  */
 
-import {AuthActionTypes, UIActionTypes} from '../constants/ActionTypes';
-import {DisplayErrorAction} from "./UIActions";
+import { AuthActionTypes } from '../constants/ActionTypes';
 import {getCookie} from "./cookie";
+import {DatasetsLoadingAction} from "./DatasetActions";
+
+
+export const AuthStateChange = (authenticated) => {
+    return {
+        type: AuthActionTypes.AUTH_CHANGE,
+        auth: authenticated,
+        loading: false,
+    };
+};
+
+
+// Changes the loading status of the authentication process
+export const AuthLoadingAction = (loading) => {
+    return {
+        type: AuthActionTypes.AUTH_LOADING,
+        loading: loading,
+    };
+};
 
 
 // Attempts to load cookie to check if logged in
 export const AuthTokenAction = () => {
 
-    return (dispatch) => {
+    // Promise wrapper
+    return (dispatch) => new Promise((resolve, reject) => {
+
         const cookie = getCookie('client-id') && getCookie('auth-token');
         if (cookie) {
 
+            // Set loading state
             dispatch(AuthLoadingAction(true));
 
             // Define request options
@@ -31,10 +52,7 @@ export const AuthTokenAction = () => {
             fetch(url, options).then((response) => {
 
                 // If error in response, throw with msg for handler
-                if (!response.ok) {
-                    console.log(response);
-                    throw Error(response.statusText);
-                }
+                if (!response.ok) throw Error(response.statusText);
 
                 return response.json();
 
@@ -42,27 +60,28 @@ export const AuthTokenAction = () => {
             }).then((response) => {
 
                 // Parse JSON response into expected values
-                const {auth} = response;
+                const {auth, error} = response;
 
                 // If auth is true
                 if (auth) {
                     // Authenticated
                     dispatch(AuthStateChange(true));
-                } else {
+                    resolve();
+
+                // Error specified
+                } else if (error) throw Error(error);
+
+                // Simply not authenticated
+                else {
                     // Not authenticated
                     dispatch(AuthStateChange(false));
+                    resolve();
                 }
-            })
-
-            // Catch errors with global error display action
-                .catch((msg) => {
-                    console.log(msg);
-
-                    // And display error message
-                    dispatch(DisplayErrorAction(true, msg));
-
-                    // Dispatch loading action to stop loading
-                }).finally(() => dispatch(AuthLoadingAction(false)));
+            // Catch errors by rejecting promise and stopping loading
+            }).catch((msg) => {
+                dispatch(AuthLoadingAction(false));
+                reject(msg);
+            });
 
         // No cookie available
         } else {
@@ -70,13 +89,13 @@ export const AuthTokenAction = () => {
             dispatch(AuthStateChange(false))
         }
 
-    };
+    });
 };
 
 // Login 'thunk' Action
-export const LoginAction = (credentials, history) => {
+export const LoginAction = (credentials) => {
 
-    return (dispatch) => {
+    return (dispatch) => new Promise((resolve, reject) => {
 
         // Show loading animation
         dispatch(AuthLoadingAction(true));
@@ -99,10 +118,7 @@ export const LoginAction = (credentials, history) => {
         fetch(url, options).then((response) => {
 
             // If error in response, throw with msg for handler
-            if (!response.ok) {
-                console.log(response);
-                throw Error(response.statusText);
-            }
+            if (!response.ok) throw Error(response.statusText);
 
             return response.json();
 
@@ -111,37 +127,29 @@ export const LoginAction = (credentials, history) => {
         }).then((response) => {
 
             // Parse JSON response into expected values
-            const {redirect_url: redirectURL} = response;
-            console.log(response);
+            const {redirect_url: redirectURL, error} = response;
 
             // If url is specified
             if (redirectURL) {
 
                 // Login true
                 dispatch(AuthStateChange(true));
-                history.push(redirectURL)
-            }
-        })
+                resolve(redirectURL)
 
-        // Catch errors with global error display action
-            .catch((msg) => {
-                console.log(msg);
+            } else if (error) throw Error(error);
 
-                // And display error message
-                dispatch(DisplayErrorAction(true, msg));
-
-                throw Error(msg);
-
-                // Dispatch loading action to stop loading
-            }).then(() => dispatch(AuthLoadingAction(false)));
-
-    }
+        // Catch errors by rejecting promise and stopping loading
+        }).catch((msg) => {
+            dispatch(AuthLoadingAction(false));
+            reject(msg);
+        });
+    })
 };
 
 // Logout 'thunk' Action
-export const LogoutAction = (history) => {
+export const LogoutAction = () => {
 
-    return (dispatch) => {
+    return (dispatch) => new Promise((resolve, reject) => {
 
         // Show loading animation
         dispatch(AuthLoadingAction(true));
@@ -159,10 +167,7 @@ export const LogoutAction = (history) => {
         fetch(url, options).then((response) => {
 
             // If error in response, throw with msg for handler
-            if (!response.ok) {
-                console.log(response);
-                throw Error(response.statusText);
-            }
+            if (!response.ok) throw Error(response.statusText)
 
             return response.json();
 
@@ -171,37 +176,29 @@ export const LogoutAction = (history) => {
         }).then((response) => {
 
             // Parse JSON response into expected values
-            const {redirect_url: redirectURL} = response;
-            console.log(response);
+            const {redirect_url: redirectURL, error} = response;
 
             // If url is specified
             if (redirectURL) {
 
                 // Logout true
                 dispatch(AuthStateChange(false));
-                history.push(redirectURL)
-            }
-        })
+                resolve(redirectURL)
+            } else if (error) throw Error(error);
 
-        // Catch errors with global error display action
-            .catch((msg) => {
-                console.log(msg);
-
-                // And display error message
-                dispatch(DisplayErrorAction(true, msg));
-
-                throw Error(msg);
-
-                // Dispatch loading action to stop loading
-            }).then(() => dispatch(AuthLoadingAction(false)));
-    }
+        // Catch errors by rejecting promise and stopping loading
+        }).catch((msg) => {
+            dispatch(AuthLoadingAction(false));
+            reject(msg);
+        });
+    });
 };
 
 
 // Register 'thunk' Action
-export const RegisterAction = (userData, history) => {
+export const RegisterAction = (userData) => {
 
-    return (dispatch) => {
+    return (dispatch) => new Promise((resolve, reject) => {
 
         // Show loading animation
         dispatch(AuthLoadingAction(true));
@@ -224,58 +221,29 @@ export const RegisterAction = (userData, history) => {
         fetch(url, options).then((response) => {
 
             // If error in response, throw with msg for handler
-            if (!response.ok) {
-                console.log(response);
-                throw Error(response.statusText);
-            }
+            if (!response.ok) throw Error(response.statusText);
 
             return response.json();
-
 
             // Parse the response and redirect if needed
         }).then((response) => {
 
             // Parse JSON response into expected values
-            const {redirect_url: redirectURL} = response;
+            const {redirect_url: redirectURL, error} = response;
 
             // If url is specified
             if (redirectURL) {
 
                 // Logout true
                 dispatch(AuthStateChange(false));
-                history.push(redirectURL)
-            }
-        })
+                resolve(redirectURL);
 
-        // Catch errors with global error display action
-            .catch((msg) => {
-                console.log(msg);
+            } else if (error) throw Error(error);
 
-                // And display error message
-                dispatch(DisplayErrorAction(true, msg));
-
-                throw Error(msg);
-
-                // Dispatch loading action to stop loading
-            }).finally(() => dispatch(AuthLoadingAction(false)));
-
-    }
+        // Catch errors by rejecting promise and stopping loading
+        }).catch((msg) => {
+            dispatch(AuthLoadingAction(false));
+            reject(msg);
+        });
+    });
 };
-
-
-export const AuthStateChange = (authenticated) => {
-    return {
-        type: AuthActionTypes.AUTH_CHANGE,
-        auth: authenticated,
-    };
-};
-
-
-// Changes the loading status of the authentication process
-export const AuthLoadingAction = (loading) => {
-    return {
-        type: AuthActionTypes.AUTH_LOADING,
-        loading: loading,
-    };
-};
-

@@ -2,6 +2,7 @@ import tornado
 from tornado.web import RequestHandler
 from Authenticator.Authenticator import Authenticator
 import json
+import abc
 
 
 #
@@ -9,7 +10,7 @@ import json
 #   the built-in authenticateToken function to authenticate
 #   sessions and identify users, including other handler functions
 #
-class AuthenticatedRequestHandler(RequestHandler):
+class AuthenticatedRequestHandler(RequestHandler, abc.ABC):
 
     #
     # Custom initialization function from tornado. RequestHandler superclass __init__
@@ -25,6 +26,7 @@ class AuthenticatedRequestHandler(RequestHandler):
     #
     # Overrideable constructor for subclass init
     #
+    @abc.abstractmethod
     def constructor(self):
         pass
 
@@ -104,7 +106,7 @@ class AuthenticatedRequestHandler(RequestHandler):
     #   Parameters
     #       success: <boolean> - success boolean
     #
-    def sendSuccess(self, success):
+    def sendSuccess(self, success=True):
 
         # Set header type to JSON
         self.set_header('Content-Type', 'application/json')

@@ -43,7 +43,7 @@ class DNNModel:
 
         # Define dense layer multiplier
         dense_multiplier = 2
-        units = 110
+        units = input_length  # (110)
         default_activation = 'relu'
 
         # Define a keras sequential model
@@ -68,7 +68,7 @@ class DNNModel:
         ])
 
         # Define optimizer function
-        optimizer = tf.train.RMSPropOptimizer(learning_rate=0.00001)
+        optimizer = tf.train.RMSPropOptimizer(learning_rate=0.0001)
 
         # Compile model with options
         model.compile(

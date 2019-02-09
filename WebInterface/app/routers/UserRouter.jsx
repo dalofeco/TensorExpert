@@ -12,6 +12,7 @@ import ModelsContainer from "../containers/ModelsContainer";
 import Navbar from "../containers/Navbar";
 import NavSidebar from "../containers/NavSidebar";
 import Dashboard from "../containers/Dashboard";
+import ErrorModal from "../containers/ErrorModal";
 
 class UserRouter extends Component {
 
@@ -29,7 +30,7 @@ class UserRouter extends Component {
                     <Navbar/>
                     <NavSidebar/>
                     <Sidebar.Pushable
-                        style={{minHeight: '100vh', marginTop: '6em', marginLeft: '6em'}}>
+                        style={{ marginTop: '6em', marginLeft: '6em'}}>
                         <Sidebar.Pusher>
                             <Switch>
 
@@ -55,6 +56,7 @@ class UserRouter extends Component {
                             </Switch>
                         </Sidebar.Pusher>
                     </Sidebar.Pushable>
+                    <ErrorModal/>
                 </div>
             </Router>
         );

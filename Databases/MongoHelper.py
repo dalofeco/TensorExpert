@@ -13,7 +13,7 @@ from utils import Safe
 class MongoHelper:
 
     # Define the URL and PORT for the MongoDB server
-    _MONGO_HOST = '127.0.0.1'
+    _MONGO_HOST = '192.168.0.100'
     _MONGO_PORT = 27017
 
     # Constructor

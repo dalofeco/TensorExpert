@@ -29,8 +29,26 @@ const UIReducer = (state = UIState(), action) => {
             return {
                 ...state,
                 error: {
-                    display: action.error.display,
-                    errMsg: action.error.errMsg,
+                    occurred: true,
+                    message: action.error.message,
+                    greenAction: action.error.greenAction,
+                    greenLabel: action.error.greenLabel,
+                    redAction: action.error.redAction,
+                    redLabel: action.error.redLabel,
+                }
+            };
+
+        // Global UI function to clear error message
+        case UIActionTypes.CLEAR_ERROR:
+            return {
+                ...state,
+                error: {
+                    occurred: false,
+                    message: null,
+                    greenAction: null,
+                    greenLabel: null,
+                    redAction: null,
+                    redLabel: null,
                 }
             };
 
