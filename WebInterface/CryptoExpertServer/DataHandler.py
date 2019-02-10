@@ -94,8 +94,6 @@ class DataHandler(AuthenticatedRequestHandler):
             datasetManager = DatasetManager()
             data = datasetManager.getDatasetData(datasetID)
 
-            print(data)
-
             if data:
                 self.write(json.dumps(data))
             else:
@@ -119,6 +117,9 @@ class DataHandler(AuthenticatedRequestHandler):
     # Handler for POST functions to modify database data
     #
     def post(self):
+
+        # LOGGING
+        self.LOGGER.log("DataHandler POST: {}".format(self.request.uri))
 
         # Authenticate
         username = self.authenticateToken()

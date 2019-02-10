@@ -2,38 +2,14 @@
 <project version="4">
   <component name="ChangeListManager">
     <list default="true" id="6a6dbc90-b4b1-4724-acc0-5558b2c45a56" name="Default Changelist" comment="">
-      <change afterPath="$PROJECT_DIR$/app/components/DatasetForm.jsx" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/app/containers/ErrorModal.jsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../Databases/MongoHelper.py" beforeDir="false" afterPath="$PROJECT_DIR$/../Databases/MongoHelper.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../Datasets/CryptoDataset.py" beforeDir="false" afterPath="$PROJECT_DIR$/../Datasets/CryptoDataset.py" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/../Datasets/Dataset.py" beforeDir="false" afterPath="$PROJECT_DIR$/../Datasets/Dataset.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../Datasets/DatasetManager.py" beforeDir="false" afterPath="$PROJECT_DIR$/../Datasets/DatasetManager.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../Models/DNNModel.py" beforeDir="false" afterPath="$PROJECT_DIR$/../Models/DNNModel.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../Trainer/Trainer.py" beforeDir="false" afterPath="$PROJECT_DIR$/../Trainer/Trainer.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/dictionaries/dalof.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/dictionaries/dalof.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/CryptoExpertServer/AgentHandler.py" beforeDir="false" afterPath="$PROJECT_DIR$/CryptoExpertServer/AgentHandler.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/CryptoExpertServer/AuthenticatedRequestHandler.py" beforeDir="false" afterPath="$PROJECT_DIR$/CryptoExpertServer/AuthenticatedRequestHandler.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/CryptoExpertServer/CryptoExpertServer.py" beforeDir="false" afterPath="$PROJECT_DIR$/CryptoExpertServer/CryptoExpertServer.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/CryptoExpertServer/DataHandler.py" beforeDir="false" afterPath="$PROJECT_DIR$/CryptoExpertServer/DataHandler.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/CryptoExpertServer/LoginHandler.py" beforeDir="false" afterPath="$PROJECT_DIR$/CryptoExpertServer/LoginHandler.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/actions/AgentActions.js" beforeDir="false" afterPath="$PROJECT_DIR$/app/actions/AgentActions.js" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/app/actions/AuthActions.js" beforeDir="false" afterPath="$PROJECT_DIR$/app/actions/AuthActions.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/actions/DatasetActions.js" beforeDir="false" afterPath="$PROJECT_DIR$/app/actions/DatasetActions.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/actions/UIActions.js" beforeDir="false" afterPath="$PROJECT_DIR$/app/actions/UIActions.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/constants/ActionTypes.js" beforeDir="false" afterPath="$PROJECT_DIR$/app/constants/ActionTypes.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/constants/States.js" beforeDir="false" afterPath="$PROJECT_DIR$/app/constants/States.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/containers/AuthPage.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/containers/AuthPage.jsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/containers/DatasetsContainer.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/containers/DatasetsContainer.jsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/reducers/DatasetReducer.js" beforeDir="false" afterPath="$PROJECT_DIR$/app/reducers/DatasetReducer.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/reducers/UIReducer.js" beforeDir="false" afterPath="$PROJECT_DIR$/app/reducers/UIReducer.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/routers/AppRouter.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/routers/AppRouter.jsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/routers/GuestRouter.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/routers/GuestRouter.jsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/routers/UserRouter.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/routers/UserRouter.jsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/styles/Global.scss" beforeDir="false" afterPath="$PROJECT_DIR$/app/styles/Global.scss" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/components/Loading.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/components/Loading.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/components/VictoryLoading.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/components/VictoryLoading.jsx" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/app/reducers/AuthReducer.js" beforeDir="false" afterPath="$PROJECT_DIR$/app/reducers/AuthReducer.js" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/bundle/bundle.js" beforeDir="false" afterPath="$PROJECT_DIR$/bundle/bundle.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/index.html" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../utils/Safe.py" beforeDir="false" afterPath="$PROJECT_DIR$/../utils/Safe.py" afterDir="false" />
     </list>
     <ignored path="$PROJECT_DIR$/public/js/" />
     <ignored path="$PROJECT_DIR$/.tmp/" />
@@ -55,7 +31,7 @@
           <file pinned="false" current-in-tab="false">
             <entry file="file://$PROJECT_DIR$/app/containers/DatasetsContainer.jsx">
               <provider selected="true" editor-type-id="text-editor">
-                <state relative-caret-position="894">
+                <state relative-caret-position="3451">
                   <caret line="230" column="71" selection-start-line="230" selection-start-column="71" selection-end-line="230" selection-end-column="71" />
                   <folding>
                     <element signature="e#0#39#0" expanded="true" />
@@ -67,8 +43,8 @@
           <file pinned="false" current-in-tab="false">
             <entry file="file://$PROJECT_DIR$/app/actions/DatasetActions.js">
               <provider selected="true" editor-type-id="text-editor">
-                <state relative-caret-position="313">
-                  <caret line="253" column="32" lean-forward="true" selection-start-line="253" selection-start-column="32" selection-end-line="253" selection-end-column="32" />
+                <state relative-caret-position="4165">
+                  <caret line="253" column="32" selection-start-line="253" selection-start-column="32" selection-end-line="253" selection-end-column="32" />
                   <folding>
                     <element signature="n#!!doc" expanded="true" />
                     <element signature="e#126#186#0" expanded="true" />
@@ -80,7 +56,7 @@
           <file pinned="false" current-in-tab="false">
             <entry file="file://$PROJECT_DIR$/app/containers/AuthPage.jsx">
               <provider selected="true" editor-type-id="text-editor">
-                <state relative-caret-position="837">
+                <state relative-caret-position="935">
                   <caret line="55" column="47" selection-start-line="55" selection-start-column="47" selection-end-line="55" selection-end-column="47" />
                   <folding>
                     <element signature="e#0#39#0" expanded="true" />
@@ -89,11 +65,20 @@
               </provider>
             </entry>
           </file>
+          <file pinned="false" current-in-tab="true">
+            <entry file="file://$PROJECT_DIR$/app/components/VictoryLoading.jsx">
+              <provider selected="true" editor-type-id="text-editor">
+                <state relative-caret-position="561">
+                  <caret line="35" lean-forward="true" selection-start-line="35" selection-end-line="35" />
+                </state>
+              </provider>
+            </entry>
+          </file>
           <file pinned="false" current-in-tab="false">
             <entry file="file://$PROJECT_DIR$/app/reducers/DatasetReducer.js">
               <provider selected="true" editor-type-id="text-editor">
                 <state relative-caret-position="680">
-                  <caret line="46" column="41" lean-forward="true" selection-start-line="46" selection-start-column="41" selection-end-line="46" selection-end-column="41" />
+                  <caret line="46" column="41" selection-start-line="46" selection-start-column="41" selection-end-line="46" selection-end-column="41" />
                   <folding>
                     <element signature="n#!!doc" expanded="true" />
                   </folding>
@@ -101,11 +86,11 @@
               </provider>
             </entry>
           </file>
-          <file pinned="false" current-in-tab="true">
+          <file pinned="false" current-in-tab="false">
             <entry file="file://$PROJECT_DIR$/app/components/DatasetDetails.jsx">
               <provider selected="true" editor-type-id="text-editor">
-                <state relative-caret-position="340">
-                  <caret line="20" column="31" lean-forward="true" selection-start-line="20" selection-start-column="31" selection-end-line="20" selection-end-column="31" />
+                <state relative-caret-position="170">
+                  <caret line="20" column="31" selection-start-line="20" selection-start-column="31" selection-end-line="20" selection-end-column="31" />
                   <folding>
                     <element signature="e#0#39#0" expanded="true" />
                   </folding>
@@ -116,7 +101,7 @@
           <file pinned="false" current-in-tab="false">
             <entry file="file://$PROJECT_DIR$/app/containers/ErrorModal.jsx">
               <provider selected="true" editor-type-id="text-editor">
-                <state relative-caret-position="215">
+                <state relative-caret-position="748">
                   <caret line="51" column="39" selection-start-line="51" selection-start-column="39" selection-end-line="51" selection-end-column="39" />
                   <folding>
                     <element signature="e#0#41#0" expanded="true" />
@@ -128,11 +113,11 @@
         </leaf>
       </split-first>
       <split-second>
-        <leaf>
+        <leaf SIDE_TABS_SIZE_LIMIT_KEY="300">
           <file pinned="false" current-in-tab="false">
             <entry file="file://$PROJECT_DIR$/app/containers/ErrorModal.jsx">
               <provider selected="true" editor-type-id="text-editor">
-                <state relative-caret-position="816">
+                <state relative-caret-position="969">
                   <caret line="64" column="69" selection-start-line="64" selection-start-column="69" selection-end-line="64" selection-end-column="69" />
                   <folding>
                     <element signature="e#0#41#0" expanded="true" />
@@ -141,14 +126,32 @@
               </provider>
             </entry>
           </file>
-          <file pinned="false" current-in-tab="true">
+          <file pinned="false" current-in-tab="false">
             <entry file="file://$PROJECT_DIR$/app/actions/AuthActions.js">
               <provider selected="true" editor-type-id="text-editor">
-                <state relative-caret-position="867">
-                  <caret line="85" column="30" selection-start-line="85" selection-start-column="30" selection-end-line="85" selection-end-column="30" />
+                <state relative-caret-position="238">
+                  <caret line="16" selection-start-line="16" selection-end-line="16" />
                   <folding>
                     <element signature="n#!!doc" expanded="true" />
                   </folding>
+                </state>
+              </provider>
+            </entry>
+          </file>
+          <file pinned="false" current-in-tab="false">
+            <entry file="file://$PROJECT_DIR$/app/components/Loading.jsx">
+              <provider selected="true" editor-type-id="text-editor">
+                <state relative-caret-position="357">
+                  <caret line="27" column="2" lean-forward="true" selection-start-line="27" selection-start-column="2" selection-end-line="27" selection-end-column="2" />
+                </state>
+              </provider>
+            </entry>
+          </file>
+          <file pinned="false" current-in-tab="true">
+            <entry file="file://$PROJECT_DIR$/app/components/DatasetForm.jsx">
+              <provider selected="true" editor-type-id="text-editor">
+                <state relative-caret-position="1105">
+                  <caret line="67" column="34" lean-forward="true" selection-start-line="67" selection-start-column="34" selection-end-line="67" selection-end-column="34" />
                 </state>
               </provider>
             </entry>
@@ -232,7 +235,6 @@
         <option value="$PROJECT_DIR$/app/components/RegisterForm.jsx" />
         <option value="$PROJECT_DIR$/app/containers/Navbar.jsx" />
         <option value="$PROJECT_DIR$/app/containers/NavSidebar.jsx" />
-        <option value="$PROJECT_DIR$/app/reducers/AuthReducer.js" />
         <option value="$PROJECT_DIR$/app/reducers/AgentReducer.js" />
         <option value="$PROJECT_DIR$/app/components/Navbar.jsx" />
         <option value="$PROJECT_DIR$/app/constants/ContainerModes.js" />
@@ -247,8 +249,6 @@
         <option value="$PROJECT_DIR$/app/App.jsx" />
         <option value="$PROJECT_DIR$/app/styles/ModelCard.scss" />
         <option value="$PROJECT_DIR$/app/components/ModelCard.jsx" />
-        <option value="$PROJECT_DIR$/app/components/Loading.jsx" />
-        <option value="$PROJECT_DIR$/app/components/VictoryLoading.jsx" />
         <option value="$PROJECT_DIR$/app/containers/ModelsContainer.jsx" />
         <option value="$PROJECT_DIR$/app/components/DatasetCreateForm.jsx" />
         <option value="$PROJECT_DIR$/app/components/LoginForm.jsx" />
@@ -268,16 +268,19 @@
         <option value="$PROJECT_DIR$/app/containers/AuthPage.jsx" />
         <option value="$PROJECT_DIR$/app/routers/AppRouter.jsx" />
         <option value="$PROJECT_DIR$/app/actions/DatasetActions.js" />
-        <option value="$PROJECT_DIR$/app/actions/AuthActions.js" />
         <option value="$PROJECT_DIR$/app/reducers/DatasetReducer.js" />
         <option value="$PROJECT_DIR$/app/containers/DatasetsContainer.jsx" />
         <option value="$PROJECT_DIR$/app/components/DatasetDetails.jsx" />
+        <option value="$PROJECT_DIR$/app/actions/AuthActions.js" />
+        <option value="$PROJECT_DIR$/app/reducers/AuthReducer.js" />
+        <option value="$PROJECT_DIR$/app/components/VictoryLoading.jsx" />
+        <option value="$PROJECT_DIR$/app/components/Loading.jsx" />
       </list>
     </option>
   </component>
   <component name="ProjectFrameBounds" extendedState="6">
-    <option name="x" value="-11" />
-    <option name="y" value="-11" />
+    <option name="x" value="-12" />
+    <option name="y" value="-12" />
     <option name="width" value="975" />
     <option name="height" value="1047" />
   </component>
@@ -514,12 +517,13 @@
       <workItem from="1549335431536" duration="20490000" />
       <workItem from="1549420617635" duration="4453000" />
       <workItem from="1549490368644" duration="12195000" />
-      <workItem from="1549660657771" duration="21040000" />
+      <workItem from="1549660657771" duration="21908000" />
+      <workItem from="1549753048063" duration="903000" />
     </task>
     <servers />
   </component>
   <component name="TimeTrackingManager">
-    <option name="totallyTimeSpent" value="254329000" />
+    <option name="totallyTimeSpent" value="256100000" />
   </component>
   <component name="ToolWindowManager">
     <frame x="-7" y="-7" width="2575" height="1415" extended-state="6" />
@@ -536,7 +540,7 @@
       <window_info anchor="bottom" id="Docker" order="4" show_stripe_button="false" />
       <window_info anchor="bottom" id="Message" order="5" />
       <window_info anchor="bottom" id="Find" order="6" sideWeight="0.49802995" weight="0.3281372" />
-      <window_info anchor="bottom" id="Run" order="7" sideWeight="0.49842396" visible="true" weight="0.1512081" />
+      <window_info anchor="bottom" id="Run" order="7" sideWeight="0.49842396" weight="0.1512081" />
       <window_info anchor="bottom" id="Debug" order="8" weight="0.4" />
       <window_info anchor="bottom" id="Cvs" order="9" weight="0.25" />
       <window_info anchor="bottom" id="Inspection" order="10" weight="0.4" />
@@ -636,16 +640,6 @@
         </state>
       </provider>
     </entry>
-    <entry file="file://$PROJECT_DIR$/app/reducers/AuthReducer.js">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="51">
-          <caret line="3" column="42" selection-start-line="3" selection-start-column="42" selection-end-line="3" selection-end-column="42" />
-          <folding>
-            <element signature="e#0#59#0" expanded="true" />
-          </folding>
-        </state>
-      </provider>
-    </entry>
     <entry file="file://$PROJECT_DIR$/app/reducers/AgentReducer.js">
       <provider selected="true" editor-type-id="text-editor">
         <state relative-caret-position="136">
@@ -735,20 +729,6 @@
           <folding>
             <element signature="e#0#64#0" expanded="true" />
           </folding>
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/app/components/Loading.jsx">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="306">
-          <caret line="24" column="20" selection-start-line="24" selection-start-column="20" selection-end-line="24" selection-end-column="20" />
-        </state>
-      </provider>
-    </entry>
-    <entry file="file://$PROJECT_DIR$/app/components/VictoryLoading.jsx">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="289">
-          <caret line="18" column="54" selection-start-line="18" selection-start-column="54" selection-end-line="18" selection-end-column="54" />
         </state>
       </provider>
     </entry>
@@ -895,16 +875,6 @@
         </state>
       </provider>
     </entry>
-    <entry file="file://$PROJECT_DIR$/app/containers/ErrorModal.jsx">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="215">
-          <caret line="51" column="39" selection-start-line="51" selection-start-column="39" selection-end-line="51" selection-end-column="39" />
-          <folding>
-            <element signature="e#0#41#0" expanded="true" />
-          </folding>
-        </state>
-      </provider>
-    </entry>
     <entry file="file://$PROJECT_DIR$/app/containers/Dashboard.jsx">
       <provider selected="true" editor-type-id="text-editor">
         <state relative-caret-position="255">
@@ -935,13 +905,6 @@
         </state>
       </provider>
     </entry>
-    <entry file="file://$PROJECT_DIR$/app/components/DatasetForm.jsx">
-      <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="1105">
-          <caret line="67" column="34" lean-forward="true" selection-start-line="67" selection-start-column="34" selection-end-line="67" selection-end-column="34" />
-        </state>
-      </provider>
-    </entry>
     <entry file="file://$PROJECT_DIR$/app/constants/ActionTypes.js">
       <provider selected="true" editor-type-id="text-editor">
         <state relative-caret-position="374">
@@ -962,20 +925,20 @@
         </state>
       </provider>
     </entry>
-    <entry file="file://$PROJECT_DIR$/app/actions/AuthActions.js">
+    <entry file="file://$PROJECT_DIR$/app/reducers/AuthReducer.js">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="867">
-          <caret line="85" column="30" selection-start-line="85" selection-start-column="30" selection-end-line="85" selection-end-column="30" />
+        <state relative-caret-position="323">
+          <caret line="20" column="31" selection-start-line="20" selection-start-column="31" selection-end-line="20" selection-end-column="31" />
           <folding>
             <element signature="n#!!doc" expanded="true" />
           </folding>
         </state>
       </provider>
     </entry>
-    <entry file="file://$PROJECT_DIR$/app/containers/AuthPage.jsx">
+    <entry file="file://$PROJECT_DIR$/app/containers/DatasetsContainer.jsx">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="837">
-          <caret line="55" column="47" selection-start-line="55" selection-start-column="47" selection-end-line="55" selection-end-column="47" />
+        <state relative-caret-position="3451">
+          <caret line="230" column="71" selection-start-line="230" selection-start-column="71" selection-end-line="230" selection-end-column="71" />
           <folding>
             <element signature="e#0#39#0" expanded="true" />
           </folding>
@@ -984,8 +947,8 @@
     </entry>
     <entry file="file://$PROJECT_DIR$/app/actions/DatasetActions.js">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="313">
-          <caret line="253" column="32" lean-forward="true" selection-start-line="253" selection-start-column="32" selection-end-line="253" selection-end-column="32" />
+        <state relative-caret-position="4165">
+          <caret line="253" column="32" selection-start-line="253" selection-start-column="32" selection-end-line="253" selection-end-column="32" />
           <folding>
             <element signature="n#!!doc" expanded="true" />
             <element signature="e#126#186#0" expanded="true" />
@@ -996,30 +959,71 @@
     <entry file="file://$PROJECT_DIR$/app/reducers/DatasetReducer.js">
       <provider selected="true" editor-type-id="text-editor">
         <state relative-caret-position="680">
-          <caret line="46" column="41" lean-forward="true" selection-start-line="46" selection-start-column="41" selection-end-line="46" selection-end-column="41" />
+          <caret line="46" column="41" selection-start-line="46" selection-start-column="41" selection-end-line="46" selection-end-column="41" />
           <folding>
             <element signature="n#!!doc" expanded="true" />
           </folding>
         </state>
       </provider>
     </entry>
-    <entry file="file://$PROJECT_DIR$/app/containers/DatasetsContainer.jsx">
+    <entry file="file://$PROJECT_DIR$/app/components/DatasetDetails.jsx">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="894">
-          <caret line="230" column="71" selection-start-line="230" selection-start-column="71" selection-end-line="230" selection-end-column="71" />
+        <state relative-caret-position="170">
+          <caret line="20" column="31" selection-start-line="20" selection-start-column="31" selection-end-line="20" selection-end-column="31" />
           <folding>
             <element signature="e#0#39#0" expanded="true" />
           </folding>
         </state>
       </provider>
     </entry>
-    <entry file="file://$PROJECT_DIR$/app/components/DatasetDetails.jsx">
+    <entry file="file://$PROJECT_DIR$/app/containers/AuthPage.jsx">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="340">
-          <caret line="20" column="31" lean-forward="true" selection-start-line="20" selection-start-column="31" selection-end-line="20" selection-end-column="31" />
+        <state relative-caret-position="935">
+          <caret line="55" column="47" selection-start-line="55" selection-start-column="47" selection-end-line="55" selection-end-column="47" />
           <folding>
             <element signature="e#0#39#0" expanded="true" />
           </folding>
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/app/containers/ErrorModal.jsx">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="969">
+          <caret line="64" column="69" selection-start-line="64" selection-start-column="69" selection-end-line="64" selection-end-column="69" />
+          <folding>
+            <element signature="e#0#41#0" expanded="true" />
+          </folding>
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/app/actions/AuthActions.js">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="238">
+          <caret line="16" selection-start-line="16" selection-end-line="16" />
+          <folding>
+            <element signature="n#!!doc" expanded="true" />
+          </folding>
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/app/components/VictoryLoading.jsx">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="561">
+          <caret line="35" lean-forward="true" selection-start-line="35" selection-end-line="35" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/app/components/Loading.jsx">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="357">
+          <caret line="27" column="2" lean-forward="true" selection-start-line="27" selection-start-column="2" selection-end-line="27" selection-end-column="2" />
+        </state>
+      </provider>
+    </entry>
+    <entry file="file://$PROJECT_DIR$/app/components/DatasetForm.jsx">
+      <provider selected="true" editor-type-id="text-editor">
+        <state relative-caret-position="1105">
+          <caret line="67" column="34" lean-forward="true" selection-start-line="67" selection-start-column="34" selection-end-line="67" selection-end-column="34" />
         </state>
       </provider>
     </entry>

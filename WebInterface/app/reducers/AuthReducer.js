@@ -18,6 +18,7 @@ const AuthReducer = (state = AuthState(), action) => {
             return {
                 ...state,
                 authenticated: action.auth,
+                loading: false,
             };
 
         // Action to change loading state of UI

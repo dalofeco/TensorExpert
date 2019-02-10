@@ -9,7 +9,7 @@ import VictoryLoading from "./VictoryLoading";
 /*
  * Define simple function based LoginForm component
  */
-const Loading = () => {
+const Loading = (duration=1000) => {
 
     return (
         <Container id="MainAppContainer" style={{
@@ -20,7 +20,7 @@ const Loading = () => {
             paddingTop: '8em'}}
         >
 
-            <VictoryLoading style={{maxWidth: '50%'}}/>
+            <VictoryLoading style={{maxWidth: '50%'}} duration={duration}/>
 
         </Container>
 

@@ -209,8 +209,8 @@ class TimeSeriesDataset(Dataset):
         self.name = name
         self.description = description
         self.author = author
-        self.date = datetime.datetime.now().strftime("%B %d %Y at %H:%M:%S"),
-        self.time_interval = time_interval,
+        self.date = datetime.datetime.now().strftime("%B %d %Y at %H:%M:%S")
+        self.time_interval = time_interval
         self.size = input_length * 8 * total_samples
         self.variables = variables
         self.sets = sets
@@ -219,6 +219,9 @@ class TimeSeriesDataset(Dataset):
 
         # Open details file to write (create mode)
         with open(self.DETAILS_FILE, 'w+') as details_file:
+
+            print(self.summary())
+            print(self.time_interval)
 
             # Get details summary
             details = self.summary()

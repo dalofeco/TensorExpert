@@ -184,34 +184,3 @@ class Dataset:
     # Set item for dict-like access
     def __setitem__(self, key, value):
         setattr(self, key, value)
-
-
-    # #
-    # # Adds a specific entry to dataset as tfrecord
-    # #
-    # def addToDataset(self, data, mode, num):
-    #
-    #     # Define features dict
-    #     features = {}
-    #
-    #     # For each variable defined
-    #     for var in self.variables:
-    #         # Make sure var is defined in data
-    #         if var in data:
-    #             # Convert to feature for tfrecord format and add to features dict
-    #             features[var] = tf.train.Feature(int64_list=tf.train.Int64List(value=data[var]))
-    #
-    #     # Define example protobuf with defined features
-    #     example = tf.train.Example(features=tf.train.Features(feature=features))
-    #
-    #     train_key = Safe.whichKeyInDict(mode, self.TRAINING_KEYS)
-    #     test_key = Safe.whichKeyInDict(mode, self.TEST_KEYS)
-    #     validation_key = Safe.whichKeyInDict(mode, self.VALIDATION_KEYS)
-    #     holdout_key = Safe.whichKeyInDict(mode, self.HOLDOUT_KEYS)
-    #
-    #     if train_key:
-    #         record_file_name = self.DATASET_DIR + train_key + "/{}.tfrecord".format(num)
-    #
-    #     # Open tfrecord writer and write tf record to file
-    #     with tf.python_io.TFRecordWriter(record_file_name) as writer:
-    #         writer.write(example.SerializeToString())

@@ -1,5 +1,6 @@
 import React, { Component } from 'react';
 import { VictoryPie, VictoryAnimation, VictoryLabel } from 'victory';
+import Loading from "./Loading";
 
 
 class VictoryLoading extends Component {
@@ -7,14 +8,14 @@ class VictoryLoading extends Component {
     constructor() {
         super();
         this.state = {
-            percent: 25, data: this.getData(0)
+            percent: 0, data: this.getData(0)
         };
     }
 
     componentDidMount() {
-        let percent = 25;
+        let percent = 0;
         this.setStateInterval = window.setInterval(() => {
-            percent += (Math.random() * 25);
+            percent += (1000/this.props.duration) * 100;
             // percent = (percent === 100) ? 0 : percent; // This line kinda works, kinda breaks it (NOTE)
             percent = (percent > 100) ? 100 : percent;
             this.setState({
@@ -32,6 +33,7 @@ class VictoryLoading extends Component {
     }
 
     render() {
+
         return (
             <div>
                 <svg viewBox="0 0 400 400" width="100%" height="100%">
@@ -68,5 +70,10 @@ class VictoryLoading extends Component {
         );
     }
 }
+
+// Define properties that MUST be passed in
+VictoryLoading.propTypes = {
+    duration: PropTypes.integer.isRequired,
+};
 
 export default VictoryLoading;

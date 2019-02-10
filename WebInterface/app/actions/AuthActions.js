@@ -14,7 +14,6 @@ export const AuthStateChange = (authenticated) => {
     return {
         type: AuthActionTypes.AUTH_CHANGE,
         auth: authenticated,
-        loading: false,
     };
 };
 
