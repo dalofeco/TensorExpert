@@ -21,6 +21,7 @@ import ModelDetails from "../components/ModelDetails";
 import Loading from "../components/Loading";
 
 import { ModelsContainerModes } from "../constants/ContainerModes";
+import ModelEditor from "../components/ModelEditor";
 
 
 class ModelsContainer extends Component {
@@ -98,7 +99,7 @@ class ModelsContainer extends Component {
 
         // LOADING
         if (loading) {
-            return (<Loading/>)
+            return (<Loading loading={loading}/>)
 
         // CARDS MODE
         } else if (mode === ModelsContainerModes.CARDS_MODE) {
@@ -134,7 +135,7 @@ class ModelsContainer extends Component {
             return (
                 <div>
                     <SimpleNavbar inverted={false}
-                                  title="Datasets"
+                                  title="Model Creator"
                                   mainAction={() => this.changeMode(dispatchCardsMode)}
                                   mainCaption="Back to Card View"
                                   altCaption="Settings"
@@ -142,8 +143,19 @@ class ModelsContainer extends Component {
                                       console.log("altAction: createMode")
                                   }}
                     />
-                    <Container id="MainAppContainer">
-                    </Container>
+                    <div style={{marginTop: '4em'}}>
+                        <ModelEditor model={{
+                            name: "Da Model",
+                            author: "Dalofeco",
+                            description: "No descriptoin",
+                            date: "TODAY",
+                            vars: ['price', 'future'],
+                            id: 'model01',
+                            dense_multiplier: 2,
+                            units: 110,
+                            dataset_id: 'dataset01',
+                        }} />
+                    </div>
                 </div>
 
             )

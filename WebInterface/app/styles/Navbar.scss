@@ -25,6 +25,11 @@
 
 }
 
+#FlexCenteredGridColumn {
+  display: flex;
+  justify-content: center;
+}
+
 #titleHeader {
   color: white;
   text-align: center;

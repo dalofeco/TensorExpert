@@ -5,23 +5,14 @@ import {
     Header, Image, List, Segment
 } from "semantic-ui-react";
 
-import AgentStatus from "../components/AgentStatus";
+import AgentStatus from "./AgentStatus";
 import {FetchStatusAction} from "../actions/AgentActions";
+
 
 class Dashboard extends Component {
 
-    componentDidMount() {
-
-        const {dispatchFetchStatus} = this.props;
-        dispatchFetchStatus();
-
-    }
-
     // Renders the container
     render() {
-
-        const {agentStatus} = this.props;
-
         return (
             <div>
                 <Container center algined grid style={{marginTop: '6em'}}>
@@ -34,8 +25,8 @@ class Dashboard extends Component {
                         </p>
                     </Container>
                     <div style={{marginTop: '2em'}}>
-                        <Header as='h2'>Agent Status</Header>
-                        <AgentStatus status={agentStatus}/>
+                        <div style={{width: '90%'}}>
+                        </div>
                     </div>
                 </Container>
                 <Segment inverted vertical style={{margin: '5em 0em 0em', padding: '5em 0em'}}>
@@ -106,17 +97,14 @@ class Dashboard extends Component {
 // Maps the AuthPage's state to properties
 const mapStateToProps = state => {
     return {
-        "authenticated": state.auth.authenticated,
-        "sidebar": state.ui.sidebar,
-        "agentStatus": state.agents.status,
+        authenticated: state.auth.authenticated,
+        sidebar: state.ui.sidebar,
     }
 };
 
 // Maps the dispatcher wrapper methods to properties
 const mapDispatchToProps = dispatch => {
-    return {
-        dispatchFetchStatus: () => dispatch(FetchStatusAction())
-    }
+    return {}
 };
 
 export default connect(

@@ -7,6 +7,9 @@ import {withRouter} from "react-router-dom";
 import {ShowSidebarAction} from "../actions/UIActions";
 import {LogoutAction} from "../actions/AuthActions";
 
+import AgentStatus from "../containers/AgentStatus";
+
+
 import '../styles/Navbar.scss';
 
 
@@ -22,64 +25,74 @@ class Navbar extends Component {
     // Render component
     render() {
 
-        const { dispatchLogoutAction } = this.props;
+        const {dispatchLogoutAction} = this.props;
 
         return (
-            <Menu fixed='top' inverted>
-                <Container id='Navbar' fluid>
+            <Menu borderless fixed='top' inverted style={{height: '6em'}}>
+                <Menu.Item as='a' id="NavbarLogoButton" onClick={this.props.dispatchSidebar}>
+                    <Image size='mini' src='/img/logo.png'/>
+                </Menu.Item>
+                <Grid style={{width: '100%'}}>
+                    <Grid.Row>
+                        <Grid.Column width={6}/>
 
-                    <Menu.Item as='a' id="NavbarLogoButton" onClick={this.props.dispatchSidebar}>
-                        <Image size='mini' src='/img/logo.png'/>
-                    </Menu.Item>
+                        <Grid.Column width={4} id='FlexCenteredGridColumn'>
+                            <Segment basic style={{alignSelf: 'center'}}>
+                                <Header id='titleHeader'>
+                                    CryptoExpert
+                                    <Header as='h5' id="NavbarSubheader">by Dalofeco</Header>
+                                </Header>
+                            </Segment>
+                        </Grid.Column>
 
-                    <Menu.Item as='div' style={{flexGrow: 1}} header>
-                        <div style={{margin: "auto"}}>
+                        <Grid.Column width={4} id='FlexCenteredGridColumn'>
+                            <div style={{alignSelf: 'center'}}>
+                                <Menu.Item>
+                                    <AgentStatus/>
+                                </Menu.Item>
+                            </div>
+                        </Grid.Column>
+                        <Grid.Column width={2} id='FlexCenteredGridColumn'>
+                            <div style={{alignSelf: 'center'}}>
+                                <Menu.Item id="NavbarAccountButton">
+                                    <Dropdown fluid item simple text='My Account'>
+                                        <Dropdown.Menu id="NavbarAccountDropdown">
 
-                            <Header id='titleHeader'>
-                                CryptoExpert
-                                <Header as='h5' id="NavbarSubheader">by Dalofeco</Header>
-                            </Header>
+                                            <Dropdown.Divider/>
+                                            <Dropdown.Header>
+                                                <span className="text">Account Settings</span>
+                                            </Dropdown.Header>
 
-                        </div>
-                    </Menu.Item>
+                                            <Dropdown.Item>
+                                                <i className='user icon'/>
+                                                <span className='text'>My Account</span>
+                                            </Dropdown.Item>
+                                            <Dropdown.Item onClick={() => dispatchLogoutAction(this.props.history)}>
+                                                <i className='lock icon'/>
+                                                <span className='text'>Logout</span>
+                                            </Dropdown.Item>
 
-                    <Menu.Item id="NavbarAccountButton" as='a'>
-                        <Dropdown fluid item simple text='My Account'>
-                            <Dropdown.Menu id="NavbarAccountDropdown">
+                                            <Dropdown.Header>
+                                                <span className="text">App Settings</span>
+                                            </Dropdown.Header>
 
-                                <Dropdown.Divider/>
-                                <Dropdown.Header>
-                                    <span className="text">Account Settings</span>
-                                </Dropdown.Header>
-
-                                <Dropdown.Item>
-                                    <i className='user icon'/>
-                                    <span className='text'>My Account</span>
-                                </Dropdown.Item>
-                                <Dropdown.Item onClick={() => dispatchLogoutAction(this.props.history)}>
-                                    <i className='lock icon'/>
-                                    <span className='text'>Logout</span>
-                                </Dropdown.Item>
-
-                                <Dropdown.Header>
-                                    <span className="text">App Settings</span>
-                                </Dropdown.Header>
-
-                                <Dropdown.Item>
-                                    <i className='cog icon'/>
-                                    <span className="text">Settings</span>
-                                </Dropdown.Item>
-                                <Dropdown.Item>
-                                    <i className='question icon'/>
-                                    <span className="text">Help</span>
-                                </Dropdown.Item>
-                            </Dropdown.Menu>
-                        </Dropdown>
-                    </Menu.Item>
-                </Container>
+                                            <Dropdown.Item>
+                                                <i className='cog icon'/>
+                                                <span className="text">Settings</span>
+                                            </Dropdown.Item>
+                                            <Dropdown.Item>
+                                                <i className='question icon'/>
+                                                <span className="text">Help</span>
+                                            </Dropdown.Item>
+                                        </Dropdown.Menu>
+                                    </Dropdown>
+                                </Menu.Item>
+                            </div>
+                        </Grid.Column>
+                    </Grid.Row>
+                </Grid>
             </Menu>
-
-        )
+        );
     }
 }
 

@@ -1,6 +1,6 @@
 import React, { Component } from 'react';
 import { VictoryPie, VictoryAnimation, VictoryLabel } from 'victory';
-import Loading from "./Loading";
+import PropTypes from 'prop-types'
 
 
 class VictoryLoading extends Component {
@@ -73,7 +73,7 @@ class VictoryLoading extends Component {
 
 // Define properties that MUST be passed in
 VictoryLoading.propTypes = {
-    duration: PropTypes.integer.isRequired,
+    duration: PropTypes.number.isRequired,
 };
 
 export default VictoryLoading;

@@ -20,6 +20,7 @@ const AgentReducer = (state = AgentState(), action) => {
             return {
                 ...state,
                 status: action.status,
+                loading: false,
             };
 
         // Log in action

@@ -151,9 +151,9 @@ class DatasetsContainer extends Component {
 
         // LOADING
         if (loading) {
-            return (<Loading/>);
+            return (<Loading loading={loading}/>);
 
-            // CARDS MODE
+        // CARDS MODE
         } else if (mode === DatasetsContainerModes.CARDS_MODE) {
 
             // Get datasets to display cards
@@ -180,7 +180,7 @@ class DatasetsContainer extends Component {
                 </div>
             );
 
-            // CREATE MODE
+        // CREATE MODE
         } else if (mode === DatasetsContainerModes.CREATE_MODE) {
 
             const {dispatchCardsMode} = this.props;

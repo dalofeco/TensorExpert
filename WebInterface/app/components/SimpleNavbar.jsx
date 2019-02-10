@@ -24,16 +24,18 @@ const SimpleNavbar = ({ title,
                       }) => {
 
     return (
-        <Menu fixed='top' inverted={inverted}>
-            <Container id='SimpleNavbar' fluid>
+        <Menu borderless fixed='top' inverted={inverted}>
+            <div id='SimpleNavbar' style={{display: 'flex', justifyContent: 'space-between', width: '100%'}}>
 
+                <div style={{alignSelf: 'flex-start'}}>
+                    <Menu.Item id="SimpleNavbarBackButton" onClick={() => mainAction()}>
+                        <Icon name={mainIcon ? mainIcon : 'arrow alternate circle left'}/>
+                        {mainCaption ? mainCaption : 'Back'}
+                    </Menu.Item>
+                </div>
 
-                <Menu.Item as='a' id="SimpleNavbarBackButton" onClick={() => mainAction()}>
-                    <Icon name={mainIcon ? mainIcon : 'arrow alternate circle left'}/>
-                    {mainCaption ? mainCaption : 'Back'}
-                </Menu.Item>
-
-                <Menu.Item as='div' style={{flexGrow: 1}} header>
+                <div style={{ alignSelf: 'center'}}>
+                <Menu.Item as='div' header>
                     <div style={{margin: "auto"}}>
                         <Header id="SimpleNavbarTitle">
                             {title}
@@ -42,18 +44,21 @@ const SimpleNavbar = ({ title,
 
                     </div>
                 </Menu.Item>
+                </div>
 
+                <div style={{alignSelf: 'flex-end'}}>
                 {altComponent ?
                     <altComponent/> :
                     (
-                        <Menu.Item id="SimpleNavbarAltButton" as='a' onClick={() => altAction()}>
+                        <Menu.Item id="SimpleNavbarAltButton" onClick={() => altAction()}>
                             <Icon name={altIcon ? altIcon : 'cogs'}/>
                             {altCaption ? altCaption : 'Useless'}
                         </Menu.Item>
                     )
                 }
+                </div>
 
-            </Container>
+            </div>
         </Menu>
     );
 };

@@ -7,11 +7,10 @@
  */
 
 import { AgentActionTypes } from '../constants/ActionTypes'
-import { DisplayErrorAction } from "./UIActions";
 
 export const FetchStatusAction = () => {
 
-    return (dispatch) => {
+    return (dispatch) => new Promise((resolve, reject) => {
 
         dispatch(StatusLoadingAction(true));
 
@@ -38,22 +37,17 @@ export const FetchStatusAction = () => {
         // Parse the response and redirect if needed
         }).then((status) => {
 
-            if (!status.error) {
-                dispatch(StatusChangeAction(status))
-            } else {
-                // display error message
-                dispatch(DisplayErrorAction(status.error))
-            }
+            // No error message? update status
+            if (!status.error) dispatch(StatusChangeAction(status));
+
+            // display error message
+            else throw Error(status.error);
 
         }).catch((err) => {
-            // console.log(err);
-
-
-
-            // Dispatch loading action to stop loading
-        }).finally(() => dispatch(StatusLoadingAction(false)));
-
-    };
+            dispatch(StatusLoadingAction(false));
+            reject(err);
+        });
+    });
 };
 
 
@@ -67,6 +61,6 @@ export const StatusChangeAction = (status) => {
 export const StatusLoadingAction = (loading) => {
     return {
         type: AgentActionTypes.STATUS_LOADING,
-        status,
+        loading,
     }
 };

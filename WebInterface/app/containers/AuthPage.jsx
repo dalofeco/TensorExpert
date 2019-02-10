@@ -90,7 +90,7 @@ class AuthPage extends Component {
     // Renders the container
     render() {
 
-        const {logout, register} = this.props;
+        const {logout, register, loading} = this.props;
 
         // Check if logout page
         if (logout) {
@@ -98,7 +98,7 @@ class AuthPage extends Component {
             dispatchLogout();
 
             return (
-                <Loading/>
+                <Loading loading={loading}/>
             )
 
             // Check if register page
