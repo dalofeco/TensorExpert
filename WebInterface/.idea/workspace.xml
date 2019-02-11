@@ -1,30 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <project version="4">
   <component name="ChangeListManager">
-    <list default="true" id="6a6dbc90-b4b1-4724-acc0-5558b2c45a56" name="Default Changelist" comment="">
-      <change afterPath="$PROJECT_DIR$/app/constants/ModelTypes.js" afterDir="false" />
-      <change afterPath="$PROJECT_DIR$/app/styles/ModelEditor.scss" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../Models/DNNModel.py" beforeDir="false" afterPath="$PROJECT_DIR$/../Models/SequentialModel.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../Models/Model.py" beforeDir="false" afterPath="$PROJECT_DIR$/../Models/Model.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../Models/ModelManager.py" beforeDir="false" afterPath="$PROJECT_DIR$/../Models/ModelManager.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/../Trainer/Trainer.py" beforeDir="false" afterPath="$PROJECT_DIR$/../Trainer/Trainer.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/dictionaries/dalof.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/dictionaries/dalof.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/CryptoExpertServer/CryptoExpertServer.py" beforeDir="false" afterPath="$PROJECT_DIR$/CryptoExpertServer/CryptoExpertServer.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/CryptoExpertServer/DataHandler.py" beforeDir="false" afterPath="$PROJECT_DIR$/CryptoExpertServer/DataHandler.py" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/actions/ModelActions.js" beforeDir="false" afterPath="$PROJECT_DIR$/app/actions/ModelActions.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/components/CardsView.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/components/CardsView.jsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/components/ModelCard.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/components/ModelCard.jsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/components/ModelEditor.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/components/ModelEditor.jsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/components/SimpleNavbar.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/components/SimpleNavbar.jsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/constants/ActionTypes.js" beforeDir="false" afterPath="$PROJECT_DIR$/app/constants/ActionTypes.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/containers/ModelsContainer.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/containers/ModelsContainer.jsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/containers/Navbar.jsx" beforeDir="false" afterPath="$PROJECT_DIR$/app/containers/Navbar.jsx" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/reducers/ModelReducer.js" beforeDir="false" afterPath="$PROJECT_DIR$/app/reducers/ModelReducer.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/app/styles/Navbar.scss" beforeDir="false" afterPath="$PROJECT_DIR$/app/styles/Navbar.scss" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/bundle/bundle.js" beforeDir="false" afterPath="$PROJECT_DIR$/bundle/bundle.js" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/bundle/main.css" beforeDir="false" afterPath="$PROJECT_DIR$/bundle/main.css" afterDir="false" />
-    </list>
+    <list default="true" id="6a6dbc90-b4b1-4724-acc0-5558b2c45a56" name="Default Changelist" comment="" />
     <ignored path="$PROJECT_DIR$/public/js/" />
     <ignored path="$PROJECT_DIR$/.tmp/" />
     <ignored path="$PROJECT_DIR$/temp/" />
@@ -95,7 +72,7 @@
           <file pinned="false" current-in-tab="true">
             <entry file="file://$PROJECT_DIR$/app/containers/ModelsContainer.jsx">
               <provider selected="true" editor-type-id="text-editor">
-                <state relative-caret-position="867">
+                <state relative-caret-position="997">
                   <caret line="228" column="29" lean-forward="true" selection-start-line="228" selection-end-line="229" />
                   <folding>
                     <element signature="e#0#39#0" expanded="true" />
@@ -123,8 +100,8 @@
           <file pinned="false" current-in-tab="true">
             <entry file="file://$PROJECT_DIR$/app/components/ModelEditor.jsx">
               <provider selected="true" editor-type-id="text-editor">
-                <state relative-caret-position="10931">
-                  <caret line="643" column="41" lean-forward="true" selection-start-line="643" selection-start-column="41" selection-end-line="643" selection-end-column="41" />
+                <state relative-caret-position="680">
+                  <caret line="40" column="20" lean-forward="true" selection-start-line="40" selection-start-column="20" selection-end-line="40" selection-end-column="20" />
                   <folding>
                     <element signature="e#0#39#0" expanded="true" />
                   </folding>
@@ -299,76 +276,7 @@
       <foldersAlwaysOnTop value="true" />
     </navigator>
     <panes>
-      <pane id="ProjectPane">
-        <subPane>
-          <expand>
-            <path>
-              <item name="WebInterface" type="b2602c69:ProjectViewProjectNode" />
-              <item name="WebInterface" type="462c0819:PsiDirectoryNode" />
-            </path>
-            <path>
-              <item name="WebInterface" type="b2602c69:ProjectViewProjectNode" />
-              <item name="WebInterface" type="462c0819:PsiDirectoryNode" />
-              <item name="app" type="462c0819:PsiDirectoryNode" />
-            </path>
-            <path>
-              <item name="WebInterface" type="b2602c69:ProjectViewProjectNode" />
-              <item name="WebInterface" type="462c0819:PsiDirectoryNode" />
-              <item name="app" type="462c0819:PsiDirectoryNode" />
-              <item name="actions" type="462c0819:PsiDirectoryNode" />
-            </path>
-            <path>
-              <item name="WebInterface" type="b2602c69:ProjectViewProjectNode" />
-              <item name="WebInterface" type="462c0819:PsiDirectoryNode" />
-              <item name="app" type="462c0819:PsiDirectoryNode" />
-              <item name="components" type="462c0819:PsiDirectoryNode" />
-            </path>
-            <path>
-              <item name="WebInterface" type="b2602c69:ProjectViewProjectNode" />
-              <item name="WebInterface" type="462c0819:PsiDirectoryNode" />
-              <item name="app" type="462c0819:PsiDirectoryNode" />
-              <item name="constants" type="462c0819:PsiDirectoryNode" />
-            </path>
-            <path>
-              <item name="WebInterface" type="b2602c69:ProjectViewProjectNode" />
-              <item name="WebInterface" type="462c0819:PsiDirectoryNode" />
-              <item name="app" type="462c0819:PsiDirectoryNode" />
-              <item name="containers" type="462c0819:PsiDirectoryNode" />
-            </path>
-            <path>
-              <item name="WebInterface" type="b2602c69:ProjectViewProjectNode" />
-              <item name="WebInterface" type="462c0819:PsiDirectoryNode" />
-              <item name="app" type="462c0819:PsiDirectoryNode" />
-              <item name="reducers" type="462c0819:PsiDirectoryNode" />
-            </path>
-            <path>
-              <item name="WebInterface" type="b2602c69:ProjectViewProjectNode" />
-              <item name="WebInterface" type="462c0819:PsiDirectoryNode" />
-              <item name="app" type="462c0819:PsiDirectoryNode" />
-              <item name="routers" type="462c0819:PsiDirectoryNode" />
-            </path>
-            <path>
-              <item name="WebInterface" type="b2602c69:ProjectViewProjectNode" />
-              <item name="WebInterface" type="462c0819:PsiDirectoryNode" />
-              <item name="app" type="462c0819:PsiDirectoryNode" />
-              <item name="semantic" type="462c0819:PsiDirectoryNode" />
-            </path>
-            <path>
-              <item name="WebInterface" type="b2602c69:ProjectViewProjectNode" />
-              <item name="WebInterface" type="462c0819:PsiDirectoryNode" />
-              <item name="app" type="462c0819:PsiDirectoryNode" />
-              <item name="stores" type="462c0819:PsiDirectoryNode" />
-            </path>
-            <path>
-              <item name="WebInterface" type="b2602c69:ProjectViewProjectNode" />
-              <item name="WebInterface" type="462c0819:PsiDirectoryNode" />
-              <item name="app" type="462c0819:PsiDirectoryNode" />
-              <item name="styles" type="462c0819:PsiDirectoryNode" />
-            </path>
-          </expand>
-          <select />
-        </subPane>
-      </pane>
+      <pane id="ProjectPane" />
       <pane id="Scope" />
     </panes>
   </component>
@@ -526,16 +434,15 @@
       <workItem from="1549490368644" duration="12195000" />
       <workItem from="1549660657771" duration="21908000" />
       <workItem from="1549753048063" duration="3064000" />
-      <workItem from="1549777656202" duration="60351000" />
+      <workItem from="1549777656202" duration="60507000" />
     </task>
     <servers />
   </component>
   <component name="TimeTrackingManager">
-    <option name="totallyTimeSpent" value="318612000" />
+    <option name="totallyTimeSpent" value="318768000" />
   </component>
   <component name="ToolWindowManager">
     <frame x="-7" y="-7" width="2575" height="1415" extended-state="6" />
-    <editor active="true" />
     <layout>
       <window_info id="Favorites" order="0" sideWeight="0.5010846" side_tool="true" weight="0.18387777" />
       <window_info id="npm" order="1" sideWeight="0.501634" side_tool="true" weight="0.3108253" />
@@ -548,7 +455,7 @@
       <window_info anchor="bottom" id="Docker" order="4" show_stripe_button="false" />
       <window_info anchor="bottom" id="Message" order="5" />
       <window_info anchor="bottom" id="Find" order="6" sideWeight="0.49802995" weight="0.3281372" />
-      <window_info anchor="bottom" id="Run" order="7" sideWeight="0.49842396" visible="true" weight="0.1512081" />
+      <window_info anchor="bottom" id="Run" order="7" sideWeight="0.49842396" weight="0.1512081" />
       <window_info anchor="bottom" id="Debug" order="8" weight="0.4" />
       <window_info anchor="bottom" id="Cvs" order="9" weight="0.25" />
       <window_info anchor="bottom" id="Inspection" order="10" weight="0.4" />
@@ -1036,7 +943,7 @@
     </entry>
     <entry file="file://$PROJECT_DIR$/app/containers/ModelsContainer.jsx">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="867">
+        <state relative-caret-position="997">
           <caret line="228" column="29" lean-forward="true" selection-start-line="228" selection-end-line="229" />
           <folding>
             <element signature="e#0#39#0" expanded="true" />
@@ -1046,8 +953,8 @@
     </entry>
     <entry file="file://$PROJECT_DIR$/app/components/ModelEditor.jsx">
       <provider selected="true" editor-type-id="text-editor">
-        <state relative-caret-position="10931">
-          <caret line="643" column="41" lean-forward="true" selection-start-line="643" selection-start-column="41" selection-end-line="643" selection-end-column="41" />
+        <state relative-caret-position="680">
+          <caret line="40" column="20" lean-forward="true" selection-start-line="40" selection-start-column="20" selection-end-line="40" selection-end-column="20" />
           <folding>
             <element signature="e#0#39#0" expanded="true" />
           </folding>
