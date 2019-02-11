@@ -9,9 +9,10 @@
 import React from "react";
 import PropTypes from "prop-types";
 
-import {Container, Header, Icon, Menu} from "semantic-ui-react";
+import {Button, Container, Header, Icon, Menu} from "semantic-ui-react";
 
-const SimpleNavbar = ({ title,
+const SimpleNavbar = ({
+                          title,
                           mainAction,
                           mainCaption = null,
                           mainIcon = null,
@@ -27,35 +28,35 @@ const SimpleNavbar = ({ title,
         <Menu borderless fixed='top' inverted={inverted}>
             <div id='SimpleNavbar' style={{display: 'flex', justifyContent: 'space-between', width: '100%'}}>
 
-                <div style={{alignSelf: 'flex-start'}}>
+                <div style={{alignSelf: 'center'}}>
                     <Menu.Item id="SimpleNavbarBackButton" onClick={() => mainAction()}>
                         <Icon name={mainIcon ? mainIcon : 'arrow alternate circle left'}/>
                         {mainCaption ? mainCaption : 'Back'}
                     </Menu.Item>
                 </div>
 
-                <div style={{ alignSelf: 'center'}}>
-                <Menu.Item as='div' header>
-                    <div style={{margin: "auto"}}>
-                        <Header id="SimpleNavbarTitle">
-                            {title}
-                            <Header as='h5' id="SimpleNavbarSubheader">{subtitle}</Header>
-                        </Header>
+                <div style={{alignSelf: 'center'}}>
+                    <Menu.Item as='div' header>
+                        <div style={{margin: "auto"}}>
+                            <Header id="SimpleNavbarTitle">
+                                {title}
+                                <Header as='h5' id="SimpleNavbarSubheader">{subtitle}</Header>
+                            </Header>
 
-                    </div>
-                </Menu.Item>
+                        </div>
+                    </Menu.Item>
                 </div>
 
-                <div style={{alignSelf: 'flex-end'}}>
-                {altComponent ?
-                    <altComponent/> :
-                    (
-                        <Menu.Item id="SimpleNavbarAltButton" onClick={() => altAction()}>
-                            <Icon name={altIcon ? altIcon : 'cogs'}/>
-                            {altCaption ? altCaption : 'Useless'}
-                        </Menu.Item>
-                    )
-                }
+                <div style={{alignSelf: 'center'}}>
+                    {altComponent ?
+                        <altComponent/> :
+                        (
+                            <Menu.Item id="SimpleNavbarAltButton" onClick={() => altAction()}>
+                                <Icon name={altIcon ? altIcon : 'cogs'}/>
+                                {altCaption ? altCaption : 'Useless'}
+                            </Menu.Item>
+                        )
+                    }
                 </div>
 
             </div>

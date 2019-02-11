@@ -162,6 +162,7 @@ class DataHandler(AuthenticatedRequestHandler):
                 else:
                     self.sendError("Did not receive all expected entries.")
 
+            # Delete a dataset
             elif self.request.uri[0:21] == "/data/datasets/delete":
 
                 # Parse the incoming data
@@ -182,6 +183,50 @@ class DataHandler(AuthenticatedRequestHandler):
                     self.LOGGER.log("Did not receive selection in request.")
                     self.sendError("Did not receive selection in request.")
 
+            # Create a model
+            elif self.request.uri[0:19] == "/data/models/create":
+
+                # Parse the incoming data
+                data = json.loads(self.request.body.decode("utf-8"))
+
+                # Make sure all expected values supplied
+                pass
+
+                # Create a model manager instance and a model from it
+                modelManager = ModelManager()
+                modelManager.generateModel(data)
+
+                # Send successful result
+                self.sendSuccess()
+
+            # Delete models
+            elif self.request.uri[0:19] == "/data/models/delete":
+
+                # Parse the incoming data
+                data = json.loads(self.request.body.decode("utf-8"))
+
+                # Make sure all expected values supplied
+                if 'selection' in data:
+
+                    # Create a model manager instance and a model from it
+                    modelManager = ModelManager()
+
+                    errors = []
+
+                    # For each id supplied, try to delete it
+                    for modelID in data['selection']:
+                        if not modelManager.deleteModel(modelID):
+                            errors.append(modelID)
+
+                    if len(errors) > 0:
+                        self.sendError("Could not delete models: {}".format(errors))
+
+                    else:
+                        # Send successful result
+                        self.sendSuccess()
+
+                else:
+                    self.sendError("Must specify selection!")
 
         else:
             self.LOGGER.log("Not authenticated for data POST")

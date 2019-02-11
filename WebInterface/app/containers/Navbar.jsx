@@ -32,8 +32,8 @@ class Navbar extends Component {
                 <Menu.Item as='a' id="NavbarLogoButton" onClick={this.props.dispatchSidebar}>
                     <Image size='mini' src='/img/logo.png'/>
                 </Menu.Item>
-                <Grid style={{width: '100%'}}>
-                    <Grid.Row>
+                <Grid style={{width: '100%', height:'100%', marginTop: 0}}>
+                    <Grid.Row style={{height: '100%'}}>
                         <Grid.Column width={6}/>
 
                         <Grid.Column width={4} id='FlexCenteredGridColumn'>

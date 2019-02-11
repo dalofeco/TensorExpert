@@ -112,10 +112,12 @@ class CryptoExpertServer:
                     # Data request endpoints
                     (r'/data/prices',               DataHandler),
                     (r'/data/models',               DataHandler),
+                    (r'/data/models/create',        DataHandler),
+                    (r'/data/models/delete',        DataHandler),
                     (r'/data/datasets',             DataHandler),
                     (r'/data/datasets/create',      DataHandler),
                     (r'/data/datasets/delete',      DataHandler),
-                    (r'/data/datasets/data/([^/]*)', DataHandler),
+                    (r'/data/datasets/data/([^/]*)',DataHandler),
 
                     # Agent endpoint
                     (r'/agents/status', AgentHandler),

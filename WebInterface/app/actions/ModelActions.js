@@ -5,9 +5,9 @@
 
  */
 
-import {ModelActionTypes} from '../constants/ActionTypes';
-import {DisplayErrorAction} from "./UIActions";
-import {ModelsContainerModes} from "../constants/ContainerModes";
+import { ModelActionTypes } from '../constants/ActionTypes';
+import { DisplayErrorAction } from "./UIActions";
+import { ModelsContainerModes } from "../constants/ContainerModes";
 
 
 export const ModelsLoadingAction = (loading) => {
@@ -46,6 +46,124 @@ export const ModelCardsModeAction = () => {
     };
 };
 
+export const ModelCreateAction = () => {
+    return {
+        type: ModelActionTypes.MODEL_CREATE,
+    }
+};
+
+export const ModelDeleteAction = () => {
+    return {
+        type: ModelActionTypes.MODEL_DELETE,
+    }
+};
+
+
+// Create model 'thunk' action
+export const ModelCreate = (modelDetails) => {
+
+    return (dispatch) => new Promise((resolve, reject) => {
+
+        // Show loading animation
+        dispatch(ModelsLoadingAction(true));
+
+        // Define request options
+        const url = "/data/models/create";
+        const options = {
+            method: "POST",
+            credentials: 'same-origin',
+            body: JSON.stringify(modelDetails),
+            mode: 'same-origin',
+            referrer: "no-referrer",
+            headers: {
+                "Content-Type": "application/json"
+            },
+        };
+
+        // Fetch url and handle response
+        fetch(url, options).then((response) => {
+
+            // If error in response, throw with msg for handler
+            if (!response.ok) {
+                console.log(response);
+                throw Error(response.statusText);
+            }
+
+            return response.json();
+
+            // Parse the response and redirect if needed
+        }).then((response) => {
+
+            // If error is specified
+            if ( response.error ) throw Error(response.error);
+
+            // Dispatch create action (success)
+            else if ( response.success ) {
+                dispatch(ModelCreateAction());
+                resolve();
+            }
+
+        // Catch errors with global error display action
+        }).catch((msg) => {
+            dispatch(ModelsLoadingAction(false));
+            reject(msg);
+        });
+    });
+};
+
+// Delete models 'thunk' action
+export const ModelsDelete = (models) => {
+
+    return (dispatch) => new Promise((resolve, reject) => {
+
+        // Show loading animation
+        dispatch(ModelsLoadingAction(true));
+
+        const jsonMsg = {selection: models};
+
+        // Define request options
+        const url = "/data/models/delete";
+        const options = {
+            method: "POST",
+            credentials: 'same-origin',
+            body: JSON.stringify(jsonMsg),
+            mode: 'same-origin',
+            referrer: "no-referrer",
+            headers: {
+                "Content-Type": "application/json"
+            },
+        };
+
+        // Fetch url and handle response
+        fetch(url, options).then((response) => {
+
+            // If error in response, throw with msg for handler
+            if (!response.ok) {
+                console.log(response);
+                throw Error(response.statusText);
+            }
+
+            return response.json();
+
+            // Parse the response and redirect if needed
+        }).then((response) => {
+
+            // If error is specified
+            if ( response.error ) throw Error(response.error);
+
+            // Dispatch create action (success)
+            else if ( response.success ) {
+                dispatch(ModelDeleteAction());
+                resolve();
+            }
+
+            // Catch errors with global error display action
+        }).catch((msg) => {
+            dispatch(ModelsLoadingAction(false));
+            reject(msg);
+        });
+    });
+};
 
 // Refresh models 'thunk' Action
 export const ModelsRefresh = () => {

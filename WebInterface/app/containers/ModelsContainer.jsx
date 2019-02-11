@@ -11,7 +11,8 @@ import {
     ModelCardsModeAction,
     ModelCreateModeAction,
     ModelInspectModeAction,
-    ModelsRefresh
+    ModelsRefresh,
+    ModelsDelete,
 } from "../actions/ModelActions";
 
 import SimpleNavbar from "../components/SimpleNavbar";
@@ -20,7 +21,7 @@ import ModelCard from "../components/ModelCard";
 import ModelDetails from "../components/ModelDetails";
 import Loading from "../components/Loading";
 
-import { ModelsContainerModes } from "../constants/ContainerModes";
+import {ModelsContainerModes} from "../constants/ContainerModes";
 import ModelEditor from "../components/ModelEditor";
 
 
@@ -31,12 +32,12 @@ class ModelsContainer extends Component {
     };
 
     componentDidMount = () => {
-        const { dispatchRefreshModels } = this.props;
+        const {dispatchRefreshModels} = this.props;
         dispatchRefreshModels();
     };
 
     // Dispatches mode change and resets selection
-    changeMode = (dispatchSelectedMode, parameter=null) => {
+    changeMode = (dispatchSelectedMode, parameter = null) => {
         this.setState({selection: []});
         if (parameter)
             dispatchSelectedMode(parameter);
@@ -87,24 +88,32 @@ class ModelsContainer extends Component {
         }
     };
 
+    //
+    // Delete model function listener
+    //
     deleteModels = () => {
-        console.log("Deleting Models!");
-        console.log(this.state.selection);
+
+        // Get dispatch delete thunk action
+        const {dispatchDeleteModels, dispatchRefreshModels, dispatchError} = this.props;
+        dispatchDeleteModels(this.state.selection)
+        // Dispatch refresh datasets action
+            .then(() => dispatchRefreshModels())
+            .catch((msg) => dispatchError(msg))
     };
 
     // Renders the container
     render() {
 
-        const { loading, mode } = this.props;
+        const {loading, mode} = this.props;
 
         // LOADING
         if (loading) {
             return (<Loading loading={loading}/>)
 
-        // CARDS MODE
+            // CARDS MODE
         } else if (mode === ModelsContainerModes.CARDS_MODE) {
 
-            const { models, dispatchCreateMode } = this.props;
+            const {models, dispatchCreateMode} = this.props;
 
             return (
                 <div>
@@ -127,10 +136,10 @@ class ModelsContainer extends Component {
                 </div>
             );
 
-        // CREATE MODE
+            // CREATE MODE
         } else if (mode === ModelsContainerModes.CREATE_MODE) {
 
-            const { dispatchCardsMode } = this.props;
+            const {dispatchCardsMode} = this.props;
 
             return (
                 <div>
@@ -154,16 +163,16 @@ class ModelsContainer extends Component {
                             dense_multiplier: 2,
                             units: 110,
                             dataset_id: 'dataset01',
-                        }} />
+                        }}/>
                     </div>
                 </div>
 
             )
 
-        // INSPECT MODE
+            // INSPECT MODE
         } else if (mode === ModelsContainerModes.INSPECT_MODE) {
 
-            const { models, targetID, dispatchCardsMode } = this.props;
+            const {models, targetID, dispatchCardsMode} = this.props;
 
             if (targetID && models && models[targetID]) {
                 return (
@@ -212,13 +221,13 @@ const mapStateToProps = state => {
 };
 
 // Maps the dispatcher wrapper methods to properties
-const mapDispatchToProps = dispatch => {
-    return {
-        dispatchRefreshModels: () => dispatch(ModelsRefresh()),
-        dispatchCreateMode: () => dispatch(ModelCreateModeAction()),
-        dispatchInspectMode: (datasetID) => dispatch(ModelInspectModeAction(datasetID)),
-        dispatchCardsMode: () => dispatch(ModelCardsModeAction()),
-    }
+const mapDispatchToProps = {
+    dispatchDeleteModels: ModelsDelete,
+    dispatchRefreshModels: ModelsRefresh,
+    dispatchCreateMode: ModelCreateModeAction,
+    dispatchInspectMode: ModelInspectModeAction,
+    dispatchCardsMode: ModelCardsModeAction,
+
 };
 
 export default connect(

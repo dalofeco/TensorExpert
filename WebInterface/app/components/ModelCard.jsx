@@ -7,15 +7,16 @@ import '../styles/ModelCard.scss';
 
 const ModelCard = ({ data, cardClicked, cardSelected }) => {
     return (
-        <Card id="DatasetSummaryCard" >
+        <Card id="ModelSummaryCard" >
             <Image src={'/img/logo.png'} />
             <Card.Content>
-                <Card.Header onClick={() => cardClicked(data.id)}>{data.name}</Card.Header>
+                <Card.Header onClick={() => cardClicked(data.modelID)}>{data.modelID}</Card.Header>
                 <Card.Meta>
-                    <span className='date'>{data.date}</span>
+                    <span className='date'>{data.date || 'Not too long ago'}</span>
                 </Card.Meta>
                 <Card.Description>
-                    {data.description}
+                    Input: {data.input_units}
+                    Output: {data.output_units}
                 </Card.Description>
             </Card.Content>
             <Card.Content extra>
@@ -25,29 +26,7 @@ const ModelCard = ({ data, cardClicked, cardSelected }) => {
                 </a>
             </Card.Content>
             <Card.Content>
-                <Checkbox label="Select" onClick={() => cardSelected(data.id)}/>
-            </Card.Content>
-        </Card>
-    );
-    return (
-        <Card id="ModelSummaryCard">
-            <Card.Content>
-                <Card.Header onClick={() => cardClicked(data.id)}>{data.name}</Card.Header>
-                <Card.Meta>
-                    <span className='date'>{data.date}</span>
-                </Card.Meta>
-                <Card.Description>
-                    {data.description}
-                </Card.Description>
-            </Card.Content>
-            <Card.Content extra>
-                <a>
-                    <Icon name='user'/>
-                    Created by {data.author}
-                </a>
-            </Card.Content>
-            <Card.Content>
-                <Checkbox label="Select" onClick={() => cardSelected(data.id)}/>
+                <Checkbox label="Select" onClick={() => cardSelected(data.modelID)}/>
             </Card.Content>
         </Card>
     );

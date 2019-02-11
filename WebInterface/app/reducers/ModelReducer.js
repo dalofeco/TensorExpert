@@ -27,6 +27,19 @@ const ModelReducer = (state = ModelState(), action) => {
                 loading: action.loading,
             };
 
+        // Action after created a model
+        case ModelActionTypes.MODEL_CREATE:
+            return {
+                ...state,
+                loading: false,
+            };
+
+        // Action after deleting models
+        case ModelActionTypes.MODEL_DELETE:
+            return {
+                ...state,
+                loading: false,
+            };
 
         // Cases to change dataset container mode
         case ModelActionTypes.MODEL_CREATE_MODE:

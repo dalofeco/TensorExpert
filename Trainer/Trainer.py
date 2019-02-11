@@ -16,7 +16,7 @@ from utils import Safe
 from utils.Logger import Logger
 
 from Datasets.Dataset import Dataset
-from Models.DNNModel import DNNModel
+from Models.DNNModel import SequentialModel
 from Datasets.TimeSeriesDataset import TimeSeriesDataset
 
 
@@ -103,7 +103,7 @@ class DNNTrainer(Trainer):
         self.LOGGER = Logger("DNNTrainer")
         
         # Create dnn model class
-        self.model = DNNModel()
+        self.model = SequentialModel()
 
         # Define dataset
         self.dataset = TimeSeriesDataset(name)

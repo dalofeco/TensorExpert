@@ -11,7 +11,7 @@ class CardsView extends Component {
     generateCards = () => {
 
         // Get datasets, clicked and selected function
-        const {data, cardClicked, cardSelected, CardType} = this.props
+        const {data, cardClicked, cardSelected, CardType} = this.props;
         let cards = [];
         let rowChildren = [];
 
@@ -70,7 +70,7 @@ class CardsView extends Component {
 CardsView.propTypes = {
     cardClicked: PropTypes.func.isRequired,
     cardSelected: PropTypes.func.isRequired,
-    cardType: PropTypes.object.isRequired,
+    CardType: PropTypes.object.isRequired,
     data: PropTypes.object.isRequired,
 };
 
