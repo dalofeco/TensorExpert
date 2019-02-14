@@ -45,11 +45,11 @@ class ModelManager:
     #
     def getModelSummaries(self):
 
-        summaries = []
+        summaries = {}
 
         # For each model, add export as summary
         for modelID in self.models:
-            summaries.append(self.models[modelID].export())
+            summaries[modelID] = self.models[modelID].export()
 
         return summaries
 

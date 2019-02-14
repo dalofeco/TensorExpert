@@ -8,7 +8,26 @@ export const LayerTypes = {
     DROPOUT: {
         text: 'Dropout',
         value: 'DROPOUT',
+        types: {
+            REGULAR: {
+                text: 'Regular',
+                value: 'DROPOUT',
+            },
+            SPATIAL_1D: {
+                text: 'Spatial 1D',
+                value: 'SPATIAL_1D',
+            },
+            SPATIAL_2D: {
+                text: 'Spatial 2D',
+                value: 'SPATIAL_2D',
+            },
+            SPATIAL_3D: {
+                text: 'Spatial 3D',
+                value: 'SPATIAL_3D',
+            },
+        },
     },
+
 };
 
 export const ActivationTypes = {
@@ -21,14 +40,14 @@ export const ActivationTypes = {
         text: 'Sigmoid',
         value: 'SIGMOID',
     },
+    SOFTMAX: {
+        text: 'Softmax',
+        value: 'SOFTMAX',
+    },
     TANH: {
-        text: 'tanh',
+        text: 'Hyperbolic Tangent',
         value: 'TANH',
     },
-    LINEAR: {
-        text: 'Linear',
-        value: 'LINEAR',
-    }
 };
 
 export const VariableTypes = {
@@ -52,13 +71,11 @@ export const VariableFunctionTypes = {
 
     INPUT: {
         text: 'Input',
-        fullText: 'Input',
         value: 'INPUT',
     },
     OUTPUT: {
         text: 'Output',
-        fullText: 'Output',
         value: 'OUTPUT',
     }
 
-}
+};

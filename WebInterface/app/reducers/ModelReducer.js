@@ -1,7 +1,7 @@
 /*
     ModelReducer.js
 
-    Defines the reducer for model related actions.
+    Defines the reducer for modelDetails related actions.
 
  */
 
@@ -27,7 +27,7 @@ const ModelReducer = (state = ModelState(), action) => {
                 loading: action.loading,
             };
 
-        // Action after created a model
+        // Action after created a modelDetails
         case ModelActionTypes.MODEL_CREATE:
             return {
                 ...state,

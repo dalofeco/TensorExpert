@@ -15,14 +15,18 @@ import {
     ModelsDelete,
 } from "../actions/ModelActions";
 
+import { ModelsTypes } from "../stores/PropTypes";
+import { ModelsContainerModes } from "../constants/ContainerModes";
+
+
+import {DisplayErrorAction} from "../actions/UIActions";
+
+import ModelEditor from "../containers/ModelEditor";
 import SimpleNavbar from "../components/SimpleNavbar";
 import CardsView from "../components/CardsView";
 import ModelCard from "../components/ModelCard";
 import ModelDetails from "../components/ModelDetails";
 import Loading from "../components/Loading";
-
-import {ModelsContainerModes} from "../constants/ContainerModes";
-import ModelEditor from "../components/ModelEditor";
 
 
 class ModelsContainer extends Component {
@@ -50,6 +54,9 @@ class ModelsContainer extends Component {
 
         // Get datasets prop and mode switching functions
         const {models, dispatchInspectMode, dispatchCardsMode} = this.props;
+
+        console.log(models);
+        console.log(modelID);
 
         if (models && models[modelID])
             this.changeMode(dispatchInspectMode, modelID);
@@ -89,7 +96,7 @@ class ModelsContainer extends Component {
     };
 
     //
-    // Delete model function listener
+    // Delete modelDetails function listener
     //
     deleteModels = () => {
 
@@ -153,23 +160,13 @@ class ModelsContainer extends Component {
                                   }}
                     />
                     <div style={{marginTop: '4em'}}>
-                        <ModelEditor model={{
-                            name: "Da Model",
-                            author: "Dalofeco",
-                            description: "No descriptoin",
-                            date: "TODAY",
-                            vars: ['price', 'future'],
-                            id: 'model01',
-                            dense_multiplier: 2,
-                            units: 110,
-                            dataset_id: 'dataset01',
-                        }}/>
+                        <ModelEditor />
                     </div>
                 </div>
 
             )
 
-            // INSPECT MODE
+        // INSPECT MODE
         } else if (mode === ModelsContainerModes.INSPECT_MODE) {
 
             const {models, targetID, dispatchCardsMode} = this.props;
@@ -187,13 +184,13 @@ class ModelsContainer extends Component {
                                       }}
 
                         />
-                        <Container id="MainAppContainer">
-                            <ModelDetails model={models[targetID]}/>
-                        </Container>
+                        <div style={{marginTop: '4em'}}>
+                            <ModelEditor model={models[targetID]}/>
+                        </div>
                     </div>
                 )
             } else {
-                throw Error("Inspect mode for invalid target ID");
+                throw Error("Inspect mode for invalid ID");
             }
         }
     }
@@ -202,7 +199,7 @@ class ModelsContainer extends Component {
 
 ModelsContainer.propTypes = {
     authenticated: PropTypes.bool.isRequired,
-    models: PropTypes.object.isRequired,
+    models: ModelsTypes.model,
     loading: PropTypes.bool.isRequired,
     mode: PropTypes.string.isRequired,
     targetID: PropTypes.string,
@@ -227,6 +224,7 @@ const mapDispatchToProps = {
     dispatchCreateMode: ModelCreateModeAction,
     dispatchInspectMode: ModelInspectModeAction,
     dispatchCardsMode: ModelCardsModeAction,
+    dispatchErrorAction: DisplayErrorAction,
 
 };
 

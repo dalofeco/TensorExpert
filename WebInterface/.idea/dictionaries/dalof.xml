@@ -12,6 +12,7 @@
       <w>gdax</w>
       <w>navbar</w>
       <w>relu</w>
+      <w>softmax</w>
     </words>
   </dictionary>
 </component>

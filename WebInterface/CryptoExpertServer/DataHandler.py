@@ -102,10 +102,10 @@ class DataHandler(AuthenticatedRequestHandler):
         # Data request for models listing
         elif self.request.uri == "/data/models":
 
-            # Create a model manager
+            # Create a modelDetails manager
             modelManager = ModelManager()
 
-            # Send model sumarries from model manager
+            # Send modelDetails summaries from modelDetails manager
             self.write(json.dumps(modelManager.getModelSummaries()))
 
         else:
@@ -183,7 +183,7 @@ class DataHandler(AuthenticatedRequestHandler):
                     self.LOGGER.log("Did not receive selection in request.")
                     self.sendError("Did not receive selection in request.")
 
-            # Create a model
+            # Create a modelDetails
             elif self.request.uri[0:19] == "/data/models/create":
 
                 # Parse the incoming data
@@ -192,7 +192,7 @@ class DataHandler(AuthenticatedRequestHandler):
                 # Make sure all expected values supplied
                 pass
 
-                # Create a model manager instance and a model from it
+                # Create a modelDetails manager instance and a modelDetails from it
                 modelManager = ModelManager()
                 modelManager.generateModel(data)
 
@@ -208,7 +208,7 @@ class DataHandler(AuthenticatedRequestHandler):
                 # Make sure all expected values supplied
                 if 'selection' in data:
 
-                    # Create a model manager instance and a model from it
+                    # Create a modelDetails manager instance and a modelDetails from it
                     modelManager = ModelManager()
 
                     errors = []

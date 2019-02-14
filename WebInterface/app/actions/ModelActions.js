@@ -59,7 +59,7 @@ export const ModelDeleteAction = () => {
 };
 
 
-// Create model 'thunk' action
+// Create modelDetails 'thunk' action
 export const ModelCreate = (modelDetails) => {
 
     return (dispatch) => new Promise((resolve, reject) => {

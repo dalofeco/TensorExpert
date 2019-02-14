@@ -48,7 +48,7 @@ class AuthPage extends Component {
         this.state.loginFailed = true;
 
         // Get history for redirect
-        const { history, dispatchLogin, dispatcherror } = this.props;
+        const { history, dispatchLogin, dispatchError } = this.props;
 
         // Call dispatcher method for handling login
         dispatchLogin(credentials)

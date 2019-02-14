@@ -75,16 +75,15 @@ class SequentialModel(Model):
         # Define layers list
         layers = []
 
-        # Add dense layer with <input_length> units
-        inputLayer = keras.layers.Dense(self.input_units,
-                                        activation=default_activation,
-                                        input_shape=(self.input_units,),
-                                        name="InputDense")
+        # Add an InputLayer to with <input_length> to create placeholder
+        inputLayer = keras.layers.InputLayer(self.input_units,
+                                             input_shape=(self.input_units,),
+                                             name="InputLayer")
 
         layers.append(inputLayer)
 
         # Iterate through user defined layers except the first and last
-        for layer in self.layers[1:-1]:
+        for layer in self.layers:
 
             # Get node
             node = layer[0]
@@ -92,26 +91,55 @@ class SequentialModel(Model):
             # Number of nodes in layer shows multiplier
             multiplier = len(layer)
 
-            # Define the activation function
-            activation = str(node['activation']).lower() or default_activation
-
             # DENSE Layer
             if node['type'] == 'DENSE':
-                layers.append(keras.layers.Dense(self.input_units * multiplier, activation=activation))
+
+                # Define the activation function
+                activation = str(node['activation']).lower() or default_activation
+
+                # Get optional L2 Regularization Rate
+                regularization = None
+                if 'l2_regularization' in node:
+                    rate = node['l2']
+                    if not (0 < rate < 1):
+                        rate = 0.5
+
+                    regularization = tf.keras.regularizers.l2(rate)
+
+                # Or L1 Regularization
+                elif 'l1_regularization' in node:
+                    rate = node['l1']
+                    if not (0 < rate < 1):
+                        rate = 0.5
+                    regularization = tf.keras.regularizers.l1(rate)
+
+                # Define the Dense layer with options
+                layers.append(keras.layers.Dense(
+                    self.input_units * multiplier,
+                    kernel_regularizer=regularization,
+                    activation=activation))
 
             # DROPOUT Layer
             elif node['type'] == 'DROPOUT':
 
-                # Get rate and assure bounds
-                rate = float(node['parameter'])
+                if 'dropout_type' not in node:
+                    raise Exception("Specified dropout without type.")
+
+                # Get rate
+                rate = float(node['dropout_rate'])
                 if not (0 < rate < 1):
                     rate = 0.5
 
-                # Add dropout layer
-                layers.append(keras.layers.Dropout(rate))
+                layers.append(keras.layers.Dropout)
+
+                layers.append(keras.layers.SpatialDropout1D(rate))
+
+                layers.append(keras.layers.SpatialDropout2D(rate))
+
+                layers.append(keras.layers.SpatialDropout3D(rate))
 
         # Add final output layer
-        outputLayer = keras.layers.Dense(self.output_length, name="OutputDense")
+        outputLayer = keras.layers.Dense(self.output_units, name="OutputDense")
         layers.append(outputLayer)
 
         # Define a keras sequential model with defined layers

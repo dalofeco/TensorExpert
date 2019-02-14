@@ -39,43 +39,7 @@ class ModelDetails extends Component {
         return (
 
             <Container>
-
                 <Header id="ChartHeader">{model.name}</Header>
-
-                <VictoryChart id="VictoryChart"
-                              scale={{ x: "time" }}
-                              style={{
-                                  data: { stroke: "2px #c43a31" },
-                                  parent: { border: "1px solid #ccc"},
-                              }}
-                              containerComponent={
-                                  <VictoryCursorContainer
-                                      cursorLabel={(d) => [d.x.toString(), d.y]}
-                                  />
-                              }
-                >
-                    <VictoryAxis label="Time" style={
-                        {
-                            axisLabel: { fontSize: 10, marginTop: '1em', },
-                            tickLabels: { fontSize: 8 },
-                        }
-                    }/>
-                    <VictoryAxis dependentAxis domain={[3548, 3551]} label="Price"
-                                 style={{
-                                     axisLabel: { fontSize: 10, paddingRight: '3em' },
-                                     tickLabels: { fontSize: 8 },
-                                 }
-                                 }/>
-                    <VictoryLine interpolation="natural"
-                                 data={data}
-                                 x="time"
-                                 y="price"
-                                 style={{
-                                     data: { stroke: "#c43a31", strokeWidth: 1 },
-                                 }}
-                    />
-                </VictoryChart>
-
             </Container>
         );
     }

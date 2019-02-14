@@ -671,7 +671,7 @@ i.icon.queue.play.next:before { content: '\e066'}
 i.icon.radio:before { content: '\e03e'}
 i.icon.radio.button.checked:before { content: '\e837'}
 i.icon.radio.button.unchecked:before { content: '\e836'}
-i.icon.rate.review:before { content: '\e560'}
+i.icon.dropout_rate.review:before { content: '\e560'}
 i.icon.receipt:before { content: '\e8b0'}
 i.icon.recent.actors:before { content: '\e03f'}
 i.icon.record.voice.over:before { content: '\e91f'}
