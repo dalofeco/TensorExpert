@@ -37,7 +37,7 @@ class AuthenticatedRequestHandler(RequestHandler, abc.ABC):
     # RETURNS:
     #   authenticated: <string> - username of authenticated user account
     #
-    def authenticateToken(self):
+    async def authenticateToken(self):
 
         # Initialize authenticated to False
         authenticated = False
@@ -59,7 +59,7 @@ class AuthenticatedRequestHandler(RequestHandler, abc.ABC):
                 cookieClientID = cookieClientID.decode()
 
             # Authenticate user with token
-            username = self.authenticator.authenticateToken(cookieToken, cookieClientID)
+            username = await self.authenticator.authenticateToken(cookieToken, cookieClientID)
 
             # Make sure username is returned to validate authentication
             if username:

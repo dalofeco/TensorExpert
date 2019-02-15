@@ -23,7 +23,7 @@ class AppHandler(RequestHandler):
     #   Parameters
     #       query: <string> - query string
     #
-    def get(self):
+    async def get(self):
 
         # Logging
         self.LOGGER.log("GET: {}".format(self.request.uri))

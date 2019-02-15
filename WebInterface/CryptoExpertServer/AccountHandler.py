@@ -26,13 +26,13 @@ class AccountHandler(AuthenticatedRequestHandler):
     # RETURNS to client:
     #   <JSON data>
     #
-    def get(self):
+    async def get(self):
 
         # Log get request
         self.LOGGER.log("AccountHandler GET: {}".format(self.request.uri))
 
         # Attempt to authenticate user via cookie token
-        username = self.authenticateToken()
+        username = await self.authenticateToken()
 
         # Make sure username is not None, and was successfully authenticated
         if username:
@@ -103,13 +103,13 @@ class AccountHandler(AuthenticatedRequestHandler):
     #
     # Handle authorized data submission requests
     #
-    def post(self):
+    async def post(self):
 
         # Log POST request
         self.LOGGER.log("AccountHandler POST: {}".format(self.request.uri))
 
         # Authenticate user
-        username = self.authenticateToken()
+        username = await self.authenticateToken()
 
         # If auth successful
         if username:

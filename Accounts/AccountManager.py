@@ -34,7 +34,7 @@ class AccountManager:
     # RETURNS:
     #   success: <boolean> - holding success value for creation of account
     #
-    def createNewAccount(self, accountDetails):
+    async def createNewAccount(self, accountDetails):
         
         # Initialize success to False
         success = False
@@ -44,10 +44,10 @@ class AccountManager:
             raise Exception("Insufficient details provided to createNewAccount()")
         
         # Make sure username not already taken
-        if not (self.accountsMongoHelper.getAccountForUsername(accountDetails['username'])):
+        if not (await self.accountsMongoHelper.getAccountForUsername(accountDetails['username'])):
             
             # If the database accepts and enters the data
-            if self.accountsMongoHelper.addAccount(accountDetails):
+            if await self.accountsMongoHelper.addAccount(accountDetails):
             
                 # Mark success
                 success = True
@@ -63,22 +63,22 @@ class AccountManager:
     # RETURNS:
     #   success: <boolean> - holding success value for creation of tx
     #
-    def createNewTransaction(self, username, txDetails):
+    async def createNewTransaction(self, username, txDetails):
         
         # Initialize success to false
         success = False
         
         # Get account data and add a new transaction
-        account = self._getAccount(username)
+        account = await self._getAccount(username)
         
         # Add new transaction to account
-        if account.addTransaction(txDetails):
+        if await account.addTransaction(txDetails):
             
             # Export new account details
             newAccountDetails = account.export()
 
             # Update the account in the database
-            if self.accountsMongoHelper.updateAccount(newAccountDetails):
+            if await self.accountsMongoHelper.updateAccount(newAccountDetails):
                 success = True
             
         return success
@@ -93,16 +93,16 @@ class AccountManager:
     # RETURNS:
     #   success: <boolean>
     #
-    def addCSVTransactions(self, username, csvData):
+    async def addCSVTransactions(self, username, csvData):
         
         success = False
         
-        account = self._getAccount(username)
+        account = await self._getAccount(username)
         if account:
             account.loadFromCSVData(csvData)
         
             # Update account details in DB
-            if self.accountsMongoHelper.updateAccount(account.export()):
+            if await self.accountsMongoHelper.updateAccount(account.export()):
                 success = True
     
         return success
@@ -116,10 +116,10 @@ class AccountManager:
     #   accountData: { <keys in Account.EXPECTED_ACCOUNT_DETAILS }
     #       NONE if not found
     #
-    def getAccountData(self, username):
+    async def getAccountData(self, username):
         
         # Get account object, export it into dict, and return
-        return self._getAccount(username).export()
+        return await self._getAccount(username).export()
         
     # Gets the balances for the specified username belonging to 
     # an account and returns them as a dict
@@ -129,14 +129,14 @@ class AccountManager:
     # RETURNS:
     #   balances: {'BTC': 1.0, 'ETH': 2.0, ... } - dict of balances data
     #
-    def getAccountBalances(self, username):
+    async def getAccountBalances(self, username):
         
         # Get account wallet balances and return
-        return self._getAccount(username).getWalletBalances()
+        return await self._getAccount(username).getWalletBalances()
     
-    def getAccountWalletInfo(self, username):
+    async def getAccountWalletInfo(self, username):
         
-        return self._getAccount(username).exportWalletInfo()
+        return await self._getAccount(username).exportWalletInfo()
     
     # Gets the transactions for the specified username belonging to
     # an account and returns them as an array of dicts
@@ -146,10 +146,10 @@ class AccountManager:
     # RETURNS:
     #   transactions: [ {<transaction>} ] - array of transaction dicts
     #
-    def getAccountTransactions(self, username):
+    async def getAccountTransactions(self, username):
         
         # Get account wallet transactions and return
-        return self._getAccount(username).getWalletTransactions();
+        return await self._getAccount(username).getWalletTransactions()
     
     # Gets the latest prices for the specified username's wallet assets
     # of an account and returns them as a dict
@@ -159,11 +159,10 @@ class AccountManager:
     # RETURNS:
     #   latestPrices: {'BTC-USD': 8200.0, 'ETH-USD': 600.0, ... } - dict of latest prices data
     #
-    def getAccountLatestPrices(self, username):
+    async def getAccountLatestPrices(self, username):
         
         # Get account wallet transactions and return
-        return self._getAccount(username).getWalletLatestPrices();
-        
+        return await self._getAccount(username).getWalletLatestPrices()
         
     # Gets and returns the Account object for the  
     # username associated with it
@@ -174,13 +173,13 @@ class AccountManager:
     #   account: <Account> - Account object
     #       NONE if not found
     #
-    def _getAccount(self, username):
+    async def _getAccount(self, username):
         
         # Initialize account to None
         account = None
         
         # Try to get account from db
-        accountData = self.accountsMongoHelper.getAccountForUsername(username);
+        accountData = await self.accountsMongoHelper.getAccountForUsername(username)
         
         # Try to construct new account
         account = Account(accountData)

@@ -26,7 +26,7 @@ class LoginHandler(AuthenticatedRequestHandler):
         self.accountManager = AccountManager()
 
     # Handle POST requests
-    def post(self):
+    async def post(self):
 
         # Log request
         self.LOGGER.log("POST: {}".format(self.request.uri))
@@ -54,14 +54,14 @@ class LoginHandler(AuthenticatedRequestHandler):
                 }
 
                 # Try to create the new account
-                if self.accountManager.createNewAccount(accountData):
+                if await self.accountManager.createNewAccount(accountData):
 
                     # Define credentials object
                     credentials = {'username': data['username'],
                                    'password': data['password']}
 
                     # Register credentials with authenticator
-                    clientID = self.authenticator.registerCredentials(credentials)
+                    clientID = await self.authenticator.registerCredentials(credentials)
 
                     # Make sure successful
                     if clientID:
@@ -97,7 +97,7 @@ class LoginHandler(AuthenticatedRequestHandler):
                                'password': data['password']}
 
                 # Attempt to authenticate the user
-                authToken, clientID = self.authenticator.authenticateCredentials(credentials)
+                authToken, clientID = await self.authenticator.authenticateCredentials(credentials)
 
                 # Make sure successfully authenticated
                 if clientID and authToken:
@@ -114,7 +114,7 @@ class LoginHandler(AuthenticatedRequestHandler):
             return
 
     # Handle GET requests
-    def get(self):
+    async def get(self):
 
         self.LOGGER.log("GET: {}".format(self.request.uri))
 
@@ -132,13 +132,13 @@ class LoginHandler(AuthenticatedRequestHandler):
         elif self.request.uri[0:7] == "/logout":
 
             # Attempt authentication by token
-            if self.authenticateToken():
+            if await self.authenticateToken():
 
                 client_id = self.get_secure_cookie("client-id")
 
                 if client_id:
                     # Deauth token for future use
-                    self.authenticator.deauthToken(client_id.decode())
+                    await self.authenticator.deauthToken(client_id.decode())
 
             else:
                 print("Not authenticated for logout...")
@@ -151,7 +151,7 @@ class LoginHandler(AuthenticatedRequestHandler):
         elif self.request.uri[0:5] == "/auth":
 
             # Determine if authenticated
-            if self.authenticateToken():
+            if await self.authenticateToken():
 
                 # Send auth state
                 self.write(json.dumps({'auth': True}))

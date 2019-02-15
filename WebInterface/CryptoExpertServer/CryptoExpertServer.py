@@ -13,6 +13,7 @@ Handler classes are defined for different request scopes.
 import os
 import json
 import tornado
+import asyncio
 from tornado.web import RequestHandler
 
 from WebInterface.CryptoExpertServer.AccountHandler import AccountHandler
@@ -139,18 +140,26 @@ class CryptoExpertServer:
 
     # Starts server listening
     def start(self):
-        
-        # Listen on defined port
-        self.http_server.listen(self.PORT)
-        
-        # Log server listening message
-        self.LOGGER.log("Starting to listen on port: {}".format(self.PORT))
-        
-        # Run current tornado io loop
-        tornado.ioloop.IOLoop.current().start()
 
+        try:
+        
+            # Listen on defined port
+            self.http_server.listen(self.PORT)
 
+            # Log server listening message
+            self.LOGGER.log("Starting to listen on port: {}".format(self.PORT))
 
+            # Run asyncio io loop
+            asyncio.get_event_loop().run_forever().start()
+
+        except KeyboardInterrupt:
+
+            # Gather and cancel all tasks
+            asyncio.gather(*asyncio.Task.all_tasks()).cancel()
+
+            # Stop and close the loop
+            asyncio.get_event_loop().stop()
+            asyncio.get_event_loop().close()
         
     #
     # RequestHandler class that handles HTML file requests

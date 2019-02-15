@@ -72,6 +72,8 @@ class AgentManager:
             # And create an async task for starting agent
             tasks.append(asyncio.ensure_future(agent.start()))
 
+        return tasks
+
     #
     # Stops all agents
     #

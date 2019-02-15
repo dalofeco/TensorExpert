@@ -127,7 +127,7 @@ class BinanceAgent(CryptoAgent):
                     # Got message
                     else:
                         # Handle the message
-                        self.handleMessage(msg)
+                        await self.handleMessage(msg)
 
                 # Log stop message
                 self.LOGGER.log("Agent stopped.")
@@ -143,7 +143,7 @@ class BinanceAgent(CryptoAgent):
             await asyncio.sleep(5)
 
     # Handles message received via socket
-    def handleMessage(self, msg):
+    async def handleMessage(self, msg):
 
         try:
             msg = json.loads(msg)
@@ -186,7 +186,7 @@ class BinanceAgent(CryptoAgent):
                     self.writeTickerJSON(tickerDbEntry, pair)
                     
                     # Add data to mongo db
-                    self.mongoHelper.addPriceEntry(tickerDbEntry, pair)
+                    await self.mongoHelper.addPriceEntry(tickerDbEntry, pair)
                                  
                     # Log to console
                     self.LOGGER.log(pair + " - {}".format(price))
@@ -222,6 +222,7 @@ class GDAXAgent(CryptoAgent):
     # Starts connection and active listening forever
     #
     async def run(self):
+
         # Catch connection exceptions
         try:
 
@@ -254,7 +255,7 @@ class GDAXAgent(CryptoAgent):
                     # Got message
                     else:
                         # Handle message
-                        self.handleMessage(msg)
+                        await self.handleMessage(msg)
 
                 # Log stop message
                 self.LOGGER.log("Agent successfully stopped.")
@@ -282,10 +283,16 @@ class GDAXAgent(CryptoAgent):
     # PARAMETERS:
     #   msg: <string> - raw incoming websocket text message 
     #
-    def handleMessage(self, msg):
-        # Parse json response
-        msgObject = json.loads(msg)
-                
+    async def handleMessage(self, msg):
+
+        try:
+            # Parse json response
+            msgObject = json.loads(msg)
+        except ValueError:
+            self.LOGGER.logError("Invalid json response recieved: ")
+            self.LOGGER.logError(str(msg))
+            return False
+
         # Make sure message is proper and as expected
         if Safe.keysInDict(msgObject, ['type']):
             
@@ -312,7 +319,7 @@ class GDAXAgent(CryptoAgent):
                     self.writeTickerJSON(tickerDbEntry, currencyPair)
 
                     # Get mongo helper for defined product id and add price entry
-                    self.mongoHelper.addPriceEntry(tickerDbEntry, currencyPair)
+                    await self.mongoHelper.addPriceEntry(tickerDbEntry, currencyPair)
                     
                     # Log message
                     self.LOGGER.log(msgObject['product_id'] + ": {}".format(tickerDbEntry['price']))

@@ -41,6 +41,9 @@ class CryptoAgentMongoHelper(MongoHelper):
     #   currencyPairs: <[]> - array of string constants defined in Databases.CurrencyPairs    
     #
     def __init__(self, exchange, currencyPairs):
+
+        # Superclass initializer
+        super().__init__()
         
         # Define a LOGGER
         self.LOGGER = Logger(exchange + "-CryptoAgentMongoHelper")
@@ -52,41 +55,41 @@ class CryptoAgentMongoHelper(MongoHelper):
         if exchange not in Exchanges.keys():
             
             # Log error and raise exception
-            self.LOGGER.log("Exchange not supported");
+            self.LOGGER.log("Exchange not supported")
             raise Exception("Exchange not supported")
             
         # Check all currency pairs
         for currencyPair in currencyPairs:
             
             # Make sure currency pair is supported by exchange
-            if (currencyPair in Exchanges[exchange]['currencyPairs']):
+            if currencyPair in Exchanges[exchange]['currencyPairs']:
 
                 # Append to currency pairs to pay attention to
                 self.currencyPairs.append(currencyPair)
         
         # Make sure at least one currency pair is added 
-        if (len(self.currencyPairs) == 0):
+        if len(self.currencyPairs) == 0:
             raise Exception("No acceptable currency pairs found for CryptoTickerMongoHelper")
                 
         # Connect to database, no collection
-        self.connectDatabase(exchange);
+        self.connectDatabase(exchange)
         
         # Initialize the state of the last hour of prices (if not already initialized)
-        # self._initializeHourState();
+        # self._initializeHourState()
 
     # Adds a price entry to the database
     #
-    def addPriceEntry(self, entry, currencyPair):
+    async def addPriceEntry(self, entry, currencyPair):
         
         # Initialize success to false
         success = False
         
         # Make sure currency pair supported
-        if (currencyPair not in self.currencyPairs):
+        if currencyPair not in self.currencyPairs:
             
             # Log and raise exception w/error msg
             errMsg = str(currencyPair) + " not supported by AgentMongoHelper"
-            self.LOGGER.log(errMsg);
+            self.LOGGER.log(errMsg)
             raise Exception(errMsg)
             
         # Make sure all expected values are supplied in entry
@@ -110,7 +113,7 @@ class CryptoAgentMongoHelper(MongoHelper):
         secondSetString = minuteSetString + "seconds." + str(seconds) + "."
             
         # Try to find the document for the hour
-        hourDocument = self.db[currencyPair].find_one(
+        hourDocument = await (self.db[currencyPair].find_one(
             { "_id": timeID },
             
             # Result set schema
@@ -119,7 +122,7 @@ class CryptoAgentMongoHelper(MongoHelper):
                 "count": 1,
                 "sum": 1,
             }
-        )
+        ))
         
         # Define current hour stats
         hourSum = 0
@@ -130,10 +133,10 @@ class CryptoAgentMongoHelper(MongoHelper):
         minuteCount = 0
         
         # If the document does not exist
-        if (not hourDocument):
+        if not hourDocument:
             
             # Preallocate entry on DB with default values 
-            self._initializeHourEntry(timeID, currencyPair)
+            await (self._initializeHourEntry(timeID, currencyPair))
             
         # If document was read, get these values from document
         else:
@@ -162,7 +165,7 @@ class CryptoAgentMongoHelper(MongoHelper):
         hourAverage = hourSum / hourCount    
         
         # Update results
-        results = self.db[currencyPair].update_one(
+        results = await (self.db[currencyPair].update_one(
             # Update the entry for the given time ID
             {"_id": timeID},
             
@@ -202,10 +205,10 @@ class CryptoAgentMongoHelper(MongoHelper):
                     "minimum": entry['price']
                 }
             }
-        )
+        ))
 
         # Log if no results
-        if (not results):
+        if not results:
             # Log to file
             self.LOGGER.log("Could not update entry for " + str(currencyPair))
             
@@ -213,12 +216,12 @@ class CryptoAgentMongoHelper(MongoHelper):
         else:
 
             # Make sure modifications were successful to ONE document
-            if (results.modified_count == 1):
+            if results.modified_count == 1:
                 
                 # Return success
                 success = True
 
-            elif (results.modified_count > 1):
+            elif results.modified_count > 1:
                 # Woah, updated more than one document
                 errMsg = "Woah.. Updated more than one document for " + str(currencyPair)
                 self.LOGGER.log(errMsg)
@@ -232,9 +235,9 @@ class CryptoAgentMongoHelper(MongoHelper):
         return success
 
     # Initialize the day entry for the specified timeID by
-    # preallocating the schema in the MongoDB collection
+    # pre-allocating the schema in the MongoDB collection
     #
-    def _initializeHourEntry(self, timeID, currencyPair):
+    async def _initializeHourEntry(self, timeID, currencyPair):
                 
         # Define a new hour entry with default values
         hourEntry = {
@@ -281,5 +284,5 @@ class CryptoAgentMongoHelper(MongoHelper):
             hourEntry["minutes"].append(minuteEntry)
 
         # Add the newly initialized entry to the database
-        self.db[currencyPair].insert_one(hourEntry)
+        await (self.db[currencyPair].insert_one(hourEntry))
         self.LOGGER.log("Added new hour state to DB for: " + currencyPair)

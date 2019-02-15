@@ -8,6 +8,7 @@ from Constants.MediaSources import MediaSources
 from Databases.CryptoMongoHelper import CryptoMongoHelper
 from Databases.MediaMongoHelper import MediaMongoHelper
 from utils.Logger import Logger
+import asyncio
 
 # Class defining crypto data retrieval and analysis
 class CryptoAnalytics:
@@ -40,7 +41,7 @@ class CryptoAnalytics:
     #   currencyPair - <string>
     #   interval - (<number>,<number>) : (startTime, endTime)
     #   
-    def _getIntervalPriceEntries(self, currencyPair, interval):
+    async def _getIntervalPriceEntries(self, currencyPair, interval):
         
         # Init to empty list
         prices = [];
@@ -49,7 +50,7 @@ class CryptoAnalytics:
         if (currencyPair in Exchanges[self.exchange]['currencyPairs']):
 
             # Get the priceEntries from the mongo helper
-            priceEntries = self.cryptoMongoHelper.getIntervalPrices(currencyPair, interval)
+            priceEntries = await self.cryptoMongoHelper.getIntervalPrices(currencyPair, interval)
 
             # Make sure entries were returned
             if (priceEntries):
@@ -68,16 +69,16 @@ class CryptoAnalytics:
     # RETURNS:
     #   array of prices - [{ 'price': <float>, 'exchange': <string>, 'time': <float> }]
     #
-    def getIntervalPrices(self, currencyPair, timeInterval):
+    async def getIntervalPrices(self, currencyPair, timeInterval):
         
         # Max num of prices to return
-        MAX_PRICES = 1000;
+        MAX_PRICES = 1000
         
         # Init to empty array
         prices = []
         
         # Get price entries from database via class method
-        priceEntries = self._getIntervalPriceEntries(currencyPair, timeInterval)
+        priceEntries = await self._getIntervalPriceEntries(currencyPair, timeInterval)
         
         # Define iteration interval to 
         interval = len(priceEntries) // MAX_PRICES
@@ -113,7 +114,7 @@ class CryptoAnalytics:
     # PARAMETERS:
     #   interval - (<number>,<number>) : (startTime, endTime)
     #   
-    def _getIntervalMediaEntries(self, interval):
+    async def _getIntervalMediaEntries(self, interval):
         
         # Init to empty list
         media = [];
@@ -122,7 +123,7 @@ class CryptoAnalytics:
         for source in MediaSources['RSS']:
             
             # Get media entries for the specified source and interval
-            entries = self.mediaMongoHelper.getIntervalEntries(source, interval)
+            entries = await self.mediaMongoHelper.getIntervalEntries(source, interval)
             
             # Make sure entries are returned
             if (entries):
@@ -142,16 +143,16 @@ class CryptoAnalytics:
     #                       'summary': <string>, 'time': <float>, 
     #                       'source': <string>, 'url': <string> }]
     #
-    def getIntervalMediaEntries(self, interval):
+    async def getIntervalMediaEntries(self, interval):
         
         # Max num of media entries to return
-        MAX_MEDIA = 100;
+        MAX_MEDIA = 100
         
         # Init to empty array
         media = []
         
         # Get price entries from database via class method
-        mediaEntries = self._getIntervalMediaEntries(interval)
+        mediaEntries = await self._getIntervalMediaEntries(interval)
         
         # Define interval to 
         interval = len(mediaEntries) // MAX_MEDIA

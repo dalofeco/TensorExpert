@@ -6,7 +6,7 @@ The MongoHelper file provides a base class declaration for MongoHelper Database 
 '''
 
 import datetime
-from pymongo import MongoClient
+from motor.motor_tornado import MotorClient
 from utils import Safe
 
 
@@ -28,7 +28,7 @@ class MongoHelper:
     def connectDatabase(self, dbName, collectionName=None):
         
         # Define the client connection to the server and get database conn instance 
-        self.client = MongoClient(self._MONGO_HOST, self._MONGO_PORT)
+        self.client = MotorClient(self._MONGO_HOST, self._MONGO_PORT)
         self.db = self.client[dbName]
         
         # Only load collection if it's name is specified (optional)

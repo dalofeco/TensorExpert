@@ -39,6 +39,8 @@ class CryptoMongoHelper(MongoHelper):
     # Initializes a connection to the MongoDB server 
     #
     def __init__(self, exchange):
+
+        super().__init__()
         
         # Define a LOGGER
         self.LOGGER = Logger(exchange + "-CryptoMongoHelper")
@@ -61,7 +63,7 @@ class CryptoMongoHelper(MongoHelper):
     # RETURNS:
     #   prices - [ { price: <float>, time: <float> } ]
     #
-    def getIntervalPrices(self, currencyPair, timeInterval):
+    async def getIntervalPrices(self, currencyPair, timeInterval):
 
         # Intialize empty prices list
         prices = []
@@ -84,7 +86,7 @@ class CryptoMongoHelper(MongoHelper):
             collection = self.db[currencyPair]
             
             # Query for hour entries in defined time range
-            hourDocuments = collection.find(
+            hourDocuments = await (collection.find(
                 {
                     "_id": 
                     {
@@ -92,7 +94,7 @@ class CryptoMongoHelper(MongoHelper):
                         '$lt': endTimeID
                     }, 
                 }
-            ) 
+            ))
             
             # Loop through hour documents
             for hourDocument in hourDocuments:
@@ -141,13 +143,13 @@ class CryptoMongoHelper(MongoHelper):
     # RETURNS:
     #   prices: {<currencyPair> : { <entry_data } }
     #
-    def getLastPrice(self, currencyPairs):
+    async def getLastPrice(self, currencyPairs):
         
         # Initialize empty prices dict
         prices = {}
         
         # Fetch the last price using built-in function
-        lastPrices = self.getLastNHoursPrices(currencyPairs, 1)
+        lastPrices = await (self.getLastNHoursPrices(currencyPairs, 1))
         
         # Convert the dict of arrays into a dict of a single dict by iterating
         for currencyPair, data in lastPrices.items():
@@ -174,7 +176,7 @@ class CryptoMongoHelper(MongoHelper):
     # RETURNS:
     #   prices - { <currencyPair> : { <entry_data> } }
     #
-    def getLastNHoursPrices(self, currencyPairs, N):
+    async def getLastNHoursPrices(self, currencyPairs, N):
         
         # Initialize empty prices dictionary
         prices = {}
@@ -195,12 +197,12 @@ class CryptoMongoHelper(MongoHelper):
                 collection = self.db[currencyPair]
                 
                 # Get last N prices and add to prices object
-                prices[currencyPair] = list(collection.find().skip(collection.count() - N))
+                prices[currencyPair] = await list(collection.find().skip(collection.count() - N))
 
                 # For each element
-                for element in prices[currencyPair] :
+                for element in prices[currencyPair]:
                     
-                    # Remove mongo id before returing
+                    # Remove mongo id before returning
                     del element["_id"]
                 
         # Performance metrics logging

@@ -29,13 +29,13 @@ class TrainerHandler(AuthenticatedRequestHandler):
     #   Returns:
     #       <JSON data>
     #
-    def get(self):
+    async def get(self):
 
         # LOGGING
         self.LOGGER.log("GET: {}".format(self.request.uri))
 
         # Attempt to authenticate user via cookie token
-        username = self.authenticateToken()
+        username = await self.authenticateToken()
 
         # Make sure username is not None, and was successfully authenticated
         if username:

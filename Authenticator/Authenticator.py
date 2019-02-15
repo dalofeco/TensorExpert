@@ -9,7 +9,6 @@ March 2018
 '''
 
 import os
-import sys
 import base64
 import hashlib
 
@@ -52,7 +51,7 @@ class Authenticator:
     #     clientID: <string> - holding client ID )
     #       NONE if client fails authentication
     # 
-    def authenticateCredentials(self, rawCredentials):
+    async def authenticateCredentials(self, rawCredentials):
         
         authToken = None
         clientID = None
@@ -64,7 +63,7 @@ class Authenticator:
             username = rawCredentials['username']
 
             # Get the credentials
-            credentials = self.authMongoHelper.getDataForUsername(username)
+            credentials = await self.authMongoHelper.getDataForUsername(username)
 
             # Make sure credentials entry was returned
             if credentials:
@@ -84,7 +83,7 @@ class Authenticator:
                     clientID = credentials['clientID']
 
                     # Generate auth token and store for returning
-                    authToken = self._generateAuthToken(credentials['clientID'])
+                    authToken = await self._generateAuthToken(credentials['clientID'])
                 
                 else:
                     self.LOGGER.log("Invalid login!")
@@ -102,7 +101,7 @@ class Authenticator:
     # RETURNS:
     #   authenticated: <string> containing the username who successfully authenticated 
     #
-    def authenticateToken(self, authToken, clientID):
+    async def authenticateToken(self, authToken, clientID):
     
         # Initialize authenticated state to false
         authenticated = False
@@ -111,7 +110,7 @@ class Authenticator:
         if authToken and clientID and len(authToken) == self._AUTH_TOKEN_LENGTH:
 
             # Fetch data for client ID
-            clientData = self.authMongoHelper.getDataForClientID(clientID)
+            clientData = await self.authMongoHelper.getDataForClientID(clientID)
 
             # Make sure all expected values are present
             if clientData and Safe.keysInDict(clientData, ['token', 'username']):
@@ -143,10 +142,10 @@ class Authenticator:
     # PARAMETERS:
     #   clientID: <string> - containing clientID whose client token to remove
     #
-    def deauthToken(self, clientID):
+    async def deauthToken(self, clientID):
         
         # Unregister the token on the database
-        self.authMongoHelper.unregisterAuthToken(clientID)
+        await self.authMongoHelper.unregisterAuthToken(clientID)
 
     # Registers new credentials to the database, storing them securely 
     # password cryptographic hash functions. (NEW ENTRIES ONLY)
@@ -157,7 +156,7 @@ class Authenticator:
     # RETURNS:
     #   clientID: unique string for client
     #
-    def registerCredentials(self, credentials):
+    async def registerCredentials(self, credentials):
         
         # Make sure all expected values for credentials are present
         if not (Safe.keysInDict(credentials, ['username', 'password'])):
@@ -167,7 +166,7 @@ class Authenticator:
         hashedCredentials = self._hashCredentials(credentials['password'])
         
         # Generate a new client ID for new user
-        clientID = self._generateClientID()
+        clientID = await self._generateClientID()
         
         # Generate the full credentials object to be by mongo helper
         fullCredentials = {
@@ -179,7 +178,7 @@ class Authenticator:
         }
         
         # Register the new set of credentials to clientID
-        self.authMongoHelper.registerCredentials(fullCredentials)
+        await self.authMongoHelper.registerCredentials(fullCredentials)
         
         return clientID
     
@@ -190,10 +189,10 @@ class Authenticator:
     # RETURNS:
     #   success: <boolean>
     #
-    def unregisterCredentials(self, clientID):
+    async def unregisterCredentials(self, clientID):
         
         # Register the new set of credentials to clientID
-        return self.authMongoHelper.unregisterCredentials(clientID)
+        return await self.authMongoHelper.unregisterCredentials(clientID)
         
     # Updates credentials for existing client to the database, storing them
     # securely using password cryptographic hash functions. (OVERWRITE) 
@@ -202,7 +201,7 @@ class Authenticator:
     #   credentials: { 'username': usernome, 'password': passward }
     #   oldCredentials: { 'username': usernome, 'password': passward }
     #
-    def updateCredentials(self, credentials, oldCredentials):
+    async def updateCredentials(self, credentials, oldCredentials):
         
         if not (Safe.keysInDict(credentials, ['username', 'password'])):
             self.LOGGER.logError("Credentials does not contain necessary info.")
@@ -222,13 +221,13 @@ class Authenticator:
     # RETURNS:
     #   authToken: <string> value of token
     #
-    def _generateAuthToken(self, clientID):
+    async def _generateAuthToken(self, clientID):
                     
         # Generate token of defined bytes and convert into b64 string
         tokenValue = base64.b64encode(os.urandom(self._AUTH_TOKEN_LENGTH - 16)).decode()
         
         # Register the auth token to the database
-        self.authMongoHelper.registerAuthToken(tokenValue, clientID)
+        await self.authMongoHelper.registerAuthToken(tokenValue, clientID)
 
         return tokenValue
     
@@ -272,7 +271,7 @@ class Authenticator:
         
     # Generates a new, unique client ID and returns it
     #
-    def _generateClientID(self):
+    async def _generateClientID(self):
         
         # Init newID to None
         newID = None
@@ -287,7 +286,7 @@ class Authenticator:
             newID = base64.b64encode(os.urandom(self._CLIENT_ID_LENGTH)).decode()
         
             # Make sure not already present in auth tables
-            if not (self.authMongoHelper.getDataForClientID(newID)):
+            if not (await self.authMongoHelper.getDataForClientID(newID)):
                 unique = True
                 
         return newID

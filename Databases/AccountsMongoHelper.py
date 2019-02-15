@@ -44,7 +44,7 @@ class AccountsMongoHelper(MongoHelper):
     # RETURNS:
     #   success: <boolean> - success value of adding account
     #    
-    def addAccount(self, accountDetails):
+    async def addAccount(self, accountDetails):
         
         # Initialize success to false
         success = False
@@ -53,7 +53,7 @@ class AccountsMongoHelper(MongoHelper):
         if Safe.keysInDict(accountDetails, self.EXPECTED_ACCOUNT_DETAILS):
 
             # If there already exists an entry with the same username
-            if self.collection.find_one({'username': accountDetails['username']}):
+            if await self.collection.find_one({'username': accountDetails['username']}):
 
                 print("addAccount(): Account already exists")
 
@@ -61,7 +61,7 @@ class AccountsMongoHelper(MongoHelper):
             elif Safe.keysInDict(accountDetails, self.EXPECTED_ACCOUNT_DETAILS):
 
                 # Add to accounts collection in db and mark success
-                self.collection.insert_one(accountDetails)
+                await (self.collection.insert_one(accountDetails))
                 success = True
 
             # DEBUGGING LOGGING
@@ -78,7 +78,7 @@ class AccountsMongoHelper(MongoHelper):
     # RETURNS:
     #   success: <boolean> - success value of adding account
     #    
-    def updateAccount(self, accountDetails):
+    async def updateAccount(self, accountDetails):
         
         # Initialize success to false
         success = False
@@ -90,7 +90,7 @@ class AccountsMongoHelper(MongoHelper):
             query = {'username': accountDetails['username']}
 
             # If there already exists an entry with the same username
-            if not (self.collection.find(query).limit(1)):
+            if not (await self.collection.find(query).limit(1)):
 
                 print("updateAccount(): Account does not exist")
 
@@ -98,7 +98,7 @@ class AccountsMongoHelper(MongoHelper):
             elif Safe.keysInDict(accountDetails, self.EXPECTED_ACCOUNT_DETAILS):
 
                 # Replace account details in collection and mark success
-                self.collection.find_one_and_replace(query, accountDetails)
+                await (self.collection.find_one_and_replace(query, accountDetails))
                 success = True
 
             # DEBUGGING LOGGING
@@ -116,16 +116,16 @@ class AccountsMongoHelper(MongoHelper):
     #   account: {} - account object fetched
     #       NONE if not found
     #
-    def getAccountForUsername(self, username):
+    async def getAccountForUsername(self, username):
     
         # Initialize account to None
         account = None
         
         # Find entry for username
-        accountEntry = self.collection.find_one({'username': username})
+        accountEntry = await (self.collection.find_one({'username': username}))
         
         # Make sure the account entry was found
-        if (accountEntry):
+        if accountEntry:
             
             # Set the account return value to the entry
             account = accountEntry
@@ -141,17 +141,17 @@ class AccountsMongoHelper(MongoHelper):
     #   accounts: { username: {Account} }
     #       empty {} if none found
     #
-    def getAllAccounts(self):
+    async def getAllAccounts(self):
         
         accounts = {}
         
-        accountEntries = self.collection.find()
+        accountEntries = await (self.collection.find())
         
         # Iterate through all entries
         for accountEntry in accountEntries:
             
             # Make sure all expected values are present
-            if (Safe.keysInDict(accountEntry, self.EXPECTED_ACCOUNT_DETAILS)):
+            if Safe.keysInDict(accountEntry, self.EXPECTED_ACCOUNT_DETAILS):
             
                 # Save to accounts dict by username
                 accounts[accountEntry['username']] = accountEntry

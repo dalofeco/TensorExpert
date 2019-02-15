@@ -30,13 +30,13 @@ class DataHandler(AuthenticatedRequestHandler):
     #
     # Handler for GET functions to serve database data
     #
-    def get(self, query=None):
+    async def get(self, query=None):
 
         # LOGGING
         self.LOGGER.log("DataHandler GET: {}".format(self.request.uri))
 
         # Authenticate user and get username
-        username = self.authenticateToken()
+        username = await self.authenticateToken()
 
         # If a data request for prices
         if self.request.uri[0:12] == "/data/prices":
@@ -116,13 +116,13 @@ class DataHandler(AuthenticatedRequestHandler):
     #
     # Handler for POST functions to modify database data
     #
-    def post(self):
+    async def post(self):
 
         # LOGGING
         self.LOGGER.log("DataHandler POST: {}".format(self.request.uri))
 
         # Authenticate
-        username = self.authenticateToken()
+        username = await self.authenticateToken()
 
         # If authenticated
         if username:
