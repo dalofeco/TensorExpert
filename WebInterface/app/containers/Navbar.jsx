@@ -1,5 +1,5 @@
 import React, {Component} from "react";
-import {Container, Dropdown, Grid, Header, Image, Menu, Segment} from "semantic-ui-react";
+import { Container, Dropdown, Grid, Header, Image, Menu, Segment } from "semantic-ui-react";
 import PropTypes from "prop-types";
 import {connect} from "react-redux";
 import {withRouter} from "react-router-dom";
@@ -39,7 +39,7 @@ class Navbar extends Component {
                         <Grid.Column width={4} id='FlexCenteredGridColumn'>
                             <Segment basic style={{alignSelf: 'center'}}>
                                 <Header id='titleHeader'>
-                                    CryptoExpert
+                                    TensorExpert
                                     <Header as='h5' id="NavbarSubheader">by Dalofeco</Header>
                                 </Header>
                             </Segment>

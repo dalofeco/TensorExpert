@@ -18,7 +18,7 @@ class AgentHandler(AuthenticatedRequestHandler):
         self.LOGGER = Logger("AgentHandler")
 
         # Define URL for agent status queries
-        self.STATUS_URL = "http://127.0.0.1:8726/status"
+        self.STATUS_URL = "http://192.168.0.100:8726/status"
 
     #
     # Handler for GET functions to server database data

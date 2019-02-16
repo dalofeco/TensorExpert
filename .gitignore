@@ -5,6 +5,8 @@
 
 *.csv
 
+*/.idea
+
 Logs/*.log
 
 credentials/
