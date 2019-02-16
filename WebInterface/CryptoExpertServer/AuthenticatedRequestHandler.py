@@ -15,19 +15,19 @@ class AuthenticatedRequestHandler(RequestHandler, abc.ABC):
     #
     # Custom initialization function from tornado. RequestHandler superclass __init__
     #
-    def initialize(self):
+    def initialize(self, **kwargs):
 
         # Define an authenticator and account manager as class variables
         self.authenticator = Authenticator()
 
         # Call subclass constructor
-        self.constructor()
+        self.constructor(kwargs)
 
     #
     # Overrideable constructor for subclass init
     #
     @abc.abstractmethod
-    def constructor(self):
+    def constructor(self, kwargs):
         pass
 
     #

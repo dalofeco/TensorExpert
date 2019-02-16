@@ -1,7 +1,4 @@
-
-from Datasets.Dataset import Dataset
 from Datasets.DatasetManager import DatasetManager
-from Models.ModelManager import ModelManager
 from Analytics.CryptoAnalytics import CryptoAnalytics
 from WebInterface.CryptoExpertServer.AuthenticatedRequestHandler import AuthenticatedRequestHandler
 from utils.Logger import Logger
@@ -19,10 +16,17 @@ class DataHandler(AuthenticatedRequestHandler):
     #
     # Constructor from AuthenticatedRequestHandler
     #
-    def constructor(self):
+    def constructor(self, kwargs):
 
         # Define the crypto analytics helper for data
         # self.cryptoAnalytics = CryptoAnalytics()
+        #
+        # # Get the dataset manager from kwargs
+        # if 'DatasetManager' in kwargs:
+        #     self.datasetManager = kwargs['DatasetManager']
+        # else:
+        #     self.LOGGER.log("Did not receive dataset manager, creating one...")
+        #     self.datasetManager = DatasetManager()
 
         # Define logger instance
         self.LOGGER = Logger("DataHandler")
@@ -37,90 +41,54 @@ class DataHandler(AuthenticatedRequestHandler):
 
         # Authenticate user and get username
         username = await self.authenticateToken()
+        if username:
 
-        # If a data request for prices
-        if self.request.uri[0:12] == "/data/prices":
+            # If a data request for prices
+            if self.request.uri[0:12] == "/data/prices":
 
-            # Get query arguemnt or default to GDAX
-            exchange = self.get_query_argument("exchange", default="GDAX")
-            currencyPair = self.get_query_argument("currencyPair", default="BTC-USD")
+                # Get query argument or default to GDAX
+                exchange = self.get_query_argument("exchange", default="GDAX")
+                currencyPair = self.get_query_argument("currencyPair", default="BTC-USD")
 
-            # Define start/end times to last 12 hrs
-            endTime = time.time()
-            startTime = endTime - (60 * 60 * 12)
+                # Define start/end times to last 12 hrs
+                endTime = time.time()
+                startTime = endTime - (60 * 60 * 12)
 
-            # Define interval tuple
-            interval = (startTime, endTime)
+                # Define interval tuple
+                interval = (startTime, endTime)
 
-            # Define crypto analytics helper
-            cryptoAnalytics = CryptoAnalytics(exchange)
+                # Define crypto analytics helper
+                cryptoAnalytics = CryptoAnalytics(exchange)
 
-            # Get prices from analytics helper
-            prices = cryptoAnalytics.getIntervalPrices(currencyPair, interval)
-            media = cryptoAnalytics.getIntervalMediaEntries(interval)
+                # Get prices from analytics helper
+                prices = await cryptoAnalytics.getIntervalPrices(currencyPair, interval)
+                media = await cryptoAnalytics.getIntervalMediaEntries(interval)
 
-            # Log prices sent
-            self.LOGGER.log(
-                "Sent {0} prices and {1} media for interval [{2}] in {3:.2f} seconds.".format(len(prices), len(media),
-                                                                                              interval,
-                                                                                              time.time() - endTime))
+                # Log prices sent
+                self.LOGGER.log(
+                    "Sent {0} prices and {1} media for interval [{2}] in {3:.2f} seconds.".format(len(prices), len(media),
+                                                                                                  interval,
+                                                                                                  time.time() - endTime))
 
-            # Define data schema to send as json
-            data = {
-                'prices': prices,
-                'media': media
-            }
+                # Define data schema to send as json
+                data = {
+                    'prices': prices,
+                    'media': media
+                }
 
-            # Write out to client
-            self.write(json.dumps(data))
-            return
-
-        # Data request for datasets listing
-        elif self.request.uri == "/data/datasets":
-
-            # Create a dataset manager
-            datasetManager = DatasetManager()
-
-            # Send dataset summaries from dataset manager
-            self.write(json.dumps(datasetManager.getDatasetSummaries()))
-
-        # Data request for dataset data
-        elif self.request.uri[0:19] == "/data/datasets/data":
-
-            # Get dataset id from query
-            datasetID = self.request.uri[20:]
-
-            # Define a dataset manager and get the data for a dataset
-            datasetManager = DatasetManager()
-            data = await datasetManager.getDatasetData(datasetID)
-
-            if data:
+                # Write out to client
                 self.write(json.dumps(data))
+                return
+
             else:
-                self.sendError("Could not get data for specified id: {}".format(query))
+                # Write 404 not found
+                self.write("404")
+                return
 
-        # Data request for models listing
-        elif self.request.uri == "/data/models":
-
-            # Create a modelDetails manager
-            modelManager = ModelManager()
-
-            # Send modelDetails summaries from modelDetails manager
-            self.write(json.dumps(modelManager.getModelSummaries()))
-
-        # Data request for models listing
-        elif self.request.uri == "/data/trainers":
-
-            # Create a modelDetails manager
-            trainerManager = TrainerManager()
-
-            # Send modelDetails summaries from modelDetails manager
-            self.write(json.dumps(trainerManager.getTrainerSummaries()))
-
+        # Not authenticated
         else:
-            # Write 404 not found
-            self.write("404")
-            return
+            self.LOGGER.log("Not authenticated for data request!")
+            self.sendError("Not authenticated!")
 
     #
     # Handler for POST functions to modify database data
@@ -151,94 +119,6 @@ class DataHandler(AuthenticatedRequestHandler):
 
                 else:
                     self.sendError("Could not generate dataset!")
-
-            # Delete a dataset
-            elif self.request.uri[0:21] == "/data/datasets/delete":
-
-                # Parse the incoming data
-                data = json.loads(self.request.body.decode("utf-8"))
-
-                # Make sure all expected values supplied
-                if 'selection' in data:
-
-                    # Create a dataset manager instance
-                    datasetManager = DatasetManager()
-
-                    # Define success for deletions
-                    success = True
-
-                    for dataset_id in data['selection']:
-                        success = success and datasetManager.deleteDataset(dataset_id)
-
-                    if success:
-                        self.sendSuccess()
-                    else:
-                        self.sendError("Some datasets could not be deleted.")
-
-                else:
-                    self.LOGGER.log("Did not receive selection in request.")
-                    self.sendError("Did not receive selection in request.")
-
-            # Create a modelDetails
-            elif self.request.uri[0:19] == "/data/models/create":
-
-                # Parse the incoming data
-                data = json.loads(self.request.body.decode("utf-8"))
-
-                # Make sure all expected values supplied
-                pass
-
-                # Create a modelDetails manager instance and a modelDetails from it
-                modelManager = ModelManager()
-                success = modelManager.generateModel(data)
-
-                # Send successful result
-                self.sendSuccess(success)
-
-            # Create a modelDetails
-            elif self.request.uri[0:19] == "/data/models/update":
-
-                # Parse the incoming data
-                data = json.loads(self.request.body.decode("utf-8"))
-
-                # Make sure all expected values supplied
-                pass
-
-                # Create a modelDetails manager instance and a modelDetails from it
-                modelManager = ModelManager()
-                success = modelManager.updateModel(data)
-
-                # Send successful result
-                self.sendSuccess(success)
-
-            # Delete models
-            elif self.request.uri[0:19] == "/data/models/delete":
-
-                # Parse the incoming data
-                data = json.loads(self.request.body.decode("utf-8"))
-
-                # Make sure all expected values supplied
-                if 'selection' in data:
-
-                    # Create a modelDetails manager instance and a modelDetails from it
-                    modelManager = ModelManager()
-
-                    errors = []
-
-                    # For each id supplied, try to delete it
-                    for modelID in data['selection']:
-                        if not modelManager.deleteModel(modelID):
-                            errors.append(modelID)
-
-                    if len(errors) > 0:
-                        self.sendError("Could not delete models: {}".format(errors))
-
-                    else:
-                        # Send successful result
-                        self.sendSuccess()
-
-                else:
-                    self.sendError("Must specify selection!")
 
         else:
             self.LOGGER.log("Not authenticated for data POST")

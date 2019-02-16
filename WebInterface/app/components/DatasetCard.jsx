@@ -9,7 +9,9 @@ const DatasetCard = ({ data, cardClicked, cardSelected }) => {
         <Card id="DatasetSummaryCard" >
             <Image src={'/img/logo.png'} />
             <Card.Content>
-                <Card.Header onClick={() => cardClicked(data.dataset_id)}>{data.name}</Card.Header>
+                <Card.Header onClick={() => cardClicked(data.dataset_id)}>
+                    {data.name}
+                </Card.Header>
                 <Card.Meta>
                     <span className='date'>{data.date}</span>
                 </Card.Meta>

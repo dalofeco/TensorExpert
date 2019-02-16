@@ -11,12 +11,18 @@ import json
 class AccountHandler(AuthenticatedRequestHandler):
 
     # Constructor from AuthenticatedRequestHandler
-    def constructor(self):
+    def constructor(self, kwargs):
 
-        # Define an account manager
-        self.accountManager = AccountManager()
-
+        # Define logger instance
         self.LOGGER = Logger("AccountManager")
+
+        # Make sure account manager is supplied
+        if 'AccountManager' in kwargs:
+            self.accountManager = kwargs['AccountManager']
+        else:
+            self.LOGGER.log("AccountManager not supplied")
+            self.accountManager = AccountManager()
+
 
     # Handles an incoming Account related GET request and returns
     # the requested data in JSON format to the requestor

@@ -19,9 +19,14 @@ from tornado.web import RequestHandler
 from WebInterface.CryptoExpertServer.AccountHandler import AccountHandler
 from WebInterface.CryptoExpertServer.AppHandler import AppHandler
 from WebInterface.CryptoExpertServer.AgentHandler import AgentHandler
-from WebInterface.CryptoExpertServer.DataHandler import DataHandler
+from WebInterface.CryptoExpertServer.DatasetHandler import DatasetHandler
 from WebInterface.CryptoExpertServer.LoginHandler import LoginHandler
+from WebInterface.CryptoExpertServer.ModelHandler import ModelHandler
 # from WebInterface.CryptoExpertServer.TrainerHandler import TrainerHandler
+
+from Accounts.AccountManager import AccountManager
+from Datasets.DatasetManager import DatasetManager
+from Models.ModelManager import ModelManager
 
 from utils.Logger import Logger
 from utils import Safe
@@ -55,6 +60,11 @@ class CryptoExpertServer:
         # Define logger
         self.LOGGER = Logger("CryptoExpertServer")
         
+        # Define account, dataset, and model managers
+        self.accountManager = AccountManager()
+        self.datasetManager = DatasetManager()
+        self.modelManager = ModelManager()
+        
         try:
             # Open the cookie secret file
             with open(self.BASE_PATH + "secure/cookie-secret.json") as secretFile:
@@ -67,6 +77,8 @@ class CryptoExpertServer:
                     "cookie_secret": secret,
                     "login_url": "/login",
                     "debug": True,
+                    "DatasetManager": DatasetManager(),
+                    "ModelManager": ModelManager(),
                 }
 
                 # Define tornado web application urls
@@ -80,17 +92,17 @@ class CryptoExpertServer:
                     (r'/(favicon.ico)', tornado.web.StaticFileHandler, {"path": imgPath},),
 
                     # Serve react application
-                    (r'/',           AppHandler),
-                    (r'/dashboard',  AppHandler),
-                    (r'/models',     AppHandler),
-                    (r'/datasets',   AppHandler),
+                    (r'/',              AppHandler),
+                    (r'/dashboard',     AppHandler),
+                    (r'/models',        AppHandler),
+                    (r'/datasets',      AppHandler),
 
                     # Credential login handler
-                    (r'/login',             LoginHandler),
-                    (r'/logout',            LoginHandler),
-                    (r'/auth',              LoginHandler),
-                    (r'/register',          LoginHandler),
-                    (r'/forgot-password',   LoginHandler),
+                    (r'/login',             LoginHandler, dict(AccountManager=self.accountManager)),
+                    (r'/logout',            LoginHandler, dict(AccountManager=self.accountManager)),
+                    (r'/auth',              LoginHandler, dict(AccountManager=self.accountManager)),
+                    (r'/register',          LoginHandler, dict(AccountManager=self.accountManager)),
+                    (r'/forgot-password',   LoginHandler, dict(AccountManager=self.accountManager)),
                     
                     # Account authentication based 
                     # (r'/models', CryptoExpertServer.AccountHandler),
@@ -98,28 +110,29 @@ class CryptoExpertServer:
                     # (r'/dashboard', CryptoExpertServer.AccountHandler),
 
                     # Account based requests
-                    (r'/wallet',                        AccountHandler),
-                    (r'/wallet/details',                AccountHandler),
-                    (r'/wallet/submitNewTransaction',   AccountHandler),
-                    (r'/wallet/csvTxUpload',            AccountHandler),
-                    (r'/transactions',                  AccountHandler),
-                    (r'/ticker',                        AccountHandler),
-                    (r'/ticker/tickers',                AccountHandler),
-                    (r'/chart',                         AccountHandler),
+                    (r'/wallet',                        AccountHandler, dict(AccountManager=self.accountManager)),
+                    (r'/wallet/details',                AccountHandler, dict(AccountManager=self.accountManager)),
+                    (r'/wallet/submitNewTransaction',   AccountHandler, dict(AccountManager=self.accountManager)),
+                    (r'/wallet/csvTxUpload',            AccountHandler, dict(AccountManager=self.accountManager)),
+                    (r'/transactions',                  AccountHandler, dict(AccountManager=self.accountManager)),
+                    (r'/ticker',                        AccountHandler, dict(AccountManager=self.accountManager)),
+                    (r'/ticker/tickers',                AccountHandler, dict(AccountManager=self.accountManager)),
+                    (r'/chart',                         AccountHandler, dict(AccountManager=self.accountManager)),
                     
                     # Trainer html and active handlers
                     # (r'/trainer/train', TrainerHandler),
 
-                    # Data request endpoints
-                    (r'/data/prices',                DataHandler),
-                    (r'/data/models',                DataHandler),
-                    (r'/data/models/create',         DataHandler),
-                    (r'/data/models/delete',         DataHandler),
-                    (r'/data/models/update',         DataHandler),
-                    (r'/data/datasets',              DataHandler),
-                    (r'/data/datasets/create',       DataHandler),
-                    (r'/data/datasets/delete',       DataHandler),
-                    (r'/data/datasets/data/([^/]*)', DataHandler),
+                    # Dataset  request endpoints
+                    (r'/data/prices',                   DatasetHandler, dict(DatasetManager=self.datasetManager)),
+                    (r'/data/datasets',                 DatasetHandler, dict(DatasetManager=self.datasetManager)),
+                    (r'/data/datasets/create',          DatasetHandler, dict(DatasetManager=self.datasetManager)),
+                    (r'/data/datasets/delete',          DatasetHandler, dict(DatasetManager=self.datasetManager)),
+                    (r'/data/datasets/data/([^/]*)',    DatasetHandler, dict(DatasetManager=self.datasetManager)),
+
+                    (r'/data/models',                   ModelHandler, dict(ModelManager=self.modelManager)),
+                    (r'/data/models/create',            ModelHandler, dict(ModelManager=self.modelManager)),
+                    (r'/data/models/delete',            ModelHandler, dict(ModelManager=self.modelManager)),
+                    (r'/data/models/update',            ModelHandler, dict(ModelManager=self.modelManager)),
 
                     # Agent endpoint
                     (r'/agents/status', AgentHandler),

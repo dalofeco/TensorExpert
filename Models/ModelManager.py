@@ -25,9 +25,6 @@ class ModelManager:
         # Initialize empty models dict storing models by id
         self.models = {}
 
-        # Load models
-        self._loadModels()
-
     # Gets the models available by name
     #
     # RETURNS:
@@ -55,7 +52,10 @@ class ModelManager:
     #
     # Loads models from disk
     #
-    def _loadModels(self):
+    def loadModels(self, force_reload=True):
+
+        if force_reload:
+            self.models = {}
 
         for model_id in os.listdir(self.MODELS_DIR):
 

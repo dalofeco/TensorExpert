@@ -61,7 +61,7 @@ class DatasetForm extends Component {
         if (missing.length === 0) {
 
             // Split variables string into array
-            details['variables'] = variables.split(',');
+            details['variables'] = variables.replace(/ /g, "").split(',');
 
             // Create the new dataset
             const {createDataset} = this.props;

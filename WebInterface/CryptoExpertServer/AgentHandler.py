@@ -1,4 +1,5 @@
 from WebInterface.CryptoExpertServer.AuthenticatedRequestHandler import AuthenticatedRequestHandler
+from Agents.AgentManager import AgentManager
 from utils.Logger import Logger
 from tornado import httpclient
 
@@ -12,7 +13,7 @@ class AgentHandler(AuthenticatedRequestHandler):
     #
     # Constructor from AuthenticatedRequestHandler
     #
-    def constructor(self):
+    def constructor(self, kwargs):
 
         # Define logger instance
         self.LOGGER = Logger("AgentHandler")

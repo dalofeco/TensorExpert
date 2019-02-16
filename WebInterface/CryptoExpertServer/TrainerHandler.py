@@ -1,6 +1,7 @@
 from WebInterface.CryptoExpertServer.AuthenticatedRequestHandler import AuthenticatedRequestHandler
+from Trainer.TrainerManager import TrainerManager
 from utils.Logger import Logger
-from Trainer.Trainer import DNNTrainer
+import json
 
 
 #
@@ -11,13 +12,16 @@ class TrainerHandler(AuthenticatedRequestHandler):
     #
     # Constructor from superclass
     #
-    def constructor(self):
+    def constructor(self, kwargs):
 
         # Define logger
         self.LOGGER = Logger("TrainerHandler")
 
-        # Define trainer class
-        self.trainer = DNNTrainer(1.0)
+        if 'TrainerManager' in kwargs:
+            self.trainerManager = kwargs['TrainerManager']
+        else:
+            self.LOGGER.log("TrainerManager not supplied")
+            self.trainerManager = TrainerManager()
 
     #
     # Handles an incoming Training related GET request and returns
@@ -44,9 +48,17 @@ class TrainerHandler(AuthenticatedRequestHandler):
             if self.request.uri == "/trainer/train":
                 pass
 
+            # Data request for models listing
+            elif self.request.uri == "/data/trainers":
+
+                # Send modelDetails summaries from modelDetails manager
+                self.write(json.dumps(self.trainerManager.getTrainerSummaries()))
+
             else:
 
                 self.LOGGER.log("404:", self.request.uri)
                 self.write("404")
                 return
+
+
 

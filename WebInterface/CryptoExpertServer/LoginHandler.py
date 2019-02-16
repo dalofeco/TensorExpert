@@ -17,13 +17,16 @@ class LoginHandler(AuthenticatedRequestHandler):
     EXPECTED_REGISTRATION_KEYS = ["username", "password", "name", "lastName", "email", "walletName"]
 
     # Constructor from AuthenticatedRequestHandler
-    def constructor(self):
+    def constructor(self, kwargs):
 
         # Define logger
         self.LOGGER = Logger("LoginHandler")
 
-        # Define an account manager
-        self.accountManager = AccountManager()
+        if 'AccountManager' in kwargs:
+            self.accountManager = kwargs['AccountManager']
+        else:
+            self.LOGGER.log("Account manager not supplied")
+            self.accountManager = AccountManager()
 
     # Handle POST requests
     async def post(self):

@@ -36,33 +36,37 @@ class DatasetManager:
         # Initialize empty datasets dict storing datasets by id
         self.datasets = {}
 
-        # Load available datasets
-        self._loadDatasets()
-
     #
     # Loads all datasets from disk
     #
-    def _loadDatasets(self):
+    def loadDatasets(self, force_reload=True):
+
+        # Force reload option clears datasets
+        if force_reload:
+            self.datasets = {}
 
         # Iterate through folders in dataset dir
         for dataset_id in os.listdir(self.DATASETS_DIR):
 
-            # Define dataset path
-            dataset_dir = self.DATASETS_DIR + dataset_id
+            # Make sure not loaded already
+            if dataset_id not in self.datasets:
 
-            # If dataset exists
-            if os.path.isdir(dataset_dir):
+                # Define dataset path
+                dataset_dir = self.DATASETS_DIR + dataset_id
 
-                # Attempt to load dataset
-                dataset = self.loadDataset(dataset_id)
+                # If dataset exists
+                if os.path.isdir(dataset_dir):
 
-                # Load dataset into dict if it is valid
-                if dataset:
-                    self.datasets[dataset_id] = dataset
+                    # Attempt to load dataset
+                    dataset = self.loadDataset(dataset_id)
 
-                # Wipe it because the path exists
-                else:
-                    self._deleteDataset(dataset_id)
+                    # Load dataset into dict if it is valid
+                    if dataset:
+                        self.datasets[dataset_id] = dataset
+
+                    # Wipe it because the path exists
+                    else:
+                        self._deleteDataset(dataset_id)
 
     #
     # Loads a single dataset from disk
