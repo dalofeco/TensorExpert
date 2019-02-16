@@ -75,6 +75,8 @@ export const CreateDataset = (details) => {
         // Show loading animation
         dispatch(DatasetsLoadingAction(true));
 
+        details['type'] = "CryptoDataset";
+
         // Define request options
         const url = "/data/datasets/create";
         const options = {

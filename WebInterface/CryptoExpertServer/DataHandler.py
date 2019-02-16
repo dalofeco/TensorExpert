@@ -92,7 +92,7 @@ class DataHandler(AuthenticatedRequestHandler):
 
             # Define a dataset manager and get the data for a dataset
             datasetManager = DatasetManager()
-            data = datasetManager.getDatasetData(datasetID)
+            data = await datasetManager.getDatasetData(datasetID)
 
             if data:
                 self.write(json.dumps(data))
@@ -107,6 +107,15 @@ class DataHandler(AuthenticatedRequestHandler):
 
             # Send modelDetails summaries from modelDetails manager
             self.write(json.dumps(modelManager.getModelSummaries()))
+
+        # Data request for models listing
+        elif self.request.uri == "/data/trainers":
+
+            # Create a modelDetails manager
+            trainerManager = TrainerManager()
+
+            # Send modelDetails summaries from modelDetails manager
+            self.write(json.dumps(trainerManager.getTrainerSummaries()))
 
         else:
             # Write 404 not found
@@ -133,34 +142,15 @@ class DataHandler(AuthenticatedRequestHandler):
                 # Parse the incoming data
                 data = json.loads(self.request.body.decode("utf-8"))
 
-                # Make sure all expected values supplied
-                if Safe.keysInDict(data, DatasetManager.EXPECTED_DETAILS):
-
-                    # Extract all values
-                    dataset_id = str(data['dataset_id'])
-                    name = str(data['name'])
-                    author = str(data['author'])
-                    description = str(data['description'])
-                    variables = data['variables']
-                    sets = data['sets']
-                    time_interval = [int(data['time_interval'][0]), int(data['time_interval'][1])]
-                    time_range = int(data['time_range'])
-                    lookahead = int(data['lookahead'])
-                    step_size = int(data['step_size'])
-                    exchange = str(data['exchange'])
-                    currency_pair = str(data['currency_pair'])
-
-                    # Create a dataset manager instance
-                    datasetManager = DatasetManager()
-                    datasetManager.generateCryptoDataset(dataset_id, name, author, description,
-                                                         variables, time_interval, time_range, lookahead, step_size,
-                                                         exchange, currency_pair, sets=None)
+                # Create a dataset manager instance
+                datasetManager = DatasetManager()
+                if await datasetManager.generateDataset(data):
 
                     # Send success msg
                     self.sendSuccess()
 
                 else:
-                    self.sendError("Did not receive all expected entries.")
+                    self.sendError("Could not generate dataset!")
 
             # Delete a dataset
             elif self.request.uri[0:21] == "/data/datasets/delete":
@@ -174,10 +164,16 @@ class DataHandler(AuthenticatedRequestHandler):
                     # Create a dataset manager instance
                     datasetManager = DatasetManager()
 
-                    for dataset_id in data['selection']:
-                        datasetManager.deleteDataset(dataset_id)
+                    # Define success for deletions
+                    success = True
 
-                    self.sendSuccess()
+                    for dataset_id in data['selection']:
+                        success = success and datasetManager.deleteDataset(dataset_id)
+
+                    if success:
+                        self.sendSuccess()
+                    else:
+                        self.sendError("Some datasets could not be deleted.")
 
                 else:
                     self.LOGGER.log("Did not receive selection in request.")
@@ -194,10 +190,26 @@ class DataHandler(AuthenticatedRequestHandler):
 
                 # Create a modelDetails manager instance and a modelDetails from it
                 modelManager = ModelManager()
-                modelManager.generateModel(data)
+                success = modelManager.generateModel(data)
 
                 # Send successful result
-                self.sendSuccess()
+                self.sendSuccess(success)
+
+            # Create a modelDetails
+            elif self.request.uri[0:19] == "/data/models/update":
+
+                # Parse the incoming data
+                data = json.loads(self.request.body.decode("utf-8"))
+
+                # Make sure all expected values supplied
+                pass
+
+                # Create a modelDetails manager instance and a modelDetails from it
+                modelManager = ModelManager()
+                success = modelManager.updateModel(data)
+
+                # Send successful result
+                self.sendSuccess(success)
 
             # Delete models
             elif self.request.uri[0:19] == "/data/models/delete":

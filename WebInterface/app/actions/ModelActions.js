@@ -6,9 +6,8 @@
  */
 
 import { ModelActionTypes } from '../constants/ActionTypes';
-import { DisplayErrorAction } from "./UIActions";
 import { ModelsContainerModes } from "../constants/ContainerModes";
-
+import { DisplayErrorAction } from "./UIActions";
 
 export const ModelsLoadingAction = (loading) => {
     return {
@@ -49,6 +48,12 @@ export const ModelCardsModeAction = () => {
 export const ModelCreateAction = () => {
     return {
         type: ModelActionTypes.MODEL_CREATE,
+    }
+};
+
+export const ModelUpdateAction = () => {
+    return {
+        type: ModelActionTypes.MODEL_UPDATE,
     }
 };
 
@@ -104,6 +109,58 @@ export const ModelCreate = (modelDetails) => {
             }
 
         // Catch errors with global error display action
+        }).catch((msg) => {
+            dispatch(ModelsLoadingAction(false));
+            reject(msg);
+        });
+    });
+};
+
+// Create modelDetails 'thunk' action
+export const ModelUpdate = (modelDetails) => {
+
+    return (dispatch) => new Promise((resolve, reject) => {
+
+        // Show loading animation
+        dispatch(ModelsLoadingAction(true));
+
+        // Define request options
+        const url = "/data/models/update";
+        const options = {
+            method: "POST",
+            credentials: 'same-origin',
+            body: JSON.stringify(modelDetails),
+            mode: 'same-origin',
+            referrer: "no-referrer",
+            headers: {
+                "Content-Type": "application/json"
+            },
+        };
+
+        // Fetch url and handle response
+        fetch(url, options).then((response) => {
+
+            // If error in response, throw with msg for handler
+            if (!response.ok) {
+                console.log(response);
+                throw Error(response.statusText);
+            }
+
+            return response.json();
+
+            // Parse the response and redirect if needed
+        }).then((response) => {
+
+            // If error is specified
+            if ( response.error ) throw Error(response.error);
+
+            // Dispatch create action (success)
+            else if ( response.success ) {
+                dispatch(ModelUpdateAction());
+                resolve();
+            }
+
+            // Catch errors with global error display action
         }).catch((msg) => {
             dispatch(ModelsLoadingAction(false));
             reject(msg);

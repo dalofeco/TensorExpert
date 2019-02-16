@@ -10,7 +10,7 @@ const ModelCard = ({ data, cardClicked, cardSelected }) => {
         <Card id="ModelSummaryCard" >
             <Image src={'/img/logo.png'} />
             <Card.Content>
-                <Card.Header onClick={() => cardClicked(data.modelID)}>{data.modelID}</Card.Header>
+                <Card.Header onClick={() => cardClicked(data.model_id)}>{data.model_id}</Card.Header>
                 <Card.Meta>
                     <span className='date'>{data.date || 'Not too long ago'}</span>
                 </Card.Meta>
@@ -26,7 +26,7 @@ const ModelCard = ({ data, cardClicked, cardSelected }) => {
                 </a>
             </Card.Content>
             <Card.Content>
-                <Checkbox label="Select" onClick={() => cardSelected(data.modelID)}/>
+                <Checkbox label="Select" onClick={() => cardSelected(data.model_id)}/>
             </Card.Content>
         </Card>
     );

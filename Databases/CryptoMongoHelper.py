@@ -69,11 +69,11 @@ class CryptoMongoHelper(MongoHelper):
         prices = []
 
         # Make sure a collection with the name exists
-        if currencyPair in self.db.collection_names():
+        if currencyPair in await self.db.list_collection_names():
 
             # Get current time and subtract look-back seconds for start time
-            startTime = timeInterval[0]
-            endTime = timeInterval[1]
+            startTime = int(timeInterval[0])
+            endTime = int(timeInterval[1])
             
             # Define the start and end timeIDs
             startTimeID = self.getTimeID(startTime)
@@ -86,7 +86,7 @@ class CryptoMongoHelper(MongoHelper):
             collection = self.db[currencyPair]
             
             # Query for hour entries in defined time range
-            hourDocuments = await (collection.find(
+            async for hourDocument in collection.find(
                 {
                     "_id": 
                     {
@@ -94,10 +94,7 @@ class CryptoMongoHelper(MongoHelper):
                         '$lt': endTimeID
                     }, 
                 }
-            ))
-            
-            # Loop through hour documents
-            for hourDocument in hourDocuments:
+            ):
                 
                 # Get time dict from timeID for hour document
                 timeDict = self.getTimeDictFromID(hourDocument['_id'])
@@ -132,7 +129,7 @@ class CryptoMongoHelper(MongoHelper):
                         
             # Add the minute averages
             prices = minuteAverages
-                
+
         return prices
 
     # Returns an array of the last price for the specified
@@ -185,7 +182,7 @@ class CryptoMongoHelper(MongoHelper):
         startTime = time.time()
         
         # Get all names for collections (equal to currency pair names)
-        collectionNames = self.db.collection_names()
+        collectionNames = self.db.list_collection_names()
         
         # Iterate through all supplied currency pairs
         for currencyPair in currencyPairs:
@@ -195,17 +192,23 @@ class CryptoMongoHelper(MongoHelper):
                 
                 # Get collection for currency pair
                 collection = self.db[currencyPair]
-                
-                # Get last N prices and add to prices object
-                prices[currencyPair] = await list(collection.find().skip(collection.count() - N))
 
-                # For each element
-                for element in prices[currencyPair]:
-                    
-                    # Remove mongo id before returning
+                pricesList = []
+
+                # Get last N prices on MotorCursor
+                async for priceEntry in collection.find().skip(collection.count() - N):
+
+                    # Get element and remove mongo id
+                    element = priceEntry
                     del element["_id"]
+
+                    # Add to prices list
+                    pricesList.append(element)
+
+                # And add to prices object
+                prices[currencyPair] = pricesList
                 
         # Performance metrics logging
-        print("Got last {0} prices for {1} currencies in {2} seconds.".format(N, len(currencyPairs), time.time()-startTime))
+        self.LOGGER.log("Got last {0} prices for {1} currencies in {2} seconds.".format(N, len(currencyPairs), time.time()-startTime))
                 
         return prices

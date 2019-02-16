@@ -14,7 +14,6 @@ import os
 
 
 class ModelManager:
-
     MODELS_DIR = "Models/Models/"
 
     # Constructor to create an instance of an model manager
@@ -27,7 +26,7 @@ class ModelManager:
         self.models = {}
 
         # Load models
-        self.loadModels()
+        self._loadModels()
 
     # Gets the models available by name
     #
@@ -48,51 +47,83 @@ class ModelManager:
         summaries = {}
 
         # For each model, add export as summary
-        for modelID in self.models:
-            summaries[modelID] = self.models[modelID].export()
+        for model_id in self.models:
+            summaries[model_id] = self.models[model_id].export()
 
         return summaries
 
     #
     # Loads models from disk
     #
-    def loadModels(self):
+    def _loadModels(self):
 
-        for fileName in os.listdir(self.MODELS_DIR):
+        for model_id in os.listdir(self.MODELS_DIR):
 
-            try:
-                with open(self.MODELS_DIR + fileName) as modelFile:
+            # Define model path
+            model_path = self.MODELS_DIR + model_id
 
-                    # Parse json data into dict
-                    data = json.load(modelFile)
-                    modelFile.close()
+            if os.path.isfile(model_path):
 
-                    # Make sure all expected values are present
-                    if Safe.keysInDict(data, SequentialModel.EXPECTED_GENERATE_DETAILS):
-                        modelID = data['modelID']
-                        author = data['author']
-                        variables = data['variables']
-                        layers = data['layers']
-                        input_units = data['input_units']
-                        output_units = data['output_units']
+                # Attempt tp load model
+                model = self.loadModel(model_id)
 
-                        # Create model and append
-                        self.models[data['modelID']] = \
-                            SequentialModel(modelID, author, layers, variables, input_units, output_units)
+                # Load model into dict if it is valid
+                if model:
+                    self.models[model_id] = model
 
-            except OSError as e:
-                self.LOGGER.log("Error opening model file: {}".format(fileName))
+                # Wipe it because the path exists
+                else:
+                    self._deleteModel(model_id)
 
-            except json.decoder.JSONDecodeError:
-                pass  # self.LOGGER.log("Cannot read non-json file: {}".format(fileName))
+    #
+    # Loads single model from disk
+    #
+    @staticmethod
+    def loadModel(model_id):
 
-            except Exception as e:
-                self.LOGGER.log("Unhandled error: {}".format(str(e)))
+        # Define model to none in case loading fails
+        model = None
+
+        # Define model path
+        model_path = ModelManager.MODELS_DIR + model_id
+
+        try:
+            with open(model_path) as model_file:
+
+                # Parse json data into dict
+                data = json.load(model_file)
+                model_file.close()
+
+                # Make sure all expected values are present
+                if Safe.keysInDict(data, SequentialModel.EXPECTED_GENERATE_DETAILS):
+                    author = data['author']
+                    variables = data['variables']
+                    layers = data['layers']
+                    input_units = data['input_units']
+                    output_units = data['output_units']
+
+                    # Create model and append
+                    model = \
+                        SequentialModel(model_id, author, layers, variables, input_units, output_units)
+
+                else:
+                    Logger.logStatic("Insufficient details to load the model!", "ModelManager")
+
+        except OSError as e:
+            Logger.logStatic("Error opening model file: {}".format(model_path), "ModelManager")
+
+        except json.decoder.JSONDecodeError:
+            pass  # self.LOGGER.log("Cannot read non-json file: {}".format(fileName))
+
+        except Exception as e:
+            Logger.logStatic("Unhandled error: {}".format(str(e)), "ModelManager")
+
+        return model
 
     #
     # Save the specified model to disk
     #
-    def saveModel(self, model):
+    def _saveModel(self, model, overwrite=False):
 
         # Define success
         success = False
@@ -100,38 +131,83 @@ class ModelManager:
         # Export model data
         data = model.export()
 
+        # Get model id
+        model_id = data['model_id']
+
         # Define model path
-        modelPath = self.MODELS_DIR + data['modelID']
+        modelPath = self.MODELS_DIR + model_id
 
-        # If path does not exist
+        # If path does exists
+        if os.path.exists(modelPath):
+
+            # If overwrite mode, delete it
+            if overwrite:
+                self._deleteModel(model_id)
+            else:
+                self.LOGGER.log("Could not save model. ID already taken!")
+
+        # Make sure no model exists
         if not os.path.exists(modelPath):
-
             # Open file for writing and write json data
-            with open(modelPath, 'w+') as modelFile:
-                modelFile.write(json.dumps(data))
-                modelFile.close()
+            with open(modelPath, 'w+') as model_file:
+                model_file.write(json.dumps(data))
+                model_file.close()
                 success = True
 
-        else:
-            self.LOGGER.log("Could not save model. ID already taken!")
-
         return success
+
+    #
+    # 
+    #
+    def deleteModel(self, model_id):
+
+        # TODO: Auth checks
+
+        # Inner class method
+        return self._deleteModel(model_id)
 
     #
     # Deletes specified model from disk
     #
-    def deleteModel(self, modelID):
+    def _deleteModel(self, model_id):
 
         success = False
-        modelFilePath = self.MODELS_DIR + modelID
+        model_file_path = self.MODELS_DIR + model_id
 
         # If file exists, delete it
-        if os.path.isfile(modelFilePath):
-            os.remove(modelFilePath)
+        if os.path.isfile(model_file_path):
+            os.remove(model_file_path)
             success = True
 
         return success
 
+    #
+    # Updates a model from specified model details
+    #
+    # PARAMETERS:
+    #   modelDetails: { SequentialModel.EXPECTED_GENERATE_DETAILS }
+    #
+    # RETURNS:
+    #   success: <boolean> - success value
+    #
+    def updateModel(self, modelDetails):
+        # Assume bad outcome
+        success = False
+
+        if Safe.keysInDict(modelDetails, SequentialModel.EXPECTED_GENERATE_DETAILS):
+            model_id = modelDetails['model_id']
+            author = modelDetails['author']
+            variables = modelDetails['variables']
+            layers = modelDetails['layers']
+            input_units = modelDetails['input_units']
+            output_units = modelDetails['output_units']
+
+            model = SequentialModel(model_id, author, layers, variables, input_units, output_units)
+            self._saveModel(model, overwrite=True)
+
+            success = True
+
+        return success
 
     #
     # Generates a model from specified model details
@@ -147,17 +223,16 @@ class ModelManager:
         success = False
 
         if Safe.keysInDict(modelDetails, SequentialModel.EXPECTED_GENERATE_DETAILS):
-            modelID = modelDetails['modelID']
+            model_id = modelDetails['model_id']
             author = modelDetails['author']
             variables = modelDetails['variables']
             layers = modelDetails['layers']
             input_units = modelDetails['input_units']
             output_units = modelDetails['output_units']
 
-            model = SequentialModel(modelID, author, layers, variables, input_units, output_units)
-            self.saveModel(model)
+            model = SequentialModel(model_id, author, layers, variables, input_units, output_units)
+            self._saveModel(model)
 
             success = True
 
         return success
-

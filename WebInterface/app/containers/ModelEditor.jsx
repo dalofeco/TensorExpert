@@ -8,10 +8,13 @@ import {
     Header, Icon, Image, Input, List, Segment
 } from "semantic-ui-react";
 
-import {DisplayErrorAction} from "../actions/UIActions";
-import {ModelCardsModeAction, ModelCreate, ModelsRefresh} from "../actions/ModelActions";
-
-import ModelCanvas from "../components/ModelCanvas";
+import {
+    ModelCardsModeAction,
+    ModelCreate,
+    ModelUpdate,
+    ModelsRefresh
+} from "../actions/ModelActions";
+import { DisplayErrorAction } from "../actions/UIActions";
 
 import {
     ActivationTypes,
@@ -20,6 +23,8 @@ import {
     VariableFunctionTypes
 } from "../constants/ModelTypes";
 import {ModelsTypes} from "../stores/PropTypes";
+
+import ModelCanvas from "../components/ModelCanvas";
 
 import '../styles/ModelEditor.scss'
 
@@ -43,7 +48,7 @@ class ModelEditor extends Component {
 
         // Model details state
         details: {
-            modelID: "",
+            model_id: "",
             author: "",
             input_units: undefined,
             output_units: undefined,
@@ -270,11 +275,11 @@ class ModelEditor extends Component {
     //
     generateReady = () => {
 
-        const {modelID, author, input_units, output_units} = this.state.details;
+        const {model_id, author, input_units, output_units} = this.state.details;
         const {layers, variables} = this.state;
 
         // Field existence check
-        if (!(modelID)) return false;
+        if (!(model_id)) return false;
         if (!(author && input_units && output_units)) return false;
         if (!(Number(input_units) && Number(output_units))) return false;
         if (!(layers && layers.length > 0)) return false;
@@ -310,14 +315,14 @@ class ModelEditor extends Component {
 
         // Get model details
         const {
-            modelID, author,
+            model_id, author,
             input_units, output_units,
         } = this.state.details;
 
         const {layers, variables} = this.state;
 
         const model = {
-            modelID,
+            model_id,
             author,
             input_units,
             output_units,
@@ -326,16 +331,28 @@ class ModelEditor extends Component {
         };
 
         const {
+            create,
             dispatchCardsMode,
             dispatchCreateModel,
+            dispatchUpdateModel,
             dispatchRefreshModels,
             dispatchErrorMessage
         } = this.props;
 
-        dispatchCreateModel(model)
-            .then(() => dispatchRefreshModels())
-            .then(() => dispatchCardsMode())
-            .catch((err) => dispatchErrorMessage(err));
+        // Create mode
+        if (create) {
+            dispatchCreateModel(model)
+                .then(() => dispatchRefreshModels())
+                .then(() => dispatchCardsMode())
+                .catch((err) => dispatchErrorMessage(err));
+
+        // Edit mode specified
+        } else {
+            dispatchUpdateModel(model)
+                .then(() => dispatchRefreshModels())
+                .then(() => dispatchCardsMode())
+                .catch((err) => dispatchErrorMessage(err));
+        }
     };
 
     //
@@ -517,8 +534,8 @@ class ModelEditor extends Component {
                                             <Header size='small'>Model Details</Header>
                                             <Divider/>
                                             <Form>
-                                                <Form.Input label='Model Name' value={details.modelID}
-                                                            name="modelID" onChange={this.onModelChange}/>
+                                                <Form.Input label='Model Name' value={details.model_id}
+                                                            name="model_id" onChange={this.onModelChange}/>
                                                 <Form.Input label='Author' value={details.author}
                                                             name="author" onChange={this.onModelChange}/>
 
@@ -579,11 +596,12 @@ class ModelEditor extends Component {
                                 </Grid>
                             </Segment>
                             <Segment>
-                                <Form onSubmit={this.generateModel}>
-                                    <Form.Button inverted disabled={!this.generateReady()} color='green'
-                                                 style={{width: '100%'}}>Generate Model</Form.Button>
-                                </Form>
-
+                               <Form onSubmit={this.generateModel}>
+                                   <Form.Button inverted disabled={!this.generateReady()} color='green'
+                                                style={{width: '100%'}}>
+                                       {this.props.create ? "Generate Model" : "Save Changes to Model"}
+                                   </Form.Button>
+                               </Form>
                             </Segment>
                         </Segment>
                     </Grid.Column>
@@ -594,7 +612,8 @@ class ModelEditor extends Component {
 }
 
 ModelEditor.propTypes = {
-    model: ModelsTypes.model
+    create: PropTypes.bool,     // create mode
+    model: ModelsTypes.model    // model to edit
 };
 
 
@@ -607,6 +626,7 @@ const mapStateToProps = state => {
 const mapDispatchToProps = {
     dispatchErrorMessage: DisplayErrorAction,
     dispatchCreateModel: ModelCreate,
+    dispatchUpdateModel: ModelUpdate,
     dispatchCardsMode: ModelCardsModeAction,
     dispatchRefreshModels: ModelsRefresh,
 };

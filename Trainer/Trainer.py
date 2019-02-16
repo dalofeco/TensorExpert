@@ -16,7 +16,7 @@ from utils import Safe
 from utils.Logger import Logger
 
 from Datasets.Dataset import Dataset
-from Models.DNNModel import SequentialModel
+from Models.SequentialModel import SequentialModel
 from Datasets.TimeSeriesDataset import TimeSeriesDataset
 
 

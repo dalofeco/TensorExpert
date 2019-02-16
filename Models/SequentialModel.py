@@ -20,15 +20,15 @@ from utils.Logger import Logger
 class SequentialModel(Model):
 
     # Define expected details for generation
-    EXPECTED_GENERATE_DETAILS = ["modelID", "author", "variables", "layers", "input_units", "output_units"]
+    EXPECTED_GENERATE_DETAILS = ["model_id", "author", "variables", "layers", "input_units", "output_units"]
 
     #
     # Constructor
     #
-    def __init__(self, modelID, author, layers, variables, input_units, output_units):
+    def __init__(self, model_id, author, layers, variables, input_units, output_units):
 
         # Call superclass constructor
-        super().__init__(modelID, author)
+        super().__init__(model_id, author)
 
         # Save class variables
         self.layers = layers
@@ -53,7 +53,7 @@ class SequentialModel(Model):
     def export(self):
 
         return {
-            'modelID': self.modelID,
+            'model_id': self.model_id,
             'author': self.author,
             'variables': self.variables,
             'layers': self.layers,

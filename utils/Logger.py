@@ -47,6 +47,21 @@ class Logger:
                 logFile.write(logMessage + "\n")
                 logFile.close()
 
+    #
+    # Function for logging static messages to files or console
+    #
+    # PARAMETERS:
+    #   message: <string> - Message content
+    #   file: <boolean> - Specify whether to write out to log file
+    #
+    @staticmethod
+    def logStatic(message, tag):
+
+        # Construct the log message
+        logMessage = Logger.getTimeString() + " [" + tag + "]: " + message
+
+        print(logMessage)
+
     # Function for logging error messages to files or console
     #
     # PARAMETERS:
@@ -73,5 +88,6 @@ class Logger:
             logFile.close()
 
     # Returns a time string for logging
-    def getTimeString(self):
+    @staticmethod
+    def getTimeString():
         return datetime.datetime.today().strftime("(%m/%d/%y - %H:%M:%S)")

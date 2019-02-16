@@ -34,6 +34,13 @@ const ModelReducer = (state = ModelState(), action) => {
                 loading: false,
             };
 
+        // Action after updating model
+        case ModelActionTypes.MODEL_UPDATE:
+            return {
+                ...state,
+                loading: false,
+            };
+
         // Action after deleting models
         case ModelActionTypes.MODEL_DELETE:
             return {

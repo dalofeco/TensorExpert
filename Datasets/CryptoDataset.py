@@ -7,7 +7,6 @@ to generate datasets and create tf.data api datasets.
 February 2019
 '''
 
-
 import tensorflow as tf
 
 from Databases.CryptoMongoHelper import CryptoMongoHelper
@@ -19,90 +18,68 @@ from utils.Logger import Logger
 # Specific to MongoDB crypto databases
 #
 class CryptoDataset(TimeSeriesDataset):
+    # Append to expected details
+    EXPECTED_DETAILS = TimeSeriesDataset.EXPECTED_DETAILS + ['exchange', 'currency_pair']
+    EXPECTED_CREATE_DETAILS = TimeSeriesDataset.EXPECTED_CREATE_DETAILS + ['exchange', 'currency_pair']
 
     # Constructor
-    def __init__(self, name, exchange=None, currency_pair=None):
-
-        # Append to expected details before superclass constructor
-        self.EXPECTED_DETAILS = self.EXPECTED_DETAILS + ['exchange', 'currency_pair']
-
-        # Define new variables before constructor
-        self.exchange = None
-        self.currency_pair = None
+    def __init__(self, dataset_id, author, details):
 
         # Superclass constructor
-        super().__init__(name)
+        super().__init__(dataset_id, author, details)
 
         # Define a logger for specific dataset
-        self.LOGGER = Logger("CryptoDataset-" + str(name))
+        self.LOGGER = Logger("CryptoDataset-" + str(dataset_id))
 
-        # Save args as class variables if not loaded
-        self.exchange = self.exchange or exchange
-        self.currency_pair = self.currency_pair or currency_pair
-
-        # Define a cryptoMongoHelper to access data
-        self.cryptoMongoHelper = CryptoMongoHelper(self.exchange)
-
-        # Set the type of dataset
-        self.type = "CryptoDataset"
+        # Set the specific type of dataset
+        self.dataset['type'] = "CryptoDataset"
 
     #
     # Gets data for a specified time interval from data source
     #
-    def getDataForInterval(self, sample_start_time, sample_end_time, lookahead, input_length):
+    async def getDataForInterval(self, sample_start_time, sample_end_time, lookahead, input_length):
 
-            # Define samples to return None in case of error
-            samples = None
+        # Define samples to return None in case of error
+        samples = None
 
-            # Define the interval
-            interval = (sample_start_time, sample_end_time)
+        # Define a cryptoMongoHelper to access data
+        cryptoMongoHelper = CryptoMongoHelper(self.dataset['exchange'])
 
-            # Get the price data
-            data = self.cryptoMongoHelper.getIntervalPrices(self.currency_pair, interval)
+        # Define the interval
+        interval = (sample_start_time, sample_end_time)
 
-            # Define prices and future prices sample arrays
-            prices_sample = []
-            future_sample = []
+        # Get the price data
+        data = await cryptoMongoHelper.getIntervalPrices(self.dataset['currency_pair'], interval)
 
-            # Make sure sufficient data provided to avoid
-            if len(data) >= input_length + lookahead:
+        # Define prices and future prices sample arrays
+        prices_sample = []
+        future_sample = []
 
-                # For each price item
-                for ii in range(0, input_length):
-                    # Get price and and next prices
-                    prices_sample.append(int(data[ii]['price']))
-                    future_sample.append(int(data[ii + lookahead]['price']))
+        # Make sure sufficient data provided to avoid
+        if len(data) >= input_length + lookahead:
 
-                # If the length is of expected length, add to dataset
-                if (len(prices_sample) == input_length) and (len(future_sample) == input_length):
+            # For each price item
+            for ii in range(0, input_length):
+                # Get price and and next prices
+                prices_sample.append(int(data[ii]['price']))
+                future_sample.append(int(data[ii + lookahead]['price']))
 
-                    # Add entry to dataset
-                    samples = {'price': prices_sample, 'future': future_sample}
+            # If the length is of expected length, add to dataset
+            if (len(prices_sample) == input_length) and (len(future_sample) == input_length):
 
-                # Improper lengths
-                else:
-                    self.LOGGER.logError("Improper sample lengths in getDatForInterval()")
+                # Add entry to dataset
+                samples = {'price': prices_sample, 'future': future_sample}
 
-            # Insufficient data
+            # Improper lengths
             else:
-                self.LOGGER.logError(
-                    "Insufficient data ({}) for defined input length of {}".format(len(data), input_length))
+                self.LOGGER.logError("Improper sample lengths in getDatForInterval()")
 
-            return samples
+        # Insufficient data
+        else:
+            self.LOGGER.logError(
+                "Insufficient data ({}) for defined input length of {}".format(len(data), input_length))
 
-    #
-    # Override summary method
-    #
-    def summary(self):
-
-        # Call superclass summary
-        summary = super().summary()
-
-        # Add unique fields
-        summary['exchange'] = self.exchange
-        summary['currency_pair'] = self.currency_pair
-
-        return summary
+        return samples
 
     # Parsing record function for datasets
     def parse_record(self, example_protobuf):

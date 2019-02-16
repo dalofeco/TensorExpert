@@ -111,19 +111,18 @@ class CryptoExpertServer:
                     # (r'/trainer/train', TrainerHandler),
 
                     # Data request endpoints
-                    (r'/data/prices',               DataHandler),
-                    (r'/data/models',               DataHandler),
-                    (r'/data/models/create',        DataHandler),
-                    (r'/data/models/delete',        DataHandler),
-                    (r'/data/datasets',             DataHandler),
-                    (r'/data/datasets/create',      DataHandler),
-                    (r'/data/datasets/delete',      DataHandler),
-                    (r'/data/datasets/data/([^/]*)',DataHandler),
+                    (r'/data/prices',                DataHandler),
+                    (r'/data/models',                DataHandler),
+                    (r'/data/models/create',         DataHandler),
+                    (r'/data/models/delete',         DataHandler),
+                    (r'/data/models/update',         DataHandler),
+                    (r'/data/datasets',              DataHandler),
+                    (r'/data/datasets/create',       DataHandler),
+                    (r'/data/datasets/delete',       DataHandler),
+                    (r'/data/datasets/data/([^/]*)', DataHandler),
 
                     # Agent endpoint
                     (r'/agents/status', AgentHandler),
-
-
 
                     # And a handler for all else (*WARNING: ONLY FOR NOW*)
                     # (r'/(.*)', CryptoExpertServer.HTMLHandler),
@@ -134,6 +133,7 @@ class CryptoExpertServer:
                     "certfile": self.BASE_PATH + "/secure/ce.crt",
                     "keyfile": self.BASE_PATH + "/secure/ce.key"
                 })
+
         except FileNotFoundError:
             print("Certificate data is missing. Check the documentation for more details.")
             return

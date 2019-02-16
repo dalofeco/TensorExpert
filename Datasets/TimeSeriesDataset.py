@@ -25,23 +25,21 @@ import json
 #
 class TimeSeriesDataset(Dataset):
 
+    # Append to expected details
+    EXPECTED_DETAILS = Dataset.EXPECTED_DETAILS + ['time_interval', 'lookahead']
+    EXPECTED_CREATE_DETAILS = Dataset.EXPECTED_CREATE_DETAILS + ['time_interval', 'lookahead']
+
     # Constructor
-    def __init__(self, name):
+    def __init__(self, dataset_id, author, details=None):
 
-        # Append to expected details before superclass constructor
-        self.EXPECTED_DETAILS = self.EXPECTED_DETAILS + ['time_interval']
+        # Superclass constructor loads specified details
+        super().__init__(dataset_id, author, details)
 
-        # Define new variables before constructor
-        self.time_interval = None
-
-        # Superclass constructor
-        super().__init__(name)
+        # Define dataset directory
+        self.DATASET_DIR = 'Datasets/Datasets/' + dataset_id + '/'
 
         # Create logger instance
-        self.LOGGER = Logger("TimeSeriesDataset-" + str(name))
-
-        # Set the type of dataset
-        self.type = "TimeSeriesDataset"
+        self.LOGGER = Logger("TimeSeriesDataset-" + str(dataset_id))
 
     #
     # Fetch and generate the dataset from MongoDB server
@@ -63,38 +61,22 @@ class TimeSeriesDataset(Dataset):
     #             }
     #       description: <string> (optional)
     #
-    def generateDataset(self,
-                        name,
-                        author,
-                        variables,
-                        time_interval,
-                        time_range,
-                        lookahead,
-                        step_size,
-                        sets=None,
-                        description=""):
-
-        # Make sure the folder does not exist
-        if os.path.exists(self.DATASET_DIR):
-            self.LOGGER.log("Dataset already exists!", self.name)
-            return False
-
-        self.LOGGER.log("Starting time-series dataset creation...")
-
-        generate_start_time = time.time()
-
-        if not sets:
-            sets = {
-                'training': 80,
-                'testing': 15,
-                'validation': 5,
-                'holdout': 0,
-            }
-
-        # Generate directories
-        self.generateDirectories(sets)
+    async def generateDataset(self,
+                              dataset_id,
+                              author,
+                              name,
+                              variables,
+                              time_interval,
+                              time_range,
+                              lookahead,
+                              step_size,
+                              sets,
+                              description=""):
 
         # try:
+
+        # Define start time
+        generate_start_time = time.time()
 
         # Calculate intervals for each set
         # Define input length as difference time range and lookahead overlap
@@ -141,10 +123,10 @@ class TimeSeriesDataset(Dataset):
                 for time_iterator in tqdm(range(int(set_start_time), int(set_end_time), int(step_size * 60))):
 
                     # Fetch a sample for specified interval
-                    sample = self.getDataForInterval(time_iterator,
-                                                     time_iterator + ((time_range + lookahead) * 60),
-                                                     lookahead,
-                                                     input_length)
+                    sample = await self.getDataForInterval(time_iterator,
+                                                           time_iterator + ((time_range + lookahead) * 60),
+                                                           lookahead,
+                                                           input_length)
 
                     # Make sure sample is valid
                     if sample:
@@ -205,30 +187,22 @@ class TimeSeriesDataset(Dataset):
         # Calculate total num of samples
         total_samples = train_samples + validation_samples + test_samples + holdout_samples
 
-        # Set all fields for dataset info summary
-        self.name = name
-        self.description = description
-        self.author = author
-        self.date = datetime.datetime.now().strftime("%B %d %Y at %H:%M:%S")
-        self.time_interval = time_interval
-        self.size = input_length * 8 * total_samples
-        self.variables = variables
-        self.sets = sets
-        self.input_length = input_length
-        self.total_samples = total_samples
-
-        # Open details file to write (create mode)
-        with open(self.DETAILS_FILE, 'w+') as details_file:
-
-            print(self.summary())
-            print(self.time_interval)
-
-            # Get details summary
-            details = self.summary()
-
-            # Write details file and close it
-            details_file.write(json.dumps(details))
-            details_file.close()
+        # Update all fields for dataset info summary
+        self.dataset.update({
+            'dataset_id': dataset_id,
+            'name': name,
+            'author': author,
+            'description': description,
+            'date': datetime.datetime.now().strftime("%B %d %Y at %H:%M:%S"),
+            'size': input_length * 8 * total_samples,
+            'variables': variables,
+            'sets': sets,
+            'input_length': input_length,
+            'total_samples': total_samples,
+            'time_range': time_range,
+            'time_interval': time_interval,
+            'lookahead': lookahead,
+        })
 
         # Calculate generation time
         time_elapsed = time.time() - generate_start_time
@@ -238,7 +212,8 @@ class TimeSeriesDataset(Dataset):
 
         # Log generation success
         self.LOGGER.log("---------------------------------------------------------------------")
-        self.LOGGER.log("---------- \"{0}\" dataset has been successfully generated! ----------".format(self.datasetID))
+        self.LOGGER.log(
+            "---------- \"{0}\" dataset has been successfully generated! ----------".format(self.dataset_id))
         self.LOGGER.log(
             "------------------------ Time Elapsed: {0:02d}:{1:02d}:{2:02d} ------------------------".format(hours,
                                                                                                              minutes,
@@ -258,6 +233,8 @@ class TimeSeriesDataset(Dataset):
             "---------------------------------------- Input Length: {0} -----------------".format(input_length))
         self.LOGGER.log("---------------------------------------------------------------------")
 
+        return True
+
     # except Exception as e:
     #     # Log the error
     #     self.LOGGER.logError(e)
@@ -266,22 +243,9 @@ class TimeSeriesDataset(Dataset):
     #     os.rmdir(self.DATASET_DIR)
 
     #
-    #   Override summary method
-    #
-    def summary(self):
-
-        # Call superclass summary
-        summary = super().summary()
-
-        # Add unique fields
-        summary['time_interval'] = self.time_interval
-
-        return summary
-
-    #
     # Gets data for a specified time interval from data source
     #
-    def getDataForInterval(self, sample_start_time, sample_end_time, lookahead, input_length):
+    async def getDataForInterval(self, sample_start_time, sample_end_time, lookahead, input_length):
         pass
 
     def normalize_data(self, x, y):

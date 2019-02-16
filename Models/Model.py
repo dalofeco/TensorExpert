@@ -19,10 +19,10 @@ class Model:
     #
     # Constructor function
     #
-    def __init__(self, modelID, author):
+    def __init__(self, model_id, author):
 
         # Save class variables
-        self.modelID = modelID
+        self.model_id = model_id
         self.author = author
 
         # Initialize model var to none
@@ -48,6 +48,6 @@ class Model:
     #       shape: shape of input tensor
     #
     @abc.abstractmethod
-    def generateModel(self, layers, variables, input_length, output_length):
+    def generateModel(self):
         pass
 

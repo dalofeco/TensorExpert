@@ -30,8 +30,11 @@ class Dataset:
 
     # Define expected details for datasets (extend these if adding variables)
     EXPECTED_DETAILS = [
-        "name", "author", "description", "date", "size",
+        "dataset_id", "name", "author", "description", "date", "size",
         "variables", "sets", "input_length", "total_samples", "type",
+    ]
+    EXPECTED_CREATE_DETAILS = [
+        "name", "dataset_id", "author", "description", "variables", "type",
     ]
 
     # Constructor function defines database helper for
@@ -40,93 +43,70 @@ class Dataset:
     #   Parameters:
     #       id: <string> - dataset id to use (in Datasets folder)
     #
-    def __init__(self, datasetID):
+    def __init__(self, dataset_id, author, details=None):
 
         # Define a logger
         self.LOGGER = Logger("Dataset")
 
-        # Save dataset id
-        self.datasetID = datasetID
+        # Save dataset id and author
+        self.dataset_id = dataset_id
+        self.author = author
+        self.dataset = {}
 
-        # Define datasets base path
-        self.DATASET_DIR = "Datasets/Datasets/" + self.datasetID + "/"
-        self.DETAILS_FILE = self.DATASET_DIR + "info.json"
+        # Make sure details are supplied
+        if details:
 
-        # Load details if dataset exists
-        if os.path.exists(self.DATASET_DIR) and self.loadDetails():
-            pass
+            # Fill dataset dict with expected details or None if not present
+            for key in self.EXPECTED_DETAILS:
+                if key in details:
+                    self.dataset[key] = details[key]
+                else:
+                    self.dataset[key] = None
 
-        # Details not loaded, initialize to default empty values
+        # No details supplied
         else:
-            self.name = None
-            self.author = None
-            self.description = None
-            self.date = None
-            self.size = None
-            self.variables = None
-            self.sets = None
-            self.input_length = None
-            self.total_samples = None
-            self.type = None
+
+            # Create empty values for defined keys
+            for key in self.EXPECTED_DETAILS:
+                self.dataset[key] = None
 
     #
     # Gets the summary of dataset details
     #
     def summary(self):
-        return {
-            'id': self.datasetID,
-            'name': self.name,
-            'author': self.author,
-            'description': self.description,
-            'date': self.date,
-            'size': self.size,
-            'variables': self.variables,
-            'sets': self.sets,
-            'input_length': self.input_length,
-            'total_samples': self.total_samples,
-            'type': self.type,
-        }
+        summary = {}
+        for key in self.EXPECTED_DETAILS:
+            summary[key] = self.dataset[key]
 
-    #
-    # Loads details from details file (info.json)
-    #
-    #   Parameters:
-    #       id: <string> - dataset id to use (in Datasets folder)
-    #
-    def loadDetails(self):
+        return summary
 
-        if not os.path.isfile(self.DETAILS_FILE):
-            self.LOGGER.logError("Could not access details file for dataset <{}>".format(self.datasetID))
-            return False
-
-        with open(self.DETAILS_FILE) as detailsFile:
-
-            # Parse json into dict
-            details = json.load(detailsFile)
-            detailsFile.close()
-
-            if not Safe.keysInDict(details, self.EXPECTED_DETAILS):
-                raise Exception("Insufficient details specified for dataset {}!".format(self.datasetID))
-
-            # Do for expected details
-            for key in self.EXPECTED_DETAILS:
-                self[key] = details[key]
-
-        return True
+        # return {
+        #     'dataset_id': self.dataset['datasetID'],
+        #     'name': self.dataset['name'],
+        #     'author': self.dataset['author'],
+        #     'description': self.dataset['description'],
+        #     'date': self.dataset['date'],
+        #     'size': self.dataset['size'],
+        #     'variables': self.dataset['variables'],
+        #     'sets': self.dataset['sets'],
+        #     'input_length': self.dataset['input_length'],
+        #     'total_samples': self.dataset['total_samples'],
+        #     'type': self.dataset['type'],
+        # }
 
     #
     # Loads the dataset as tf.data input pipeline
     #
-    def loadDataset(self, batch_size=16, prefetch=32, shuffle=True):
+    def loadDataset(self, dataset_dir, batch_size=16, prefetch=32, shuffle=True):
 
         # Define empty dict
         datasets = {}
 
         # Check out all sets
-        for setName in self.sets:
+        for setName in self.dataset['sets']:
 
             # Load record paths from numpy file
-            records = np.load(self.DATASET_DIR + "{}.npy".format(setName))
+            records = np.load(dataset_dir + "{}.npy".format(setName))
 
             # Define the dataset using data generator function
             dataset = tf.data.TFRecordDataset(records)
@@ -154,23 +134,6 @@ class Dataset:
 
         return datasets
 
-    #
-    # Tries to generate dataset directories
-    #
-    def generateDirectories(self, sets):
-        try:
-            # Create base dataset dir
-            os.mkdir(self.DATASET_DIR)
-
-            # Create a dir for each dataset
-            for setName in sets:
-                # Make sure not 0 split
-                if sets[setName] != 0:
-                    os.mkdir(self.DATASET_DIR + setName)
-
-        except OSError as e:
-            self.LOGGER.log("Could not create dataset directories!")
-            raise e
 
     # Parsing record function for datasets
     @abc.abstractmethod

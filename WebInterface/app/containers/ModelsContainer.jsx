@@ -1,5 +1,4 @@
 import React, {Component} from 'react';
-import Footer from '../components/Footer';
 import {connect} from 'react-redux'
 import PropTypes from 'prop-types'
 import {
@@ -25,7 +24,6 @@ import ModelEditor from "../containers/ModelEditor";
 import SimpleNavbar from "../components/SimpleNavbar";
 import CardsView from "../components/CardsView";
 import ModelCard from "../components/ModelCard";
-import ModelDetails from "../components/ModelDetails";
 import Loading from "../components/Loading";
 
 
@@ -103,6 +101,7 @@ class ModelsContainer extends Component {
         // Get dispatch delete thunk action
         const {dispatchDeleteModels, dispatchRefreshModels, dispatchError} = this.props;
         dispatchDeleteModels(this.state.selection)
+
         // Dispatch refresh datasets action
             .then(() => dispatchRefreshModels())
             .catch((msg) => dispatchError(msg))
@@ -160,7 +159,7 @@ class ModelsContainer extends Component {
                                   }}
                     />
                     <div style={{marginTop: '4em'}}>
-                        <ModelEditor />
+                        <ModelEditor create/>
                     </div>
                 </div>
 

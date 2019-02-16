@@ -38,6 +38,13 @@ export const ModelActionTypes = {
     MODEL_CARDS_MODE: 'MODEL_CARDS_MODE',
     MODEL_CREATE: 'MODEL_CREATE',
     MODEL_DELETE: 'MODEL_DELETE',
+    MODEL_UPDATE: 'MODEL_UPDATE',
+};
+
+// Actions for trainers
+export const TrainerActionTypes = {
+    TRAINERS_REFRESH: 'TRAINERS_REFRESH',
+    TRAINERS_LOADING: 'TRAINERS_LOADING',
 };
 
 // Actions for UI state
