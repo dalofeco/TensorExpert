@@ -123,6 +123,28 @@ class TrainerHandler(AuthenticatedRequestHandler):
                     else:
                         self.sendError("Unable to delete trainer for specified id!")
 
+            # Create trainer option
+            elif self.request.uri == "/data/trainers/train":
+
+                # Parse the incoming data
+                details = json.loads(self.request.body.decode("utf-8"))
+
+                # Make sure details supplied
+                if not details:
+                    self.sendError("Could not get train request details!")
+                    return
+
+                # Create trainer with specified details
+                if self.trainerManager.train(details['trainer_id']):
+
+                    # If successful, send success
+                    self.sendSuccess()
+
+                # If not send error msg
+                else:
+                    self.sendError("Could not start training!")
+                    return
+
             # Request not recognized
             else:
                 self.LOGGER.log("404: {}".format(self.request.uri))
@@ -164,6 +186,9 @@ class TrainerWebSocketHandler(WebSocketHandler):
             self.close(code=403, reason="Not authenticated.")
             return
 
+    #
+    # On websocket message received
+    #
     async def on_message(self, message):
 
         # Make sure message is specified
@@ -248,10 +273,6 @@ class TrainerWebSocketHandler(WebSocketHandler):
             if username:
                 authenticated = username
 
-        # Clear cookies if they failed to authenticate
-        if not authenticated:
-            self.clear_cookie("auth-token")
-            self.clear_cookie("client-id")
 
         return authenticated
 

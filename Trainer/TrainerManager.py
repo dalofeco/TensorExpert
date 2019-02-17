@@ -8,6 +8,7 @@ Trainer instances.
 February 2019
 
 '''
+import asyncio
 
 from Trainer.SequentialModelTrainer import SequentialModelTrainer
 from utils.Logger import Logger
@@ -188,13 +189,20 @@ class TrainerManager:
         return success
 
     #
+    # Start training a specific model
     #
-    #
-    async def train(self, trainer_id):
+    def train(self, trainer_id):
 
-        # If trainer id present
+        # Assume no success
+        success = False
+
+        # If trainer id present and not already training
         if trainer_id in self.trainers:
-            await self.trainers[trainer_id].train()
+            if not self.trainers[trainer_id].training:
+                asyncio.ensure_future(self.trainers[trainer_id].train())
+                success = True
+
+        return success
 
     #
     # Subscribe a websocket connection to serve progress
@@ -211,7 +219,7 @@ class TrainerManager:
             trainer.socket = socket
 
             # Write out previous logged content
-            socket.write_message(trainer.getLogs())
+            socket.write_message({'message': trainer.getLogs()})
 
     #
     # Unsubscribe trainer from socket

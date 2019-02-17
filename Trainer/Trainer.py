@@ -1,23 +1,19 @@
 '''
+
 Trainer.py by Dalofeco
 
-The Trainer class provides the capability of training an LSTM model using
-TensorFlow and the data collected by Agents.
+The Trainer class provides the base class for generating Trainers capable of
+training models using datasets generated through TensorExpert.
 
-March 2018
+February 2019
+
 '''
 
-import matplotlib.pyplot as plt
-import tensorflow as tf
 import numpy as np
-import time
 import asyncio
 
 from utils import Safe
 from utils.Logger import Logger
-from Datasets.Dataset import Dataset
-from Models.SequentialModel import SequentialModel
-from Datasets.TimeSeriesDataset import TimeSeriesDataset
 
 
 #
@@ -38,6 +34,7 @@ class Trainer:
         # Save name
         self.trainer_id = trainer_id
         self.details = {}
+        self.training = False
 
         # Make sure details are supplied
         if details:
@@ -64,7 +61,7 @@ class Trainer:
     def log(self, message):
 
         # Add log message to local list
-        self.logMessages.append(str(message) + '\n')
+        self.logMessages.append(str(message))
 
         # Ff socket specified, send message through it
         if self.socket:
@@ -78,12 +75,12 @@ class Trainer:
     #
     def getLogs(self):
 
-        logs = ""
+        # logs = ""
+        #
+        # for line in self.logMessages:
+        #     logs += line
 
-        for line in self.logMessages:
-            logs += line
-
-        return logs
+        return self.logMessages
 
     #
     # Export details into dict for saving
@@ -147,4 +144,4 @@ class Trainer:
         metrics['loss_efficiency'] = (np.mean(loss_efficiency)*(-1))
         
         return metrics
-    
+

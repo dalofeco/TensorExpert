@@ -29,18 +29,19 @@ export const TrainerCreateModeAction = () => {
     };
 };
 
-export const TrainerTrainModeAction = () => {
+export const TrainerTrainModeAction = (trainer_id) => {
     return {
         type: TrainerActionTypes.TRAINER_TRAIN_MODE,
         mode: TrainersContainerModes.TRAIN_MODE,
+        targetID: trainer_id,
     };
 };
 
-export const TrainerInspectModeAction = (dataset_id) => {
+export const TrainerInspectModeAction = (trainer_id) => {
     return {
         type: TrainerActionTypes.TRAINER_INSPECT_MODE,
         mode: TrainersContainerModes.INSPECT_MODE,
-        targetID: dataset_id,
+        targetID: trainer_id,
     };
 };
 
@@ -48,6 +49,12 @@ export const TrainerCardsModeAction = () => {
     return {
         type: TrainerActionTypes.TRAINER_CARDS_MODE,
         mode: TrainersContainerModes.CARDS_MODE,
+    };
+};
+
+export const TrainerStartAction = () => {
+    return {
+        type: TrainerActionTypes.TRAINER_START,
     };
 };
 
@@ -172,6 +179,65 @@ export const DeleteTrainers = (trainers) => {
 
                 // Dataset created action
                 dispatch(TrainersDeleteAction());
+
+                // Resolve promise
+                resolve();
+
+                // If error reject it
+            } else if (error) throw Error(error);
+
+            // Catch errors by rejecting promise and stopping loading
+        }).catch((msg) => {
+            dispatch(TrainersLoadingAction(false));
+            reject(msg);
+        });
+    });
+};
+
+// Delete datasets 'thunk' action
+export const StartTrainer = (trainer_id) => {
+    return (dispatch) => new Promise((resolve, reject) => {
+
+        // Show loading animation
+        dispatch(TrainersLoadingAction(true));
+
+        const jsonMsg = {trainer_id: trainer_id};
+
+        // Define request options
+        const url = "/data/trainers/train";
+        const options = {
+            method: "POST",
+            body: JSON.stringify(jsonMsg),
+            credentials: 'same-origin',
+            mode: 'same-origin',
+            referrer: "no-referrer",
+            redirect: "follow",
+            headers: {
+                "Content-Type": "application/json"
+            },
+        };
+
+        // Fetch url and handle response
+        fetch(url, options).then((response) => {
+
+            // If error in response, throw with msg for handler
+            if (!response.ok) throw Error(response.statusText);
+
+            return response.json();
+
+
+            // Parse the response and redirect if needed
+        }).then((response) => {
+
+            // Parse JSON response into expected values
+            const {success} = response;
+            const {error} = response;
+
+            // If successful
+            if (success) {
+
+                // Dataset created action
+                dispatch(TrainerStartAction());
 
                 // Resolve promise
                 resolve();

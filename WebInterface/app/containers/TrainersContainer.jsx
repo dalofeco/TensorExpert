@@ -25,8 +25,9 @@ import {
     TrainerCardsModeAction,
     TrainerCreateModeAction,
     TrainerInspectModeAction,
-    RefreshTrainers
+    RefreshTrainers, StartTrainer, TrainerTrainModeAction
 } from "../actions/TrainerActions";
+import TrainerWindow from "../components/TrainerWindow";
 
 
 
@@ -58,11 +59,11 @@ class TrainersContainer extends Component {
     // Card has been clicked for trainer_id
     onCardClicked = (trainer_id) => {
 
-        const {trainers, dispatchInspectMode, dispatchError} = this.props;
+        const {trainers, dispatchTrainMode, dispatchError} = this.props;
 
         // If trainer for id is specified, enter to inspect mode for specified id
         if (trainer_id && trainers && trainers[trainer_id]) {
-            this.changeMode(dispatchInspectMode, trainer_id)
+            this.changeMode(dispatchTrainMode, trainer_id)
         } else {
             dispatchError("Could not find specified id in local store.")
         }
@@ -144,6 +145,18 @@ class TrainersContainer extends Component {
     };
 
     //
+    // Start trainer function listener
+    //
+    startTrainer = (trainer_id) => {
+
+        // Get dispatch startTrainer thunk action
+        const { dispatchStartTrainer, dispatchError } = this.props;
+        dispatchStartTrainer(trainer_id)
+            // Catch errors and dispatch handler
+            .catch((msg) => dispatchError(msg));
+    };
+
+    //
     // Render trainer content
     //
     render = () => {
@@ -210,7 +223,7 @@ class TrainersContainer extends Component {
         // CREATE MODE
         } else if (mode === TrainersContainerModes.CREATE_MODE) {
 
-            const { datasets, models, dispatchCardsMode, dispatchError } = this.props;
+            const {datasets, models, dispatchCardsMode, dispatchError} = this.props;
 
             return (
                 <div>
@@ -236,6 +249,42 @@ class TrainersContainer extends Component {
                 </div>
             )
 
+            // TRAIN MODE
+        } else if (mode === TrainersContainerModes.TRAIN_MODE) {
+
+            // Get target id and make sure it's provided
+            const { trainers, targetID } = this.props;
+            if (targetID && trainers[targetID]) {
+
+                const { models, datasets, dispatchError, dispatchCardsMode } = this.props;
+                const trainer = trainers[targetID];
+
+                return (
+                    <div>
+                        <SimpleNavbar inverted={false}
+                                      title={trainers[targetID].name}
+                                      mainAction={() => this.changeMode(dispatchCardsMode)}
+                                      mainCaption="Back to Cards Mode"
+                                      altCaption="Settings"
+                                      altAction={() => {
+                                          console.log("altAction: trainMode")
+                                      }}
+                        />
+                        <Container id="MainAppContainer">
+                            <TrainerWindow
+                                title="Training"
+                                loading={loading}
+                                trainer={trainer}
+                                dataset={datasets[trainer.dataset_id]}
+                                model={models[trainer.model_id]}
+                                startTrainer={this.startTrainer}
+                                onError={dispatchError}
+                            />
+                        </Container>
+                    </div>
+                );
+
+            } else throw Error("Whoops! Train mode for no selected dataset!")
         } else throw Error("Unrecognized mode for TrainersContainer")
     }
 }
@@ -267,6 +316,7 @@ const mapStateToProps = state => {
 
 // Maps the dispatcher wrapper methods to properties
 const mapDispatchToProps = {
+    dispatchStartTrainer: StartTrainer,
     dispatchCreateTrainer: CreateTrainer,
     dispatchDeleteTrainers: DeleteTrainers,
     dispatchRefreshTrainers: RefreshTrainers,
@@ -274,6 +324,7 @@ const mapDispatchToProps = {
     dispatchRefreshDatasets: RefreshDatasets,
     dispatchCreateMode: TrainerCreateModeAction,
     dispatchInspectMode: TrainerInspectModeAction,
+    dispatchTrainMode: TrainerTrainModeAction,
     dispatchCardsMode: TrainerCardsModeAction,
     dispatchError: DisplayErrorAction,
 };

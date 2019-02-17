@@ -141,6 +141,7 @@ class CryptoExpertServer:
                     (r'/data/trainers',                 TrainerHandler, dict(TrainerManager=self.trainerManager)),
                     (r'/data/trainers/create',          TrainerHandler, dict(TrainerManager=self.trainerManager)),
                     (r'/data/trainers/delete',          TrainerHandler, dict(TrainerManager=self.trainerManager)),
+                    (r'/data/trainers/train',           TrainerHandler, dict(TrainerManager=self.trainerManager)),
                     (r'/trainers/train/status',         TrainerWebSocketHandler, dict(TrainerManager=self.trainerManager)),
 
                     # Agent endpoint

@@ -52,10 +52,15 @@ class SequentialModelTrainer(Trainer):
     #
     def train(self, epochs=50):
 
+        # Define training started
+        self.training = True
+
         # Performance metrics
         self.startTime = time.time()
         self.log("---------------------------------------------------------")
-        self.log("-- Starting DNN Training - {0} Epochs - {1} Dataset --".format(epochs, self.name))
+        self.log("-- Starting {0} Training - {1} Epochs - {2} Dataset --".format(self.details['name'],
+                                                                                 epochs,
+                                                                                 self.dataset.dataset['name']))
         self.log("---------------------------------------------------------")
 
         # Define tensorflow session
@@ -208,6 +213,8 @@ class SequentialModelTrainer(Trainer):
 
             # Generate plots from history
             self.plotHistory(history)
+
+        self.training = False
 
     #
     # Plots the training history object into matplotlib graphs

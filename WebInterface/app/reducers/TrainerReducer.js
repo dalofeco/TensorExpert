@@ -42,6 +42,13 @@ const TrainerReducer = (state = TrainerState(), action) => {
                 loading: false,
             };
 
+        // Action after starting trainer
+        case TrainerActionTypes.TRAINER_START:
+            return {
+                ...state,
+                loading: false,
+            };
+
         // Action after deleting models
         case TrainerActionTypes.TRAINERS_DELETE:
             return {

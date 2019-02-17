@@ -52,6 +52,7 @@ export const TrainerActionTypes = {
     TRAINER_TRAIN_MODE: 'TRAINER_TRAIN_MODE',
     TRAINER_CREATE: 'TRAINER_CREATE',
     TRAINER_UPDATE: 'TRAINER_UPDATE',
+    TRAINER_START: 'TRAINER_START',
 };
 
 // Actions for UI state
