@@ -187,4 +187,43 @@ class TrainerManager:
 
         return success
 
+    #
+    #
+    #
+    async def train(self, trainer_id):
+
+        # If trainer id present
+        if trainer_id in self.trainers:
+            await self.trainers[trainer_id].train()
+
+    #
+    # Subscribe a websocket connection to serve progress
+    #
+    def subscribe(self, trainer_id, socket):
+
+        # If trainer_id in trainers
+        if trainer_id in self.trainers:
+
+            # Get trainer from trainers store
+            trainer = self.trainers[trainer_id]
+
+            # Add socket parameter to trainer to subscribe writes
+            trainer.socket = socket
+
+            # Write out previous logged content
+            socket.write_message(trainer.getLogs())
+
+    #
+    # Unsubscribe trainer from socket
+    #
+    def unsubscribe(self, trainer_id):
+
+        # If trainer_id in trainers
+        if trainer_id in self.trainers:
+
+            # Set socket property to None
+            self.trainers[trainer_id].socket = None
+
+
+
 

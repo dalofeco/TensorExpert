@@ -1,8 +1,11 @@
+from Authenticator.Authenticator import Authenticator
 from Trainer import SequentialModelTrainer
 from WebInterface.CryptoExpertServer.AuthenticatedRequestHandler import AuthenticatedRequestHandler
 from Trainer.TrainerManager import TrainerManager
-from utils import Safe
+from tornado.websocket import WebSocketHandler
+import tornado
 from utils.Logger import Logger
+from utils import Safe
 import json
 
 
@@ -130,5 +133,126 @@ class TrainerHandler(AuthenticatedRequestHandler):
             return
 
 
+class TrainerWebSocketHandler(WebSocketHandler):
+
+    # Define subscription
+    subscription = None
+    username = None
+
+    # Initialize socket handler
+    def initialize(self, **kwargs):
+        self.trainerManager = kwargs['TrainerManager']
+        self.trainerManager.loadTrainers()
+        self.authenticator = Authenticator()
+
+    def check_origin(self, origin):
+        return True
+
+    #
+    # On websocket open
+    #
+    async def open(self, *args, **kwargs):
+
+        # Authenticate via token
+        self.username = await self.authenticateToken()
+
+        Logger.logStatic("Opened WebSocket connection with {}.".format(self.username),
+                         "TrainerWebSocketHandler")
+
+        # Close if not authenticated
+        if not self.username:
+            self.close(code=403, reason="Not authenticated.")
+            return
+
+    async def on_message(self, message):
+
+        # Make sure message is specified
+        if message and self.username:
+
+            # log msg
+            Logger.logStatic("Received WebSocket subscribe message: {}.".format(message),
+                             "TrainerWebSocketHandler")
+
+            # Rename message
+            trainer_id = message
+
+            # Message must be client id for subscription
+            if trainer_id in self.trainerManager.trainers:
+
+                # Check if in subscriptions already to unsubscribe first
+                if trainer_id == self.subscription:
+                    self.trainerManager.unsubscribe(trainer_id)
+
+                # Subscribe websocket connection to trainer
+                self.trainerManager.subscribe(trainer_id, self)
+                self.subscription = trainer_id
+
+                # Log subscription success
+                Logger.logStatic("User [{}] subscribed to [{}].".format(self.username, trainer_id),
+                                 "TrainerWebSocketHandler")
+
+            # Trainer id not found, close socket connection
+            else:
+                self.close(code=400, reason="Trainer ID not found.")
+                print(self.trainerManager.trainers)
+        else:
+            raise Exception("Message not defined!")
+
+    def on_close(self):
+        Logger.logStatic("Closed socket connection | Code ({}) - Reason: \"{}\""
+                         .format(self.close_code, self.close_reason), "TrainerHandler")
+
+        # Unsubscribe
+        self.trainerManager.unsubscribe(self.subscription)
+
+        # Log unsubscription message
+        Logger.logStatic("User [{}] unsubscribed from [{}].".format(self.username, self.subscription),
+                         "TrainerWebSocketHandler")
+
+        # Clear subscription
+        self.subscription = None
+
+    #
+    # Authenticate a user using the defined authenticator and
+    # the token in the clients' cookies.
+    #
+    # RETURNS:
+    #   authenticated: <string> - username of authenticated user account
+    #
+    async def authenticateToken(self):
+
+        # Initialize authenticated to False
+        authenticated = False
+
+        # Get the cookies with tornado's xhtml escaping
+        cookieToken = self.get_secure_cookie("auth-token")
+        cookieClientID = self.get_secure_cookie("client-id")
+
+        # Make sure cookies were set
+        if cookieToken and cookieClientID:
+
+            # Get cookie token and client id
+            cookieToken = tornado.escape.xhtml_escape(cookieToken)
+            cookieClientID = tornado.escape.xhtml_escape(cookieClientID)
+
+            # Decode byte strings if necessary
+            if type(cookieToken) == bytes:
+                cookieToken = cookieToken.decode()
+            if type(cookieClientID) == bytes:
+                cookieClientID = cookieClientID.decode()
+
+            # Authenticate user with token
+            username = await self.authenticator.authenticateToken(cookieToken, cookieClientID)
+
+            # Make sure username is returned to validate authentication
+            if username:
+                authenticated = username
+
+        # Clear cookies if they failed to authenticate
+        if not authenticated:
+            self.clear_cookie("auth-token")
+            self.clear_cookie("client-id")
+
+        return authenticated
 
 

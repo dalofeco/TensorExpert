@@ -23,6 +23,7 @@ from WebInterface.CryptoExpertServer.DatasetHandler import DatasetHandler
 from WebInterface.CryptoExpertServer.LoginHandler import LoginHandler
 from WebInterface.CryptoExpertServer.ModelHandler import ModelHandler
 from WebInterface.CryptoExpertServer.TrainerHandler import TrainerHandler
+from WebInterface.CryptoExpertServer.TrainerHandler import TrainerWebSocketHandler
 
 from Accounts.AccountManager import AccountManager
 from Datasets.DatasetManager import DatasetManager
@@ -140,6 +141,7 @@ class CryptoExpertServer:
                     (r'/data/trainers',                 TrainerHandler, dict(TrainerManager=self.trainerManager)),
                     (r'/data/trainers/create',          TrainerHandler, dict(TrainerManager=self.trainerManager)),
                     (r'/data/trainers/delete',          TrainerHandler, dict(TrainerManager=self.trainerManager)),
+                    (r'/trainers/train/status',         TrainerWebSocketHandler, dict(TrainerManager=self.trainerManager)),
 
                     # Agent endpoint
                     (r'/agents/status', AgentHandler),

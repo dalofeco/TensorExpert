@@ -54,9 +54,9 @@ class SequentialModelTrainer(Trainer):
 
         # Performance metrics
         self.startTime = time.time()
-        self.LOGGER.log("---------------------------------------------------------")
-        self.LOGGER.log("-- Starting DNN Training - {0} Epochs - {1} Dataset --".format(epochs, self.name))
-        self.LOGGER.log("---------------------------------------------------------")
+        self.log("---------------------------------------------------------")
+        self.log("-- Starting DNN Training - {0} Epochs - {1} Dataset --".format(epochs, self.name))
+        self.log("---------------------------------------------------------")
 
         # Define tensorflow session
         with tf.Session() as sess:
@@ -140,14 +140,14 @@ class SequentialModelTrainer(Trainer):
                     history['training']['mae'].append(metrics.history['mean_absolute_error'][0])
 
                     # Log epoch progress
-                    self.LOGGER.log("Epoch {0:02d}: - Loss: {1:.5f} - MAE: {2:.5f} - Acc: {3:.5f} - Sample Count: {4}"
+                    self.log("Epoch {0:02d}: - Loss: {1:.5f} - MAE: {2:.5f} - Acc: {3:.5f} - Sample Count: {4}"
                                     .format(i, history['training']['loss'][i],
                                             history['training']['mae'][i] * 20000,
                                             history['training']['acc'][i],
                                             count)
                                     )
             else:
-                self.LOGGER.log("No TRAIN set specified!")
+                self.log("No TRAIN set specified!")
 
             #
             #############
@@ -180,7 +180,7 @@ class SequentialModelTrainer(Trainer):
                     history['testing']['mae'].append(metrics[3])
 
             else:
-                self.LOGGER.log("No TEST set specified!")
+                self.log("No TEST set specified!")
 
             #
             ###################
@@ -190,7 +190,7 @@ class SequentialModelTrainer(Trainer):
             if validation_key:
                 pass
             else:
-                self.LOGGER.log("No VALIDATION/DEV set specified!")
+                self.log("No VALIDATION/DEV set specified!")
 
             #
             ################
@@ -200,7 +200,7 @@ class SequentialModelTrainer(Trainer):
             if holdout_key:
                 pass
             else:
-                self.LOGGER.log("No HOLDOUT set specified!")
+                self.log("No HOLDOUT set specified!")
 
             #
             # Print metrics summary from history
@@ -285,19 +285,19 @@ class SequentialModelTrainer(Trainer):
         seconds = int(elapsedTime - (hours * 3600) - (minutes * 60))
 
         # And log them
-        self.LOGGER.log("-----------------------------------------------")
-        self.LOGGER.log("------------ DNN Training Results ------------ ")
-        self.LOGGER.log("-----------------------------------------------")
-        self.LOGGER.log(
+        self.log("-----------------------------------------------")
+        self.log("------------ DNN Training Results ------------ ")
+        self.log("-----------------------------------------------")
+        self.log(
             "-------- Time Elapsed {0:02d}:{1:02d}:{2:02d} (h/m/s) --------".format(hours, minutes, seconds))
-        self.LOGGER.log("-----------------------------------------------")
-        self.LOGGER.log("-- Train Average Accuracy    : {:.3f}%".format(metrics['train_accuracy'] * 100))
-        self.LOGGER.log("-- Train Avg Acc Efficiency  : {:.3f}%".format(metrics['accuracy_efficiency'] * 100))
-        self.LOGGER.log("-- Train Avg Loss (MSE)      : {:.2f}".format(metrics['train_loss']))
-        self.LOGGER.log("-- Train Avg Loss (MAE)      : {:.2f}%".format(metrics['train_mae'] * 20000))
-        self.LOGGER.log("-- Train Avg Loss Efficiency : {:.3f}%".format(metrics['loss_efficiency'] * 100))
-        self.LOGGER.log("-- Testing Avg Loss (MSE)    : {:.2f}".format(metrics['test_loss']))
-        self.LOGGER.log("-----------------------------------------------")
+        self.log("-----------------------------------------------")
+        self.log("-- Train Average Accuracy    : {:.3f}%".format(metrics['train_accuracy'] * 100))
+        self.log("-- Train Avg Acc Efficiency  : {:.3f}%".format(metrics['accuracy_efficiency'] * 100))
+        self.log("-- Train Avg Loss (MSE)      : {:.2f}".format(metrics['train_loss']))
+        self.log("-- Train Avg Loss (MAE)      : {:.2f}%".format(metrics['train_mae'] * 20000))
+        self.log("-- Train Avg Loss Efficiency : {:.3f}%".format(metrics['loss_efficiency'] * 100))
+        self.log("-- Testing Avg Loss (MSE)    : {:.2f}".format(metrics['test_loss']))
+        self.log("-----------------------------------------------")
 
         return
 
