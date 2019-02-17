@@ -11,14 +11,11 @@ class TrainerContainer extends Component {
 
     state = {};
 
-
     // Run on component mounting
     componentDidMount = () => {
         const { dispatchRefreshTrainers } = this.props;
         dispatchRefreshTrainers();
     };
-
-
 
     //
     // Render trainer content
@@ -40,9 +37,9 @@ class TrainerContainer extends Component {
 
             </div>
         )
-
     }
 }
+
 
 // Define property types
 TrainerContainer.propTypes = {

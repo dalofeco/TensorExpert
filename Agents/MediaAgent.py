@@ -18,6 +18,7 @@ import asyncio
 import re
 import datetime
 import feedparser
+from tornado import httpclient
 
 # ----------------------------------------- #
 #           MediaAgent Base Class           #
@@ -121,12 +122,22 @@ class RSSMediaAgent(MediaAgent):
 
         # Run while active is set
         while self.active:
-            
+
+            httpClient = httpclient.AsyncHTTPClient()
+
             # Catch feed parsing exceptions
             try:
+
+                # Fetch rss feed
+                response = await httpClient.fetch(self.feed_url)
+
+                # Make sure response is valid
+                if not (response.code == 200 and response.body):
+                    self.LOGGER.logError("Invalid response received from RSS feed")
+                    raise Exception("Invalid response received from RSS feed")
                 
                 # Parse RSS feed
-                feed = feedparser.parse(self.feed_url)
+                feed = feedparser.parse(response.body)
 
                 # Get number of feed entries - 1
                 i = len(feed.entries) - 1

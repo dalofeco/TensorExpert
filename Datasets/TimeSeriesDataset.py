@@ -62,16 +62,15 @@ class TimeSeriesDataset(Dataset):
     #       description: <string> (optional)
     #
     async def generateDataset(self,
-                              dataset_id,
-                              author,
                               name,
+                              author,
                               variables,
+                              description,
                               time_interval,
                               time_range,
                               lookahead,
                               step_size,
-                              sets,
-                              description=""):
+                              sets=None):
 
         # try:
 
@@ -189,7 +188,6 @@ class TimeSeriesDataset(Dataset):
 
         # Update all fields for dataset info summary
         self.dataset.update({
-            'dataset_id': dataset_id,
             'name': name,
             'author': author,
             'description': description,

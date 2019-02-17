@@ -33,7 +33,7 @@ class GuestRouter extends Component {
                     <Navbar/>
                     <NavSidebar/>
                     <Sidebar.Pushable
-                        style={{minHeight: '100vh', marginTop: '6em', marginLeft: '6em', marginRight: '6em'}}>
+                        style={{marginTop: '6em', marginLeft: '6em', marginRight: '6em'}}>
                         <Sidebar.Pusher>
                             <Switch>
 

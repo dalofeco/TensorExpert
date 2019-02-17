@@ -38,7 +38,7 @@ class AgentManager:
                 if exchange == Exchanges['GDAX']['name']:
                     self.agents[exchange] = GDAXAgent(exchange, Exchanges[exchange]["currencyPairs"])
 
-                # Binance support
+                # BINANCE support
                 elif exchange == Exchanges['BINANCE']['name']:
                     self.agents[exchange] = BinanceAgent(exchange, Exchanges[exchange]["currencyPairs"])
 

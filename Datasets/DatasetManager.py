@@ -36,6 +36,8 @@ class DatasetManager:
         # Initialize empty datasets dict storing datasets by id
         self.datasets = {}
 
+
+
     #
     # Loads all datasets from disk
     #
@@ -311,12 +313,12 @@ class DatasetManager:
     # RETURNS:
     #   success: <boolean> - success value
     #
-    def generateCryptoDataset(self,
+    async def generateCryptoDataset(self,
                               dataset_id,
                               name,
                               author,
-                              description,
                               variables,
+                              description,
                               time_interval,
                               time_range,
                               lookahead,
@@ -329,7 +331,7 @@ class DatasetManager:
 
         # Create new crypto dataset and generate it to populate and save it
         dataset = CryptoDataset(dataset_id, exchange, currency_pair)
-        dataset.generateDataset(name, author, variables, time_interval,
-                                time_range, lookahead, step_size, sets, description)
+        success = await dataset.generateDataset(name, author, variables, description, time_interval,
+                                time_range, lookahead, step_size, sets)
 
         return success
