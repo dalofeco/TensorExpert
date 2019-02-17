@@ -202,7 +202,7 @@ class RSSMediaAgent(MediaAgent):
                     }
 
                     # Add newEntry via MediaAgent's addEntry (checks if new or old news) 
-                    if self.addEntry(newEntry):
+                    if await self.addEntry(newEntry):
                     
                         # Log successful entry addition
                         self.LOGGER.log("Added new {} RSS entry".format(self.sourceName))
