@@ -58,7 +58,7 @@ class MediaAgent(Agent):
     #   Returns:
     #       success: <boolean>
     #
-    def addEntry(self, entry):
+    async def addEntry(self, entry):
         
         # Success bool value
         success = False
@@ -71,7 +71,7 @@ class MediaAgent(Agent):
         if int(self._LATEST_ENTRY_ID) < int(timeID):
             
             # Add new entry and check for success
-            if self.mongoHelper.addEntry(entry):
+            if await self.mongoHelper.addEntry(entry):
 
                 # Save latest entry's timeID
                 self._LATEST_ENTRY_ID = timeID
@@ -201,7 +201,7 @@ class RSSMediaAgent(MediaAgent):
                         "source": self.sourceName,
                     }
 
-                    # Add newEntry via MediaAgent's addEntry (checks if new or old news) 
+                    # Add newEntry via MediaAgent's addEntry (checks if new or old news)
                     if await self.addEntry(newEntry):
                     
                         # Log successful entry addition
