@@ -1,3 +1,5 @@
+import asyncio
+
 from Authenticator.Authenticator import Authenticator
 from Trainer import SequentialModelTrainer
 from WebInterface.CryptoExpertServer.AuthenticatedRequestHandler import AuthenticatedRequestHandler
@@ -135,9 +137,9 @@ class TrainerHandler(AuthenticatedRequestHandler):
                     return
 
                 # Create trainer with specified details
-                if self.trainerManager.train(details['trainer_id']):
+                success = self.trainerManager.train(details['trainer_id'])
 
-                    # If successful, send success
+                if success:
                     self.sendSuccess()
 
                 # If not send error msg

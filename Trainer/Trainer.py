@@ -58,14 +58,14 @@ class Trainer:
     #
     # Logging function
     #
-    def log(self, message):
+    async def log(self, message):
 
         # Add log message to local list
         self.logMessages.append(str(message))
 
         # Ff socket specified, send message through it
         if self.socket:
-            asyncio.ensure_future(self.socket.write_message(message))
+            await self.socket.write_message(message)
 
         # And log message normally
         self.LOGGER.log(message)
@@ -81,6 +81,14 @@ class Trainer:
         #     logs += line
 
         return self.logMessages
+
+    #
+    #
+    #
+    def setSocket(self, socket):
+        print("SET SOCKET")
+        print(self.training)
+        self.socket = socket
 
     #
     # Export details into dict for saving

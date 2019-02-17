@@ -8,7 +8,6 @@ February 2019
 import time
 
 from Authenticator.Authenticator import Authenticator
-from Datasets.TimeSeriesDataset import TimeSeriesDataset
 from Datasets.CryptoDataset import CryptoDataset
 from Datasets.Dataset import Dataset
 from Analytics.CryptoAnalytics import CryptoAnalytics

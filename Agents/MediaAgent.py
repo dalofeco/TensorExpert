@@ -9,6 +9,7 @@ MediaAgent
   |--RSSMediaAgent
   |--TwitterMediaAgent (coming soon)
 '''
+import tornado
 
 from Databases.MediaMongoHelper import MediaMongoHelper
 from Constants.MediaSources import MediaSources
@@ -162,7 +163,7 @@ class RSSMediaAgent(MediaAgent):
                     rawSummary = feed.entries[i]['summary']
 
                     # Remove <> tags with regex
-                    clean_html = re.compile( '<.*?>')
+                    clean_html = re.compile('<.*?>')
                     
                     # Clean html for raw fields
                     title = re.sub(clean_html, '', rawTitle)
@@ -209,7 +210,10 @@ class RSSMediaAgent(MediaAgent):
 
                     # Deduct 1 from reverse counter
                     i -= 1
-                        
+
+            except tornado.httpclient.HTTPClientError as e:
+                self.LOGGER.logError("Error with [{}]: {}".format(self.feed_url, str(e)))
+
             # Catch exception
             except Exception as e:
                 

@@ -1,3 +1,5 @@
+import asyncio
+
 import tensorflow as tf
 import numpy as np
 import time
@@ -17,7 +19,6 @@ from Trainer.Trainer import Trainer
 # SequentialModelTrainer class declaration
 #
 class SequentialModelTrainer(Trainer):
-
     # Define new expected details
     EXPECTED_DETAILS = Trainer.EXPECTED_DETAILS
 
@@ -50,37 +51,33 @@ class SequentialModelTrainer(Trainer):
     #
     # Method to initiate training process
     #
-    def train(self, epochs=50):
+    async def train(self, epochs=50):
+
+        # Make sure model and dataset are specified and loaded
+        if not (self.dataset and self.model):
+            self.LOGGER.logError("Dataset or model not loaded!")
+            return False
+
+        # Sleep for a second, give time to respond
+        await asyncio.sleep(1)
 
         # Define training started
         self.training = True
 
         # Performance metrics
         self.startTime = time.time()
-        self.log("---------------------------------------------------------")
-        self.log("-- Starting {0} Training - {1} Epochs - {2} Dataset --".format(self.details['name'],
+        await self.log("---------------------------------------------------------")
+        await self.log("-- Starting {0} Training - {1} Epochs - {2} Dataset --".format(self.details['name'],
                                                                                  epochs,
                                                                                  self.dataset.dataset['name']))
-        self.log("---------------------------------------------------------")
+        await self.log("---------------------------------------------------------")
 
         # Define tensorflow session
         with tf.Session() as sess:
 
-            # Load dataset
+            # Load dataset and its details
             datasetSets = self.dataset.loadDataset()
-            datasetDetails = self.dataset.summary()
-
-            input_length = datasetDetails['input_length']
-
-            # # Iterate through sets
-            # for setName in datasetSets:
-            #
-            #     # Generate dataset and get their lengths
-            #     data, data_length = datasetSets[setName]
-
-            # # Extract train and test data and their lengths
-            # (train_data, test_data) = data
-            # (train_length, test_length) = data_length
+            datasetDetails = self.dataset.dataset
 
             # Find out which sets are specified
             train_key = Safe.whichKeyInDict(datasetSets, Dataset.TRAINING_KEYS)
@@ -88,8 +85,9 @@ class SequentialModelTrainer(Trainer):
             test_key = Safe.whichKeyInDict(datasetSets, Dataset.TEST_KEYS)
             holdout_key = Safe.whichKeyInDict(datasetSets, Dataset.HOLDOUT_KEYS)
 
-            # Generate model
-            model = self.model.generateModel(input_length)
+            # Generate model and get it
+            self.model.generateModel()
+            model = self.model.model
 
             # Print model summary
             model.summary()
@@ -145,14 +143,15 @@ class SequentialModelTrainer(Trainer):
                     history['training']['mae'].append(metrics.history['mean_absolute_error'][0])
 
                     # Log epoch progress
-                    self.log("Epoch {0:02d}: - Loss: {1:.5f} - MAE: {2:.5f} - Acc: {3:.5f} - Sample Count: {4}"
-                                    .format(i, history['training']['loss'][i],
-                                            history['training']['mae'][i] * 20000,
-                                            history['training']['acc'][i],
-                                            count)
-                                    )
+                    await self.log("Epoch {0:02d}: - Loss: {1:.5f} - MAE: {2:.5f} - Acc: {3:.5f} - Sample Count: {4}"
+                             .format(i, history['training']['loss'][i],
+                                     history['training']['mae'][i] * 20000,
+                                     history['training']['acc'][i],
+                                     count)
+                             )
+
             else:
-                self.log("No TRAIN set specified!")
+                await self.log("No TRAIN set specified!")
 
             #
             #############
@@ -185,7 +184,7 @@ class SequentialModelTrainer(Trainer):
                     history['testing']['mae'].append(metrics[3])
 
             else:
-                self.log("No TEST set specified!")
+                await self.log("No TEST set specified!")
 
             #
             ###################
@@ -195,7 +194,7 @@ class SequentialModelTrainer(Trainer):
             if validation_key:
                 pass
             else:
-                self.log("No VALIDATION/DEV set specified!")
+                await self.log("No VALIDATION/DEV set specified!")
 
             #
             ################
@@ -205,14 +204,14 @@ class SequentialModelTrainer(Trainer):
             if holdout_key:
                 pass
             else:
-                self.log("No HOLDOUT set specified!")
+                await self.log("No HOLDOUT set specified!")
 
             #
             # Print metrics summary from history
-            self.metricsSummary(history)
+            await self.metricsSummary(history)
 
             # Generate plots from history
-            self.plotHistory(history)
+            # self.plotHistory(history)
 
         self.training = False
 
@@ -280,7 +279,7 @@ class SequentialModelTrainer(Trainer):
     #
     # Print a summary of the metrics results
     #
-    def metricsSummary(self, history):
+    async def metricsSummary(self, history):
 
         # Calculate metrics
         metrics = self.calculateMetrics(history)
@@ -292,19 +291,18 @@ class SequentialModelTrainer(Trainer):
         seconds = int(elapsedTime - (hours * 3600) - (minutes * 60))
 
         # And log them
-        self.log("-----------------------------------------------")
-        self.log("------------ DNN Training Results ------------ ")
-        self.log("-----------------------------------------------")
-        self.log(
+        await self.log("-----------------------------------------------")
+        await self.log("------------ DNN Training Results ------------ ")
+        await self.log("-----------------------------------------------")
+        await self.log(
             "-------- Time Elapsed {0:02d}:{1:02d}:{2:02d} (h/m/s) --------".format(hours, minutes, seconds))
-        self.log("-----------------------------------------------")
-        self.log("-- Train Average Accuracy    : {:.3f}%".format(metrics['train_accuracy'] * 100))
-        self.log("-- Train Avg Acc Efficiency  : {:.3f}%".format(metrics['accuracy_efficiency'] * 100))
-        self.log("-- Train Avg Loss (MSE)      : {:.2f}".format(metrics['train_loss']))
-        self.log("-- Train Avg Loss (MAE)      : {:.2f}%".format(metrics['train_mae'] * 20000))
-        self.log("-- Train Avg Loss Efficiency : {:.3f}%".format(metrics['loss_efficiency'] * 100))
-        self.log("-- Testing Avg Loss (MSE)    : {:.2f}".format(metrics['test_loss']))
-        self.log("-----------------------------------------------")
+        await self.log("-----------------------------------------------")
+        await self.log("-- Train Average Accuracy    : {:.3f}%".format(metrics['train_accuracy'] * 100))
+        await self.log("-- Train Avg Acc Efficiency  : {:.3f}%".format(metrics['accuracy_efficiency'] * 100))
+        await self.log("-- Train Avg Loss (MSE)      : {:.2f}".format(metrics['train_loss']))
+        await self.log("-- Train Avg Loss (MAE)      : {:.2f}%".format(metrics['train_mae'] * 20000))
+        await self.log("-- Train Avg Loss Efficiency : {:.3f}%".format(metrics['loss_efficiency'] * 100))
+        await self.log("-- Testing Avg Loss (MSE)    : {:.2f}".format(metrics['test_loss']))
+        await self.log("-----------------------------------------------")
 
         return
-

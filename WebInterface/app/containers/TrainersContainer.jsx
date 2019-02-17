@@ -165,11 +165,11 @@ class TrainersContainer extends Component {
         const { loading, mode } = this.props;
 
         // Loading
-        if (loading) {
-            return (<Loading loading={loading}/>);
+        // if (loading) {
+        //     return (<Loading loading={loading}/>);
 
         // CARDS MODE
-        } else if (mode === TrainersContainerModes.CARDS_MODE) {
+        if (mode === TrainersContainerModes.CARDS_MODE) {
 
             // Get trainers
             const { trainers, dispatchCreateMode } = this.props;

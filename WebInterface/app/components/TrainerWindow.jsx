@@ -21,10 +21,12 @@ class TrainerWindow extends Component {
     //
     subscribe = () => {
 
-        const { trainer, startTrainer } = this.props;
-        const { active, logDump } = this.state;
+        const {trainer, startTrainer} = this.props;
+        const {active, logDump} = this.state;
 
         if (!active) {
+
+            let first = true;
 
             // Create new websocket connection
             this.websocket = new WebSocket("wss://localhost/trainers/train/status");
@@ -47,13 +49,33 @@ class TrainerWindow extends Component {
                 // Make sure event data is accessible as string
                 if (event && event.data) {
 
-                    console.log(event.data);
+                    let newLogMessages = "";
 
-                    // Extract message and add to state logDump
-                    const message = JSON.parse(event.data)['message'];
-                    this.setState({
-                        logDump: logDump.concat("\n", message),
-                        active: true,
+                    // If first message
+                    if (first) {
+                        first = false;
+                        // Extract message and add to state logDump
+                        const logs = JSON.parse(event.data)['logs'];
+
+                        // Create string from array of lines
+                        logs.forEach((line) => newLogMessages += (line.toString() + '\n'));
+
+
+                        // Not first message
+                    } else {
+                        newLogMessages = event.data.toString();
+                        console.log(newLogMessages)
+                    }
+
+                    // Update state
+                    this.setState((prevState) => {
+                        const prevDump = prevState.logDump;
+                        const newLogDump = prevDump + "\n" + newLogMessages;
+                        console.log(newLogDump);
+                        return {
+                            logDump: newLogDump,
+                            active: true,
+                        }
                     });
 
                 } else console.log("Ignoring non string message");
@@ -84,7 +106,6 @@ class TrainerWindow extends Component {
 
     };
 
-
     //
     // Render component
     //
@@ -93,10 +114,9 @@ class TrainerWindow extends Component {
         const {title, loading, trainer, dataset, model, startTrainer, onError} = this.props;
 
         // Get log dump from state
-        const { active, logDump } = this.state;
+        const {active, logDump} = this.state;
 
-        // LOADING MODE
-        if (loading) return (<Loading loading={loading}/>);
+        if (loading) return (<Loading loading={loading}/>)
 
         // TRAINING MODE
         else {
@@ -109,17 +129,19 @@ class TrainerWindow extends Component {
                             <Grid.Row style={{height: '70%'}}>
                                 <Grid.Column width={10}>
                                     <Form>
-                                        <TextArea value={logDump}/>
+                                        <TextArea rows={30} style={{scrollBehavior: 'auto'}} value={logDump}/>
                                     </Form>
                                 </Grid.Column>
-                                <Grid.Column>
+                                <Grid.Column width={6}>
                                     <Segment>
-                                        <Button onClick={this.subscribe} color={active ? 'red' : 'green'}>
+                                        <Button style={{width: '100%'}} onClick={this.subscribe}
+                                                color={active ? 'red' : 'green'}>
                                             {active ? "Disconnect from Trainer" : "Connect to Trainer"}
                                         </Button>
                                     </Segment>
                                     <Segment>
-                                        <Button onClick={() => startTrainer(trainer.trainer_id)} color={trainer.training ? 'red' : 'green'}>
+                                        <Button style={{width: '100%'}} onClick={() => startTrainer(trainer.trainer_id)}
+                                                color={trainer.training ? 'red' : 'green'}>
                                             {trainer.training ? "Stop Trainer" : "Start Trainer"}
                                         </Button>
                                     </Segment>

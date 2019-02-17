@@ -7,12 +7,10 @@ the data to be usable in the training process.
 February 2019
 '''
 
-import os
 import numpy as np
 import tensorflow as tf
+
 from utils.Logger import Logger
-from utils import Safe
-import json
 
 import abc
 
@@ -97,7 +95,10 @@ class Dataset:
     #
     # Loads the dataset as tf.data input pipeline
     #
-    def loadDataset(self, dataset_dir, batch_size=16, prefetch=32, shuffle=True):
+    def loadDataset(self, batch_size=16, prefetch=32, shuffle=True):
+
+        # Define dataset dir
+        dataset_dir = 'Datasets/Datasets/' + self.dataset_id + '/'
 
         # Define empty dict
         datasets = {}
@@ -105,35 +106,37 @@ class Dataset:
         # Check out all sets
         for setName in self.dataset['sets']:
 
-            # Load record paths from numpy file
-            records = np.load(dataset_dir + "{}.npy".format(setName))
+            # Make sure set is not 0%
+            if self.dataset['sets'][setName] != 0:
 
-            # Define the dataset using data generator function
-            dataset = tf.data.TFRecordDataset(records)
+                # Load record paths from numpy file
+                records = np.load(dataset_dir + "{}.npy".format(setName))
 
-            # Parse the records using parse functions
-            dataset = dataset.map(self.parse_record)
+                # Define the dataset using data generator function
+                dataset = tf.data.TFRecordDataset(records)
 
-            # Normalize elements
-            dataset = dataset.map(self.normalize_data)
+                # Parse the records using parse functions
+                dataset = dataset.map(self.parse_record)
 
-            # Batch elements
-            dataset = dataset.batch(batch_size)
+                # Normalize elements
+                dataset = dataset.map(self.normalize_data)
 
-            # Shuffle dataset if specified
-            if shuffle:
-                dataset = dataset.shuffle(buffer_size=len(records)/batch_size + 10)
+                # Batch elements
+                dataset = dataset.batch(batch_size)
 
-            # Makes sure at least (X) fetches are readily available
-            dataset = dataset.prefetch(prefetch)
+                # Shuffle dataset if specified
+                if shuffle:
+                    dataset = dataset.shuffle(buffer_size=int(len(records) / batch_size + 10))
 
-            # Calculate the length of the dataset
-            length = int(np.ceil([len(records) / batch_size])[0])
+                # Makes sure at least (X) fetches are readily available
+                dataset = dataset.prefetch(prefetch)
 
-            datasets[setName] = (dataset, length)
+                # Calculate the length of the dataset
+                length = int(np.ceil([len(records) / batch_size])[0])
+
+                datasets[setName] = (dataset, length)
 
         return datasets
-
 
     # Parsing record function for datasets
     @abc.abstractmethod

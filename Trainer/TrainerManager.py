@@ -193,13 +193,13 @@ class TrainerManager:
     #
     def train(self, trainer_id):
 
-        # Assume no success
-        success = False
+        # Assume no future
+        success = None
 
         # If trainer id present and not already training
         if trainer_id in self.trainers:
             if not self.trainers[trainer_id].training:
-                asyncio.ensure_future(self.trainers[trainer_id].train())
+                asyncio.ensure_future((self.trainers[trainer_id].train()))
                 success = True
 
         return success
@@ -212,14 +212,11 @@ class TrainerManager:
         # If trainer_id in trainers
         if trainer_id in self.trainers:
 
-            # Get trainer from trainers store
-            trainer = self.trainers[trainer_id]
-
             # Add socket parameter to trainer to subscribe writes
-            trainer.socket = socket
+            self.trainers[trainer_id].setSocket(socket)
 
             # Write out previous logged content
-            socket.write_message({'message': trainer.getLogs()})
+            socket.write_message({'logs': self.trainers[trainer_id].getLogs()})
 
     #
     # Unsubscribe trainer from socket
@@ -230,7 +227,7 @@ class TrainerManager:
         if trainer_id in self.trainers:
 
             # Set socket property to None
-            self.trainers[trainer_id].socket = None
+            self.trainers[trainer_id].setSocket(None)
 
 
 
