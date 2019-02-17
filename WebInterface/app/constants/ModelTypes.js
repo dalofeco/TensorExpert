@@ -1,4 +1,8 @@
+/*
 
+    ModelTypes defines different constant types for dropdown menus
+
+ */
 
 export const LayerTypes = {
     DENSE: {

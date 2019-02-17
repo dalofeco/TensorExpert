@@ -22,11 +22,12 @@ from WebInterface.CryptoExpertServer.AgentHandler import AgentHandler
 from WebInterface.CryptoExpertServer.DatasetHandler import DatasetHandler
 from WebInterface.CryptoExpertServer.LoginHandler import LoginHandler
 from WebInterface.CryptoExpertServer.ModelHandler import ModelHandler
-# from WebInterface.CryptoExpertServer.TrainerHandler import TrainerHandler
+from WebInterface.CryptoExpertServer.TrainerHandler import TrainerHandler
 
 from Accounts.AccountManager import AccountManager
 from Datasets.DatasetManager import DatasetManager
 from Models.ModelManager import ModelManager
+from Trainer.TrainerManager import TrainerManager
 
 from utils.Logger import Logger
 from utils import Safe
@@ -64,6 +65,7 @@ class CryptoExpertServer:
         self.accountManager = AccountManager()
         self.datasetManager = DatasetManager()
         self.modelManager = ModelManager()
+        self.trainerManager = TrainerManager()
         
         try:
             # Open the cookie secret file
@@ -77,8 +79,6 @@ class CryptoExpertServer:
                     "cookie_secret": secret,
                     "login_url": "/login",
                     "debug": True,
-                    "DatasetManager": DatasetManager(),
-                    "ModelManager": ModelManager(),
                 }
 
                 # Define tornado web application urls
@@ -96,6 +96,7 @@ class CryptoExpertServer:
                     (r'/dashboard',     AppHandler),
                     (r'/models',        AppHandler),
                     (r'/datasets',      AppHandler),
+                    (r'/trainers',      AppHandler),
 
                     # Credential login handler
                     (r'/login',             LoginHandler, dict(AccountManager=self.accountManager)),
@@ -129,10 +130,16 @@ class CryptoExpertServer:
                     (r'/data/datasets/delete',          DatasetHandler, dict(DatasetManager=self.datasetManager)),
                     (r'/data/datasets/data/([^/]*)',    DatasetHandler, dict(DatasetManager=self.datasetManager)),
 
+                    # Model Handler
                     (r'/data/models',                   ModelHandler, dict(ModelManager=self.modelManager)),
                     (r'/data/models/create',            ModelHandler, dict(ModelManager=self.modelManager)),
                     (r'/data/models/delete',            ModelHandler, dict(ModelManager=self.modelManager)),
                     (r'/data/models/update',            ModelHandler, dict(ModelManager=self.modelManager)),
+
+                    # Trainer Handler
+                    (r'/data/trainers',                 TrainerHandler, dict(TrainerManager=self.trainerManager)),
+                    (r'/data/trainers/create',          TrainerHandler, dict(TrainerManager=self.trainerManager)),
+                    (r'/data/trainers/delete',          TrainerHandler, dict(TrainerManager=self.trainerManager)),
 
                     # Agent endpoint
                     (r'/agents/status', AgentHandler),

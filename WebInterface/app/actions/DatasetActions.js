@@ -6,9 +6,7 @@
  */
 
 import {DatasetActionTypes} from '../constants/ActionTypes';
-import {DisplayErrorAction} from "./UIActions";
 import {DatasetsContainerModes} from "../constants/ContainerModes";
-import {Ref} from "semantic-ui-react";
 
 
 export const DatasetsLoadingAction = (loading) => {
@@ -18,7 +16,7 @@ export const DatasetsLoadingAction = (loading) => {
     };
 };
 
-export const RefreshDatasetsAction = (datasets) => {
+export const DatasetsRefreshAction = (datasets) => {
     return {
         type: DatasetActionTypes.DATASETS_REFRESH,
         datasets,
@@ -106,7 +104,7 @@ export const CreateDataset = (details) => {
             const {success} = response;
             const {error} = response;
 
-            // If successful
+            // If operation was successful
             if (success) {
 
                 // Dataset created action
@@ -227,7 +225,7 @@ export const RefreshDatasets = () => {
             // If datasets data is specified
             else if (datasets) {
                 // Refresh the datasets in store
-                dispatch(RefreshDatasetsAction(datasets));
+                dispatch(DatasetsRefreshAction(datasets));
                 resolve()
             }
 

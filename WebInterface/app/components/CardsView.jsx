@@ -25,7 +25,7 @@ class CardsView extends Component {
                 if (data.hasOwnProperty(id)) {
 
                     // On even numbers
-                    if ((i % 2) === 0) {
+                    if ((i % 3) === 0) {
 
                         // If not first add row to cards
                         if (i !== 0) {
@@ -36,7 +36,7 @@ class CardsView extends Component {
                     }
 
                     rowChildren.push(
-                        <Grid.Column width='8'>
+                        <Grid.Column width='5' style={{paddingBottom: '0.1em'}}>
                             <CardType data={data[id]}
                                       cardClicked={cardClicked}
                                       cardSelected={cardSelected}
@@ -60,7 +60,7 @@ class CardsView extends Component {
     render = () => {
 
         return (
-            <Grid>
+            <Grid style={{width: '100%'}}>
                 {this.generateCards()}
             </Grid>
         );

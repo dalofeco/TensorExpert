@@ -12,7 +12,7 @@ import {
     ModelCardsModeAction,
     ModelCreate,
     ModelUpdate,
-    ModelsRefresh
+    RefreshModels
 } from "../actions/ModelActions";
 import { DisplayErrorAction } from "../actions/UIActions";
 
@@ -628,7 +628,7 @@ const mapDispatchToProps = {
     dispatchCreateModel: ModelCreate,
     dispatchUpdateModel: ModelUpdate,
     dispatchCardsMode: ModelCardsModeAction,
-    dispatchRefreshModels: ModelsRefresh,
+    dispatchRefreshModels: RefreshModels,
 };
 
 export default connect(

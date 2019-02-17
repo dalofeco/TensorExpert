@@ -18,6 +18,7 @@ const ModelReducer = (state = ModelState(), action) => {
             return {
                 ...state,
                 models: action.models,
+                loading: false,
             };
 
         // Action to change loading state of UI

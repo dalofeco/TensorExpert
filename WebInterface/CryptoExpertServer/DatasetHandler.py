@@ -102,8 +102,7 @@ class DatasetHandler(AuthenticatedRequestHandler):
                 data = json.loads(self.request.body.decode("utf-8"))
 
                 # Create a dataset manager instance
-                datasetManager = DatasetManager()
-                if await datasetManager.generateDataset(data):
+                if await self.datasetManager.generateDataset(data):
 
                     # Send success msg
                     self.sendSuccess()
@@ -120,14 +119,11 @@ class DatasetHandler(AuthenticatedRequestHandler):
                 # Make sure all expected values supplied
                 if 'selection' in data:
 
-                    # Create a dataset manager instance
-                    datasetManager = DatasetManager()
-
                     # Define success for deletions
                     success = True
 
                     for dataset_id in data['selection']:
-                        success = success and datasetManager.deleteDataset(dataset_id)
+                        success = success and self.datasetManager.deleteDataset(dataset_id)
 
                     if success:
                         self.sendSuccess()

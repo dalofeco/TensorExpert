@@ -29,7 +29,7 @@ class AppHandler(RequestHandler):
         self.LOGGER.log("GET: {}".format(self.request.uri))
 
         # Define valid app urls
-        valid_app_urls = ["/", "/dashboard", "/models", "/datasets"]
+        valid_app_urls = ["/", "/dashboard", "/models", "/datasets", "/trainers"]
 
         # Send app html if url in defined valid app urls
         if self.request.uri in valid_app_urls:

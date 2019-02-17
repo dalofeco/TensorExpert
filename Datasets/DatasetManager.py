@@ -119,6 +119,8 @@ class DatasetManager:
 
         except json.decoder.JSONDecodeError:
             pass    # dataset is None already
+        except FileNotFoundError:
+            pass    # file not found, incomplete dataset folder
 
         return dataset
 
@@ -227,10 +229,10 @@ class DatasetManager:
                 if Safe.keysInDict(details, CryptoDataset.EXPECTED_CREATE_DETAILS):
 
                     dataset = CryptoDataset(dataset_id, author, details)
-                    success = await dataset.generateDataset(dataset_id,
+                    success = await dataset.generateDataset(details['name'],
                                                             author,
-                                                            details['name'],
                                                             details['variables'],
+                                                            details['description'],
                                                             details['time_interval'],
                                                             details['time_range'],
                                                             details['lookahead'],

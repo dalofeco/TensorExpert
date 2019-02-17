@@ -1,6 +1,7 @@
 import tornado
 from tornado.web import RequestHandler
 from Authenticator.Authenticator import Authenticator
+from utils.Logger import Logger
 import json
 import abc
 
@@ -19,6 +20,9 @@ class AuthenticatedRequestHandler(RequestHandler, abc.ABC):
 
         # Define an authenticator and account manager as class variables
         self.authenticator = Authenticator()
+
+        # Define a logger instance
+        self.LOGGER = Logger("AuthenticatedRequestHandler")
 
         # Call subclass constructor
         self.constructor(kwargs)
@@ -122,6 +126,9 @@ class AuthenticatedRequestHandler(RequestHandler, abc.ABC):
     #       errMessage: <string> - err msg to send in JSON
     #
     def sendError(self, errMessage):
+
+        # Log error
+        self.LOGGER.logError(errMessage)
 
         # Set header type to JSON
         self.set_header('Content-Type', 'application/json')

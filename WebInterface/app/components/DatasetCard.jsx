@@ -1,28 +1,32 @@
-import {Card, Checkbox, Icon, Image} from "semantic-ui-react";
 import React from "react";
 import PropTypes from "prop-types";
+import {Card, Checkbox, Icon, Image, Segment} from "semantic-ui-react";
+
 
 import '../styles/DatasetCard.scss';
 
-const DatasetCard = ({ data, cardClicked, cardSelected }) => {
+const DatasetCard = ({data, cardClicked, cardSelected}) => {
     return (
-        <Card id="DatasetSummaryCard" >
-            <Image src={'/img/logo.png'} />
-            <Card.Content>
+        <Card fluid id="DatasetSummaryCard">
+            <Image src={'/img/logo.png'}/>
+            <Card.Content style={{textAlign: 'center'}}>
                 <Card.Header onClick={() => cardClicked(data.dataset_id)}>
                     {data.name}
                 </Card.Header>
                 <Card.Meta>
-                    <span className='date'>{data.date}</span>
+                    {data.dataset_id}
                 </Card.Meta>
                 <Card.Description>
-                    {data.description}
+                    {data.type}
                 </Card.Description>
             </Card.Content>
             <Card.Content extra>
                 <a>
                     <Icon name='user'/>
                     Created by {data.author}
+                </a>
+                <a style={{float: 'right'}}>
+                    {data.date}
                 </a>
             </Card.Content>
             <Card.Content>

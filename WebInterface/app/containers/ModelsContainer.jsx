@@ -10,7 +10,7 @@ import {
     ModelCardsModeAction,
     ModelCreateModeAction,
     ModelInspectModeAction,
-    ModelsRefresh,
+    RefreshModels,
     ModelsDelete,
 } from "../actions/ModelActions";
 
@@ -34,8 +34,8 @@ class ModelsContainer extends Component {
     };
 
     componentDidMount = () => {
-        const {dispatchRefreshModels} = this.props;
-        dispatchRefreshModels();
+        const { dispatchRefreshModels, dispatchError } = this.props;
+        dispatchRefreshModels().catch((msg) => dispatchError);
     };
 
     // Dispatches mode change and resets selection
@@ -219,7 +219,7 @@ const mapStateToProps = state => {
 // Maps the dispatcher wrapper methods to properties
 const mapDispatchToProps = {
     dispatchDeleteModels: ModelsDelete,
-    dispatchRefreshModels: ModelsRefresh,
+    dispatchRefreshModels: RefreshModels,
     dispatchCreateMode: ModelCreateModeAction,
     dispatchInspectMode: ModelInspectModeAction,
     dispatchCardsMode: ModelCardsModeAction,

@@ -43,6 +43,10 @@ class NavSidebar extends Component {
                         <Icon name='microchip'/>
                     </Menu.Item>
 
+                    <Menu.Item as={Link} to='/trainers'>
+                        <Icon name='chart line'/>
+                    </Menu.Item>
+
                     <Menu.Item as='a' onClick={(e) => this.props.dispatchShowSidebar(false)}>
                         <Icon name='home'/>
                     </Menu.Item>

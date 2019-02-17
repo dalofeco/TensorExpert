@@ -9,6 +9,7 @@ import { connect } from "react-redux";
 import AuthPage from "../containers/AuthPage";
 import DatasetsContainer from "../containers/DatasetsContainer";
 import ModelsContainer from "../containers/ModelsContainer";
+import TrainersContainer from "../containers/TrainersContainer";
 import Navbar from "../containers/Navbar";
 import NavSidebar from "../containers/NavSidebar";
 import Dashboard from "../containers/Dashboard";
@@ -40,6 +41,10 @@ class UserRouter extends Component {
 
                                 <Route exact path="/models"
                                        component={ModelsContainer}
+                                />
+
+                                <Route exact path="/trainers"
+                                       component={TrainersContainer}
                                 />
 
                                 <Route exact path="/datasets"

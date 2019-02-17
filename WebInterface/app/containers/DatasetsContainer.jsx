@@ -32,13 +32,14 @@ import { DisplayErrorAction } from "../actions/UIActions";
 
 class DatasetsContainer extends Component {
 
+    // Define initial state containing selection array
     state = {
         selection: []
     };
 
     componentDidMount = () => {
-        const {dispatchRefreshDatasets} = this.props;
-        dispatchRefreshDatasets();
+        const { dispatchRefreshDatasets, dispatchError } = this.props;
+        dispatchRefreshDatasets().catch((msg) => dispatchError(msg));
     };
 
     // Dispatches changed mode and resets selection
@@ -221,7 +222,7 @@ class DatasetsContainer extends Component {
                                       title={datasets[targetID].name}
                                       mainAction={() => this.changeMode(dispatchCardsMode)}
                                       mainCaption="Back to Cards Mode"
-                                      altCaption={"Settings"}
+                                      altCaption="Settings"
                                       altAction={() => {
                                           console.log("altAction: inspectMode")
                                       }}

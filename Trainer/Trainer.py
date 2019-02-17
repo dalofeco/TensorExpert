@@ -24,26 +24,58 @@ from Datasets.TimeSeriesDataset import TimeSeriesDataset
 # Base Trainer Class
 #
 class Trainer:
+
+    # Define expected details
+    EXPECTED_DETAILS = ['trainer_id', 'author', 'name', 'dataset_id', 'model_id', 'type']
+    EXPECTED_CREATE_DETAILS = ['trainer_id', 'author', 'name', 'dataset_id', 'model_id', 'type']
     
     # Constructor
-    def __init__(self, name):
+    def __init__(self, trainer_id, details=None):
         
         # Define logger instance
         self.LOGGER = Logger("Trainer")
 
         # Save name
-        self.name = name
-        
+        self.trainer_id = trainer_id
+        self.details = {}
+
+        # Make sure details are supplied
+        if details:
+
+            # Fill details dict with expected details
+            for key in self.EXPECTED_DETAILS:
+                if key in details:
+                    self.details[key] = details[key]
+                else:
+                    self.details[key] = None
+
+        # Details not supplied
+        else:
+            for key in self.EXPECTED_DETAILS:
+                self.details[key] = None
+
     #
-    # Overrideable constructor for subclasses
+    # Export details into dict for saving
     #
-    def constructor(self):
-        pass
+    def export(self):
+
+        # Define empty summary
+        summary = {}
+
+        # Add each expected key
+        for key in self.EXPECTED_DETAILS:
+            summary[key] = self.details[key]
+
+        # Add trainer id to exported summary
+        summary['trainer_id'] = self.trainer_id
+
+        return summary
 
     # 
     # Calculates average metrics from history
     #
-    def calculateMetrics(self, history):
+    @staticmethod
+    def calculateMetrics(history):
         
         # Define metrics object
         metrics = dict()

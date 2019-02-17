@@ -5,9 +5,9 @@
 
  */
 
-import { ModelActionTypes } from '../constants/ActionTypes';
-import { ModelsContainerModes } from "../constants/ContainerModes";
-import { DisplayErrorAction } from "./UIActions";
+import {ModelActionTypes} from '../constants/ActionTypes';
+import {ModelsContainerModes} from "../constants/ContainerModes";
+import {DisplayErrorAction} from "./UIActions";
 
 export const ModelsLoadingAction = (loading) => {
     return {
@@ -100,15 +100,15 @@ export const ModelCreate = (modelDetails) => {
         }).then((response) => {
 
             // If error is specified
-            if ( response.error ) throw Error(response.error);
+            if (response.error) throw Error(response.error);
 
             // Dispatch create action (success)
-            else if ( response.success ) {
+            else if (response.success) {
                 dispatch(ModelCreateAction());
                 resolve();
             }
 
-        // Catch errors with global error display action
+            // Catch errors with global error display action
         }).catch((msg) => {
             dispatch(ModelsLoadingAction(false));
             reject(msg);
@@ -152,10 +152,10 @@ export const ModelUpdate = (modelDetails) => {
         }).then((response) => {
 
             // If error is specified
-            if ( response.error ) throw Error(response.error);
+            if (response.error) throw Error(response.error);
 
             // Dispatch create action (success)
-            else if ( response.success ) {
+            else if (response.success) {
                 dispatch(ModelUpdateAction());
                 resolve();
             }
@@ -206,10 +206,10 @@ export const ModelsDelete = (models) => {
         }).then((response) => {
 
             // If error is specified
-            if ( response.error ) throw Error(response.error);
+            if (response.error) throw Error(response.error);
 
             // Dispatch create action (success)
-            else if ( response.success ) {
+            else if (response.success) {
                 dispatch(ModelDeleteAction());
                 resolve();
             }
@@ -223,9 +223,9 @@ export const ModelsDelete = (models) => {
 };
 
 // Refresh models 'thunk' Action
-export const ModelsRefresh = () => {
+export const RefreshModels = () => {
 
-    return (dispatch) => {
+    return (dispatch) => new Promise((resolve, reject) => {
 
         // Show loading animation
         dispatch(ModelsLoadingAction(true));
@@ -247,34 +247,28 @@ export const ModelsRefresh = () => {
 
             // If error in response, throw with msg for handler
             if (!response.ok) {
-                console.log(response);
                 throw Error(response.statusText);
             }
 
             return response.json();
 
 
-            // Parse the response and redirect if needed
+        // Update the local models
         }).then((models) => {
 
-            // If url is specified
-            if ( models )
+            // If models are specified
+            if (models) {
 
-            // Login true
+                // Dispatch refresh models and resolve
                 dispatch(ModelsRefreshAction(models));
-        })
+                resolve()
+            }
 
         // Catch errors with global error display action
-            .catch((msg) => {
-                console.log(msg);
-
-                // And display error message
-                dispatch(DisplayErrorAction(true, msg));
-
-                throw Error(msg);
-
-                // Dispatch loading action to stop loading
-            }).then(() => dispatch(ModelsLoadingAction(false)));
-
-    }
+        }).catch((msg) => {
+            // Dispatch loading action to stop loading
+            dispatch(ModelsLoadingAction(false))
+            reject(msg);
+        });
+    });
 };

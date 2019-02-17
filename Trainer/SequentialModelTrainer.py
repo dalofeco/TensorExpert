@@ -18,28 +18,38 @@ from Trainer.Trainer import Trainer
 #
 class SequentialModelTrainer(Trainer):
 
+    # Define new expected details
+    EXPECTED_DETAILS = Trainer.EXPECTED_DETAILS
+
     #
     # Constructor
     #
-    def __init__(self, name, model_id, dataset_id):
+    def __init__(self, trainer_id, details):
 
-        # Call superclass constructor
-        super().__init__(name)
+        # Call superclass constructor which loads self.details
+        super().__init__(trainer_id, details)
 
         # Define logger instance
         self.LOGGER = Logger("SequentialModelTrainer")
 
-        # Save model and dataset
-        self.model = ModelManager.loadModel(model_id)
-        self.dataset = DatasetManager.loadDataset(dataset_id)
+        # Make sure model and dataset are specified as details
+        if self.details['model_id'] and self.details['dataset_id']:
 
-        if not (self.model and self.dataset):
+            # Save model and dataset
+            self.model = ModelManager.loadModel(self.details['model_id'])
+            self.dataset = DatasetManager.loadDataset(self.details['dataset_id'])
+
+        else:
+            self.model = None
+            self.dataset = None
             raise Exception("Dataset or model could not be loaded!")
 
         # Initialize other inner class variables to nothing
         self.startTime = None
 
+    #
     # Method to initiate training process
+    #
     def train(self, epochs=50):
 
         # Performance metrics

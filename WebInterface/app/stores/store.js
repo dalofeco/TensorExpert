@@ -5,6 +5,7 @@ import AuthReducer from "../reducers/AuthReducer";
 import DatasetReducer from "../reducers/DatasetReducer";
 import ModelReducer from "../reducers/ModelReducer";
 import UIReducer from "../reducers/UIReducer";
+import TrainerReducer from "../reducers/TrainerReducer";
 import thunk from "redux-thunk";
 
 export default () => createStore(
@@ -13,6 +14,7 @@ export default () => createStore(
         auth: AuthReducer,
         datasets: DatasetReducer,
         models: ModelReducer,
+        trainers: TrainerReducer,
         ui: UIReducer,
     }), /* Initial State Param */
     compose(

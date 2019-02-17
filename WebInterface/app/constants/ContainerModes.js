@@ -16,3 +16,10 @@ export const ModelsContainerModes = {
     INSPECT_MODE: "INSPECT_MODE",
     CARDS_MODE: "CARDS_MODE",
 };
+
+export const TrainersContainerModes = {
+    TRAIN_MODE: "TRAIN_MODE",
+    CREATE_MODE: "CREATE_MODE",
+    INSPECT_MODE: "INSPECT_MODE",
+    CARDS_MODE: "CARDS_MODE",
+};

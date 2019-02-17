@@ -5,10 +5,12 @@
     - AgentState
     - AuthState
     - DatasetState
+    - ModelState
+    - TrainerState
     - UIState
  */
 
-import { DatasetsContainerModes, ModelsContainerModes } from '../constants/ContainerModes'
+import { DatasetsContainerModes, ModelsContainerModes, TrainersContainerModes } from '../constants/ContainerModes'
 
 export const AgentState = () => ({
     loading: false,
@@ -38,6 +40,13 @@ export const ModelState = () => ({
     models: {},
     loading: false,
     mode: ModelsContainerModes.CARDS_MODE,
+    target: null,
+});
+
+export const TrainerState = () => ({
+    trainers: {},
+    loading: false,
+    mode: TrainersContainerModes.CARDS_MODE,
     target: null,
 });
 
