@@ -128,8 +128,6 @@ class RSSMediaAgent(MediaAgent):
             # Catch feed parsing exceptions
             try:
 
-                os.path.exists()
-
                 # Fetch rss feed
                 response = await httpClient.fetch(self.feed_url)
 

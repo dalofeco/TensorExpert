@@ -223,7 +223,7 @@ const mapDispatchToProps = {
     dispatchCreateMode: ModelCreateModeAction,
     dispatchInspectMode: ModelInspectModeAction,
     dispatchCardsMode: ModelCardsModeAction,
-    dispatchErrorAction: DisplayErrorAction,
+    dispatchError: DisplayErrorAction,
 
 };
 
