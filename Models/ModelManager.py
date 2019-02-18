@@ -25,14 +25,6 @@ class ModelManager:
         # Initialize empty models dict storing models by id
         self.models = {}
 
-    # Gets the models available by name
-    #
-    # RETURNS:
-    #   models: <dict> - contains models by name
-    #
-    def getModels(self):
-        return self.models
-
     #
     # Gets the model summaries by name
     #
@@ -96,15 +88,13 @@ class ModelManager:
 
                 # Make sure all expected values are present
                 if Safe.keysInDict(data, SequentialModel.EXPECTED_GENERATE_DETAILS):
-                    author = data['author']
+
+                    # Get attributes
                     variables = data['variables']
                     layers = data['layers']
-                    input_units = data['input_units']
-                    output_units = data['output_units']
 
                     # Create model and append
-                    model = \
-                        SequentialModel(model_id, author, layers, variables, input_units, output_units)
+                    model = SequentialModel(model_id, layers, variables, data)
 
                 else:
                     Logger.logStatic("Insufficient details to load the model!", "ModelManager")
@@ -185,27 +175,35 @@ class ModelManager:
     # Updates a model from specified model details
     #
     # PARAMETERS:
-    #   modelDetails: { SequentialModel.EXPECTED_GENERATE_DETAILS }
+    #   modelDetails: { SequentialModel.EXPECTED_DETAILS }
     #
     # RETURNS:
     #   success: <boolean> - success value
     #
     def updateModel(self, modelDetails):
+
         # Assume bad outcome
         success = False
 
+        # Make sure all details provided
         if Safe.keysInDict(modelDetails, SequentialModel.EXPECTED_GENERATE_DETAILS):
+
+            # Get attributes
             model_id = modelDetails['model_id']
-            author = modelDetails['author']
             variables = modelDetails['variables']
             layers = modelDetails['layers']
-            input_units = modelDetails['input_units']
-            output_units = modelDetails['output_units']
 
-            model = SequentialModel(model_id, author, layers, variables, input_units, output_units)
+            # Delete attributes from details
+            del modelDetails['variables']
+            del modelDetails['layers']
+
+            model = SequentialModel(model_id, layers, variables, modelDetails)
             self._saveModel(model, overwrite=True)
 
             success = True
+
+        else:
+            self.LOGGER.logError("Insufficient details supplied for model update!")
 
         return success
 
@@ -219,20 +217,28 @@ class ModelManager:
     #   success: <boolean> - success value
     #
     def generateModel(self, modelDetails):
+
         # Assume bad outcome
         success = False
 
+        # Make sure all details provided
         if Safe.keysInDict(modelDetails, SequentialModel.EXPECTED_GENERATE_DETAILS):
+
+            # Get attributes
             model_id = modelDetails['model_id']
-            author = modelDetails['author']
             variables = modelDetails['variables']
             layers = modelDetails['layers']
-            input_units = modelDetails['input_units']
-            output_units = modelDetails['output_units']
 
-            model = SequentialModel(model_id, author, layers, variables, input_units, output_units)
-            self._saveModel(model)
+            # Delete attributes from details
+            del modelDetails['variables']
+            del modelDetails['layers']
 
-            success = True
+            model = SequentialModel(model_id, layers, variables, modelDetails)
+            success = self._saveModel(model)
+
+        else:
+            self.LOGGER.log("Insufficient details provided!")
+            print(modelDetails)
+            print(SequentialModel.EXPECTED_GENERATE_DETAILS)
 
         return success

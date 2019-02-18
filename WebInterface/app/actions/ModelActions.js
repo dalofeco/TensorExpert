@@ -106,7 +106,8 @@ export const ModelCreate = (modelDetails) => {
             else if (response.success) {
                 dispatch(ModelCreateAction());
                 resolve();
-            }
+
+            } else throw Error("Unknown response received")
 
             // Catch errors with global error display action
         }).catch((msg) => {

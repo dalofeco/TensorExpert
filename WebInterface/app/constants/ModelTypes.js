@@ -34,23 +34,40 @@ export const LayerTypes = {
 
 };
 
+export const AlgorithmTypes = {
+
+    RMSPROP: {
+        text: "RMSProp",
+        value: "RMSPROP"
+    },
+    ADAM: {
+        text: "Adam",
+        value: "ADAM",
+    },
+    GRADIENT_DESCENT: {
+        text: "Gradient Descent",
+        value: "GRADIENT_DESCENT",
+    },
+};
+
+
 export const ActivationTypes = {
 
     RELU: {
         text: 'ReLU',
-        value: 'RELU',
+        value: 'relu',
     },
     SIGMOID: {
         text: 'Sigmoid',
-        value: 'SIGMOID',
+        value: 'sigmoid',
     },
     SOFTMAX: {
         text: 'Softmax',
-        value: 'SOFTMAX',
+        value: 'softmax',
     },
     TANH: {
         text: 'Hyperbolic Tangent',
-        value: 'TANH',
+        value: 'tanh',
     },
 };
 

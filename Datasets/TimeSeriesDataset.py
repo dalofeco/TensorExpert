@@ -23,14 +23,15 @@ import time
 class TimeSeriesDataset(Dataset):
 
     # Append to expected details
+    EXPECTED_ATTRIBUTES = Dataset.EXPECTED_ATTRIBUTES
     EXPECTED_DETAILS = Dataset.EXPECTED_DETAILS + ['time_interval', 'lookahead']
-    EXPECTED_CREATE_DETAILS = Dataset.EXPECTED_CREATE_DETAILS + ['time_interval', 'lookahead']
+    EXPECTED_GENERATE_DETAILS = Dataset.EXPECTED_GENERATE_DETAILS + ['time_interval', 'lookahead']
 
     # Constructor
-    def __init__(self, dataset_id, author, details=None):
+    def __init__(self, dataset_id, details=None):
 
         # Superclass constructor loads specified details
-        super().__init__(dataset_id, author, details)
+        super().__init__(dataset_id, details)
 
         # Define dataset directory
         self.DATASET_DIR = 'Datasets/Datasets/' + dataset_id + '/'
@@ -58,16 +59,23 @@ class TimeSeriesDataset(Dataset):
     #             }
     #       description: <string> (optional)
     #
-    async def generateDataset(self,
-                              name,
-                              author,
-                              variables,
-                              description,
-                              time_interval,
-                              time_range,
-                              lookahead,
-                              step_size,
-                              sets=None):
+    async def generateDataset(self, details):
+
+        # Make sure all necessary fields are provided
+        if not Safe.keysInDict(details, self.EXPECTED_GENERATE_DETAILS):
+            self.LOGGER.logError("Insufficient details to generate dataset!")
+            return False
+
+        # Unpack variables
+        name = details['name']
+        author = details['author']
+        variables = details['variables']
+        description = details['description']
+        time_interval = details['time_interval']
+        time_range = details['time_range']
+        lookahead = details['lookahead']
+        step_size = details['step_size']
+        sets = details['sets']
 
         # try:
 
@@ -184,16 +192,16 @@ class TimeSeriesDataset(Dataset):
         total_samples = train_samples + validation_samples + test_samples + holdout_samples
 
         # Update all fields for dataset info summary
-        self.dataset.update({
-            'name': name,
-            'author': author,
-            'description': description,
-            'date': datetime.datetime.now().strftime("%B %d %Y at %H:%M:%S"),
-            'size': input_length * 8 * total_samples,
+        self.details.update({
+            'name': str(name),
+            'author': str(author),
+            'description': str(description),
+            'date': int(details['date']),
+            'size': int(input_length) * 8 * int(total_samples),
             'variables': variables,
             'sets': sets,
-            'input_length': input_length,
-            'total_samples': total_samples,
+            'input_length': int(input_length),
+            'total_samples': int(total_samples),
             'time_range': time_range,
             'time_interval': time_interval,
             'lookahead': lookahead,

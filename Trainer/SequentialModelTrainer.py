@@ -69,7 +69,7 @@ class SequentialModelTrainer(Trainer):
         await self.log("---------------------------------------------------------")
         await self.log("-- Starting {0} Training - {1} Epochs - {2} Dataset --".format(self.details['name'],
                                                                                        epochs,
-                                                                                       self.dataset.dataset['name']))
+                                                                                       self.dataset.details['name']))
         await self.log("---------------------------------------------------------")
 
         # Define tensorflow session
@@ -77,7 +77,7 @@ class SequentialModelTrainer(Trainer):
 
             # Load dataset and its details
             datasetSets = self.dataset.loadDataset()
-            datasetDetails = self.dataset.dataset
+            datasetDetails = self.dataset.details
 
             # Find out which sets are specified
             train_key = Safe.whichKeyInDict(datasetSets, Dataset.TRAINING_KEYS)
@@ -123,6 +123,7 @@ class SequentialModelTrainer(Trainer):
                 # Training Loop
                 # Iterate for each epoch
                 for i in range(0, epochs):
+
                     # Initialize dataset (restart to first data point)
                     sess.run(train_iterator.initializer)
 

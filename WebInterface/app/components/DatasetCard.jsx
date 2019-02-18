@@ -29,7 +29,7 @@ const DatasetCard = ({compact, data, cardClicked, cardSelected}) => {
                     Created by {data.author}
                 </a>
                 <a style={{float: 'right'}}>
-                    {data.date}
+                    {new Date(data.date*1000).toLocaleDateString()}
                 </a>
             </Card.Content>
             {!compact ? (

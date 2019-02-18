@@ -1,4 +1,5 @@
 import asyncio
+import time
 
 from Authenticator.Authenticator import Authenticator
 from Trainer import SequentialModelTrainer
@@ -83,6 +84,10 @@ class TrainerHandler(AuthenticatedRequestHandler):
                 if not details:
                     self.sendError("Could not get details!")
                     return
+
+                # Add username to details as author
+                details['author'] = username
+                details['date'] = time.time()
 
                 # Create trainer with specified details
                 if self.trainerManager.createTrainer(details['trainer_id'], details):

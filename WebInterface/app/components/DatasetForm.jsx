@@ -8,7 +8,6 @@ class DatasetForm extends Component {
     state = {
         dataset_id: null,
         name: null,
-        author: null,
         description: null,
         variables: null,
         interval_start: 1549400397,
@@ -31,13 +30,13 @@ class DatasetForm extends Component {
 
         // Extract values from state
         const {
-            dataset_id, name, author, description, variables,
+            dataset_id, name, description, variables,
             interval_start, interval_end, time_range, lookahead, step_size,
             exchange, currency_pair, sets
         } = this.state;
 
         let details = {
-            dataset_id, name, author, description, variables,
+            dataset_id, name, description, variables,
             time_interval: [interval_start, interval_end],
             time_range, lookahead, step_size,
             exchange, currency_pair, sets

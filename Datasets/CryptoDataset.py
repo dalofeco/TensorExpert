@@ -18,21 +18,23 @@ from utils.Logger import Logger
 # Specific to MongoDB crypto databases
 #
 class CryptoDataset(TimeSeriesDataset):
+
     # Append to expected details
+    EXPECTED_ATTRIBUTES = TimeSeriesDataset.EXPECTED_ATTRIBUTES
     EXPECTED_DETAILS = TimeSeriesDataset.EXPECTED_DETAILS + ['exchange', 'currency_pair']
-    EXPECTED_CREATE_DETAILS = TimeSeriesDataset.EXPECTED_CREATE_DETAILS + ['exchange', 'currency_pair']
+    EXPECTED_GENERATE_DETAILS = TimeSeriesDataset.EXPECTED_GENERATE_DETAILS + ['exchange', 'currency_pair']
 
     # Constructor
-    def __init__(self, dataset_id, author, details):
+    def __init__(self, dataset_id, details):
 
         # Superclass constructor
-        super().__init__(dataset_id, author, details)
+        super().__init__(dataset_id, details)
 
         # Define a logger for specific dataset
         self.LOGGER = Logger("CryptoDataset-" + str(dataset_id))
 
         # Set the specific type of dataset
-        self.dataset['type'] = "CryptoDataset"
+        self.details['type'] = "CryptoDataset"
 
     #
     # Gets data for a specified time interval from data source
@@ -43,13 +45,13 @@ class CryptoDataset(TimeSeriesDataset):
         samples = None
 
         # Define a cryptoMongoHelper to access data
-        cryptoMongoHelper = CryptoMongoHelper(self.dataset['exchange'])
+        cryptoMongoHelper = CryptoMongoHelper(self.details['exchange'])
 
         # Define the interval
         interval = (sample_start_time, sample_end_time)
 
         # Get the price data
-        data = await cryptoMongoHelper.getIntervalPrices(self.dataset['currency_pair'], interval)
+        data = await cryptoMongoHelper.getIntervalPrices(self.details['currency_pair'], interval)
 
         # Define prices and future prices sample arrays
         prices_sample = []

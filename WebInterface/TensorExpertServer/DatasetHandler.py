@@ -101,6 +101,10 @@ class DatasetHandler(AuthenticatedRequestHandler):
                 # Parse the incoming data
                 data = json.loads(self.request.body.decode("utf-8"))
 
+                # Add username to data as author
+                data['author'] = username
+                data['date'] = time.time()
+
                 # Create a dataset manager instance
                 if await self.datasetManager.generateDataset(data):
 

@@ -9,7 +9,8 @@ compatible models for easy training and evaluating.
 import tensorflow as tf
 from tensorflow import keras
 
-from Models.Model import Model;
+from Models.Model import Model
+from Models.ModelTypes import LayerTypes, OptimizerAlgorithms, ActivationTypes
 from utils.Logger import Logger
 
 
@@ -18,39 +19,33 @@ from utils.Logger import Logger
 #       for TensorFlow
 #
 class SequentialModel(Model):
-    # Define expected details for generation
-    EXPECTED_GENERATE_DETAILS = ["model_id", "author", "variables", "layers", "input_units", "output_units"]
+
+    # Define expected class details
+    EXPECTED_DETAILS = Model.EXPECTED_DETAILS + ["input_units", "output_units", "batch_size",
+                                                 "learning_rate", "optimization_algorithm"]
+    # Define expected class attributes
+    EXPECTED_ATTRIBUTES = Model.EXPECTED_ATTRIBUTES + ["layers", "variables"]
+
+    # Expected generate details are unique elements of attributes and details
+    EXPECTED_GENERATE_DETAILS = list(set(EXPECTED_ATTRIBUTES + EXPECTED_DETAILS))
+
+    # Define default activation function
+    DEFAULT_ACTIVATION = 'relu'
 
     #
     # Constructor
     #
-    def __init__(self, model_id, author, layers, variables, input_units, output_units):
+    def __init__(self, model_id, variables, layers, details):
 
-        # Call superclass constructor
-        super().__init__(model_id, author)
+        # Call superclass constructor to load details
+        super().__init__(model_id, details)
 
-        # Save class variables
+        # Save new class variables
         self.layers = layers
         self.variables = variables
-        self.input_units = int(input_units)
-        self.output_units = int(output_units)
 
-        # Define logger class
-        self.LOGGER = Logger("SequentialModel")
-
-    #
-    # Exports values to dict
-    #
-    def export(self):
-
-        return {
-            'model_id': self.model_id,
-            'author': self.author,
-            'variables': self.variables,
-            'layers': self.layers,
-            'input_units': self.input_units,
-            'output_units': self.output_units,
-        }
+        # Define logger instance
+        self.LOGGER = Logger("SequentialModel[{}]".format(model_id))
 
     #
     # Generates LSTM model and returns it
@@ -60,15 +55,19 @@ class SequentialModel(Model):
     #
     def generateModel(self):
 
-        # Define default activation function
-        default_activation = 'relu'
+        # Get relevant details
+        input_units = self.details['input_units']
+        output_units = self.details['output_units']
+        batch_size = self.details['batch_size']
+        learning_rate = self.details['learning_rate']
+        optimization_algorithm = self.details['optimization_algorithm']
 
         # Define a keras sequential model with no layers
         model = keras.Sequential()
 
         # Add an InputLayer to with <input_length> to create placeholder
-        model.add(keras.layers.InputLayer((self.input_units-10,),
-                                          batch_size=16,
+        model.add(keras.layers.InputLayer((input_units,),
+                                          batch_size=batch_size,
                                           name="InputLayer"))
 
         # Iterate through user defined layers except the first and last
@@ -81,10 +80,14 @@ class SequentialModel(Model):
             multiplier = len(layer)
 
             # DENSE Layer
-            if node['type'] == 'DENSE':
+            if node['type'] == LayerTypes.DENSE:
+
+                # Make sure allowed activation function is supplied in node
+                if not node['activation'] in ActivationTypes.list:
+                    raise Exception("Activation {} not supported.".format(node['activation']))
 
                 # Define the activation function
-                activation = str(node['activation']).lower() or default_activation
+                activation = node['activation'] or self.DEFAULT_ACTIVATION
 
                 # Get optional L2 Regularization Rate
                 regularization = None
@@ -104,13 +107,14 @@ class SequentialModel(Model):
 
                 # Add the Dense layer with options
                 model.add(keras.layers.Dense(
-                    self.input_units * multiplier,
+                    int(input_units) * int(multiplier),
                     kernel_regularizer=regularization,
                     activation=activation))
 
             # DROPOUT Layer
-            elif node['type'] == 'DROPOUT':
+            elif node['type'] == LayerTypes.DROPOUT:
 
+                # Make sure type and rate are specified
                 if 'dropout_type' not in node or 'dropout_rate' not in node:
                     raise Exception("Specified dropout without type or rate.")
 
@@ -119,23 +123,36 @@ class SequentialModel(Model):
                 if not (0 < rate < 1):
                     rate = 0.5
 
-                if node['dropout_type'] == 'DROPOUT':
+                if node['dropout_type'] == LayerTypes.DropoutLayerTypes.DROPOUT:
                     model.add(keras.layers.Dropout(rate))
 
-                elif node['dropout_type'] == 'SPATIAL_DROPOUT_1D':
+                elif node['dropout_type'] == LayerTypes.DropoutLayerTypes.SPATIAL_DROPOUT_1D:
                     model.add(keras.layers.SpatialDropout1D(rate))
 
-                elif node['dropout_type'] == 'SPATIAL_DROPOUT_2D':
+                elif node['dropout_type'] == LayerTypes.DropoutLayerTypes.SPATIAL_DROPOUT_2D:
                     model.add(keras.layers.SpatialDropout2D(rate))
 
-                elif node['dropout_type'] == 'SPATIAL_DROPOUT_3D':
+                elif node['dropout_type'] == LayerTypes.DropoutLayerTypes.SPATIAL_DROPOUT_3D:
                     model.add(keras.layers.SpatialDropout3D(rate))
 
         # Add final output layer
-        model.add(keras.layers.Dense(self.output_units-10, name="OutputDense"))
+        model.add(keras.layers.Dense(output_units, name="OutputDense"))
 
-        # Define optimizer function
-        optimizer = tf.train.RMSPropOptimizer(learning_rate=0.0001)
+        # RMSProp optimizer
+        if optimization_algorithm == OptimizerAlgorithms.RMS_PROP:
+            optimizer = tf.train.RMSPropOptimizer(learning_rate=learning_rate)
+
+        # Adam optimizer
+        elif optimization_algorithm == OptimizerAlgorithms.ADAM:
+            optimizer = tf.train.AdamOptimizer(learning_rate=learning_rate)
+
+        # Gradient descent
+        elif optimization_algorithm == OptimizerAlgorithms.GRADIENT_DESCENT:
+            optimizer = tf.train.GradientDescentOptimizer(learning_rate=learning_rate)
+
+        # Default
+        else:
+            optimizer = tf.train.RMSPropOptimizer(learning_rate=learning_rate)
 
         # Compile model with options
         model.compile(

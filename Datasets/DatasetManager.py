@@ -102,11 +102,8 @@ class DatasetManager:
                         # Make sure all expected values are present
                         if Safe.keysInDict(details, CryptoDataset.EXPECTED_DETAILS):
 
-                            # Get required author param
-                            author = details['author']
-
                             # Create dataset instance and save in manager dictionary
-                            dataset = CryptoDataset(dataset_id, author, details)
+                            dataset = CryptoDataset(dataset_id, details)
 
                         else:
                             Logger.logStatic("Insufficient details specified for dataset {}!"
@@ -132,7 +129,7 @@ class DatasetManager:
         # Open details file to write (create mode)
         with open(details_file_path, 'w+') as details_file:
             # Get dataset summary
-            details = dataset.summary()
+            details = dataset.export()
 
             # Write details file and close it
             details_file.write(json.dumps(details))
@@ -183,11 +180,10 @@ class DatasetManager:
     async def generateDataset(self, details):
 
         # Make sure all expected dataset details are provided
-        if Safe.keysInDict(details, Dataset.EXPECTED_CREATE_DETAILS):
+        if Safe.keysInDict(details, Dataset.EXPECTED_GENERATE_DETAILS):
 
             # Get dataset id and author
             dataset_id = details['dataset_id']
-            author = details['author']
 
             # Generate the directory for dataset
             dataset_dir = self.DATASETS_DIR + dataset_id + '/'
@@ -199,12 +195,9 @@ class DatasetManager:
 
             self.LOGGER.log("Starting time-series dataset creation...")
 
-            # Get sets from details
-            sets = details['sets']
-
             # Set default set breakdown
-            if not sets:
-                sets = {
+            if not details['sets']:
+                details['sets'] = {
                     'training': 80,
                     'testing': 15,
                     'validation': 5,
@@ -212,7 +205,7 @@ class DatasetManager:
                 }
 
             # Generate directories
-            self._generateDirectories(dataset_id, sets)
+            self._generateDirectories(dataset_id, details['sets'])
 
             # Initialize dataset to none
             dataset = None
@@ -225,18 +218,10 @@ class DatasetManager:
             if dataset_type == 'CryptoDataset':
 
                 # Make sure expected keys are specified
-                if Safe.keysInDict(details, CryptoDataset.EXPECTED_CREATE_DETAILS):
+                if Safe.keysInDict(details, CryptoDataset.EXPECTED_GENERATE_DETAILS):
 
-                    dataset = CryptoDataset(dataset_id, author, details)
-                    success = await dataset.generateDataset(details['name'],
-                                                            author,
-                                                            details['variables'],
-                                                            details['description'],
-                                                            details['time_interval'],
-                                                            details['time_range'],
-                                                            details['lookahead'],
-                                                            details['step_size'],
-                                                            sets)
+                    dataset = CryptoDataset(dataset_id, details)
+                    success = await dataset.generateDataset(details)
 
             # If dataset was generated, save it
             if dataset and success:
@@ -266,7 +251,7 @@ class DatasetManager:
 
         # Iterate through loaded datasets
         for datasetName in self.datasets:
-            datasetSummaries[datasetName] = self.datasets[datasetName].summary()
+            datasetSummaries[datasetName] = self.datasets[datasetName].export()
 
         return datasetSummaries
 
@@ -289,7 +274,7 @@ class DatasetManager:
 
             # Get specific dataset
             dataset = self.datasets[dataset_id]
-            details = dataset.dataset
+            details = dataset.details
 
             # If recognized type
             if details['type'] == "CryptoDataset":
@@ -302,37 +287,3 @@ class DatasetManager:
             self.LOGGER.logError("Dataset id was not found.")
 
         return data
-
-    #
-    # Generates a crypto dataset
-    #
-    # PARAMETERS:
-    #   exchange: <string>
-    #   currencyPair: <string>
-    #   timeInterval: (startTimeID, endTimeID) - interval for dataset
-    #
-    # RETURNS:
-    #   success: <boolean> - success value
-    #
-    async def generateCryptoDataset(self,
-                              dataset_id,
-                              name,
-                              author,
-                              variables,
-                              description,
-                              time_interval,
-                              time_range,
-                              lookahead,
-                              step_size,
-                              exchange,
-                              currency_pair,
-                              sets=None):
-        # Assume success
-        success = True
-
-        # Create new crypto dataset and generate it to populate and save it
-        dataset = CryptoDataset(dataset_id, exchange, currency_pair)
-        success = await dataset.generateDataset(name, author, variables, description, time_interval,
-                                time_range, lookahead, step_size, sets)
-
-        return success

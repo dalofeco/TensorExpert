@@ -79,8 +79,9 @@ class ModelHandler(AuthenticatedRequestHandler):
                 # Parse the incoming data
                 data = json.loads(self.request.body.decode("utf-8"))
 
-                # Make sure all expected values supplied
-                pass
+                # Add username to data as author and current time as date
+                data['author'] = username
+                data['date'] = time.time()
 
                 # Create a modelDetails manager instance and a modelDetails from it
                 success = self.modelManager.generateModel(data)
@@ -94,8 +95,9 @@ class ModelHandler(AuthenticatedRequestHandler):
                 # Parse the incoming data
                 data = json.loads(self.request.body.decode("utf-8"))
 
-                # Make sure all expected values supplied
-                pass
+                # Add username to data as author
+                data['author'] = username
+                data['date'] = time.time()
 
                 # Create a modelDetails manager instance and a modelDetails from it
                 success = self.modelManager.updateModel(data)

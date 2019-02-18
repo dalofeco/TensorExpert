@@ -20,7 +20,7 @@ import {
     ActivationTypes,
     LayerTypes,
     VariableTypes,
-    VariableFunctionTypes
+    VariableFunctionTypes, AlgorithmTypes
 } from "../constants/ModelTypes";
 import {ModelsTypes} from "../stores/PropTypes";
 
@@ -36,6 +36,7 @@ class ModelEditor extends Component {
     DEFAULT_ACTIVATION_TYPE = ActivationTypes.RELU.value;
     DEFAULT_VARIABLE_FUNCTION = VariableFunctionTypes.INPUT.value;
     DEFAULT_DROPOUT_TYPE = LayerTypes.DROPOUT.types.REGULAR.value;
+    DEFAULT_OPTIMIZATION_ALGORITHM = AlgorithmTypes.RMSPROP.value;
 
     //
     // Define initial state
@@ -52,6 +53,9 @@ class ModelEditor extends Component {
             author: "",
             input_units: undefined,
             output_units: undefined,
+            optimization_algorithm: this.DEFAULT_OPTIMIZATION_ALGORITHM,
+            learning_rate: 0.001,
+            batch_size: 16,
         },
 
         // Temp state for UI
@@ -275,12 +279,13 @@ class ModelEditor extends Component {
     //
     generateReady = () => {
 
-        const {model_id, author, input_units, output_units} = this.state.details;
+        const {model_id, batch_size, optimization_algorithm, learning_rate, input_units, output_units} = this.state.details;
         const {layers, variables} = this.state;
 
         // Field existence check
         if (!(model_id)) return false;
-        if (!(author && input_units && output_units)) return false;
+        if (!(batch_size && input_units && output_units)) return false;
+        if (!(optimization_algorithm && learning_rate && Number(learning_rate))) return false;
         if (!(Number(input_units) && Number(output_units))) return false;
         if (!(layers && layers.length > 0)) return false;
 
@@ -315,17 +320,19 @@ class ModelEditor extends Component {
 
         // Get model details
         const {
-            model_id, author,
-            input_units, output_units,
+            model_id, learning_rate, optimization_algorithm,
+            input_units, output_units, batch_size,
         } = this.state.details;
 
         const {layers, variables} = this.state;
 
         const model = {
             model_id,
-            author,
             input_units,
             output_units,
+            learning_rate,
+            optimization_algorithm,
+            batch_size,
             layers,
             variables,
         };
@@ -536,8 +543,6 @@ class ModelEditor extends Component {
                                             <Form>
                                                 <Form.Input label='Model Name' value={details.model_id}
                                                             name="model_id" onChange={this.onModelChange}/>
-                                                <Form.Input label='Author' value={details.author}
-                                                            name="author" onChange={this.onModelChange}/>
 
                                                 <Header size='tiny'>Units</Header>
 
@@ -551,9 +556,44 @@ class ModelEditor extends Component {
                                                                 onChange={this.onModelChange}
                                                     />
                                                 </Form.Group>
+
+                                                <Form.Group>
+                                                    <Form.Input label='Batch Size' value={details.batch_size}
+                                                                name="batch_size" width={16}
+                                                                onChange={this.onModelChange}
+                                                    />
+                                                </Form.Group>
+
                                             </Form>
                                         </Grid.Column>
                                         <Grid.Column width={11} style={{textAlign: 'center'}}>
+
+                                            <Header size='small'>Optimization</Header>
+                                            <Divider clearing/>
+                                            <Form>
+                                                <Form.Group>
+                                                    <Form.Dropdown label='Optimization Algorithm'
+                                                                   fluid selection
+                                                                   options={Object.values(AlgorithmTypes)}
+                                                                   name='optimization_algorithm'
+                                                                   onChange={this.onModelChange}
+                                                                   value={details.optimization_algorithm}
+                                                                   required
+                                                                   width={11}/>
+
+                                                    <Form.Input label='Learning Rate'
+                                                                name='learning_rate'
+                                                                onChange={this.onModelChange}
+                                                                value={details.learning_rate}
+                                                                width={5}
+                                                                type='number'
+                                                                min={0}
+                                                                max={1}
+                                                                step={0.001}
+                                                                required/>
+                                                </Form.Group>
+                                            </Form>
+
                                             <Header size='small'>Variables</Header>
                                             <Divider clearing/>
                                             <Form>
