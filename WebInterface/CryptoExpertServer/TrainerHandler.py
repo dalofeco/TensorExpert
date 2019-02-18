@@ -126,18 +126,18 @@ class TrainerHandler(AuthenticatedRequestHandler):
                         self.sendError("Unable to delete trainer for specified id!")
 
             # Create trainer option
-            elif self.request.uri == "/data/trainers/train":
+            elif self.request.uri == "/data/trainers/startTrainer":
 
                 # Parse the incoming data
                 details = json.loads(self.request.body.decode("utf-8"))
 
                 # Make sure details supplied
                 if not details:
-                    self.sendError("Could not get train request details!")
+                    self.sendError("Could not get startTrainer request details!")
                     return
 
                 # Create trainer with specified details
-                success = self.trainerManager.train(details['trainer_id'])
+                success = self.trainerManager.startTrainer(details['trainer_id'])
 
                 if success:
                     self.sendSuccess()
@@ -211,8 +211,10 @@ class TrainerWebSocketHandler(WebSocketHandler):
                     self.trainerManager.unsubscribe(trainer_id)
 
                 # Subscribe websocket connection to trainer
-                self.trainerManager.subscribe(trainer_id, self)
+                logs = await self.trainerManager.subscribe(trainer_id, self)
+
                 self.subscription = trainer_id
+
 
                 # Log subscription success
                 Logger.logStatic("User [{}] subscribed to [{}].".format(self.username, trainer_id),

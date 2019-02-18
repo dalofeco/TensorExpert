@@ -1,7 +1,11 @@
 import React, {Component} from 'react';
+import ReactDOM from "react-dom";
 import PropTypes from 'prop-types';
-import {Button, Form, Grid, Header, Segment, TextArea} from "semantic-ui-react";
-import Loading from "./Loading";
+import {Button, Card, Form, Grid, Header, Segment, TextArea} from "semantic-ui-react";
+
+import Loading from "../components/Loading";
+import DatasetCard from "../components/DatasetCard";
+import ModelCard from "../components/ModelCard";
 
 
 class TrainerWindow extends Component {
@@ -21,15 +25,15 @@ class TrainerWindow extends Component {
     //
     subscribe = () => {
 
-        const {trainer, startTrainer} = this.props;
-        const {active, logDump} = this.state;
+        const {trainer} = this.props;
+        const {active} = this.state;
 
         if (!active) {
 
             let first = true;
 
             // Create new websocket connection
-            this.websocket = new WebSocket("wss://localhost/trainers/train/status");
+            this.websocket = new WebSocket("wss://localhost/trainers/startTrainer/status");
 
             // Define on open listener
             this.websocket.onopen = (event) => {
@@ -64,14 +68,12 @@ class TrainerWindow extends Component {
                         // Not first message
                     } else {
                         newLogMessages = event.data.toString();
-                        console.log(newLogMessages)
                     }
 
                     // Update state
                     this.setState((prevState) => {
                         const prevDump = prevState.logDump;
                         const newLogDump = prevDump + "\n" + newLogMessages;
-                        console.log(newLogDump);
                         return {
                             logDump: newLogDump,
                             active: true,
@@ -103,7 +105,17 @@ class TrainerWindow extends Component {
                 active: false,
             });
         }
+    };
 
+    componentDidUpdate = () => {
+        const {trainerTextArea} = this.refs;
+        if (trainerTextArea) {
+            console.log(trainerTextArea);
+            const trainerTextAreaRef = trainerTextArea.ref;
+            const scrollHeight = trainerTextAreaRef.scrollHeight;
+            // const clientHeight = trainerTextAreaRef.clientHeight;
+            ReactDOM.findDOMNode(trainerTextAreaRef).scrollTop = scrollHeight;
+        }
     };
 
     //
@@ -126,21 +138,26 @@ class TrainerWindow extends Component {
                         <Header>{title}</Header>
 
                         <Grid>
-                            <Grid.Row style={{height: '70%'}}>
+                            <Grid.Row style={{height: '100%'}}>
                                 <Grid.Column width={10}>
                                     <Form>
-                                        <TextArea rows={30} style={{scrollBehavior: 'auto'}} value={logDump}/>
+                                        <TextArea ref='trainerTextArea' rows={30} style={{scrollBehavior: 'auto'}}
+                                                  value={logDump}/>
                                     </Form>
                                 </Grid.Column>
                                 <Grid.Column width={6}>
-                                    <Segment>
+                                    <Card.Group itemsPerRow={2}>
+                                        <DatasetCard compact data={dataset}/>
+                                        <ModelCard compact data={model}/>
+                                    </Card.Group>
+                                    <Segment style={{float: 'bottom'}}>
                                         <Button style={{width: '100%'}} onClick={this.subscribe}
                                                 color={active ? 'red' : 'green'}>
                                             {active ? "Disconnect from Trainer" : "Connect to Trainer"}
                                         </Button>
-                                    </Segment>
-                                    <Segment>
-                                        <Button style={{width: '100%'}} onClick={() => startTrainer(trainer.trainer_id)}
+                                        <div style={{margin: '1em'}}/>
+                                        <Button style={{width: '100%'}}
+                                                onClick={() => startTrainer(trainer.trainer_id)}
                                                 color={trainer.training ? 'red' : 'green'}>
                                             {trainer.training ? "Stop Trainer" : "Start Trainer"}
                                         </Button>
@@ -148,7 +165,6 @@ class TrainerWindow extends Component {
                                 </Grid.Column>
                             </Grid.Row>
                         </Grid>
-
                     </Segment>
                 </div>
             )

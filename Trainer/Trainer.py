@@ -52,43 +52,20 @@ class Trainer:
                 self.details[key] = None
 
         # Define logging support for socket
-        self.socket = None
-        self.logMessages = []
+        self.logListener = None
 
     #
     # Logging function
     #
     async def log(self, message):
 
-        # Add log message to local list
-        self.logMessages.append(str(message))
-
         # Ff socket specified, send message through it
-        if self.socket:
-            await self.socket.write_message(message)
+        if self.logListener:
+            await self.logListener(message, self.trainer_id)
 
         # And log message normally
-        self.LOGGER.log(message)
+        # self.LOGGER.log(message)
 
-    #
-    # Dump logs into string
-    #
-    def getLogs(self):
-
-        # logs = ""
-        #
-        # for line in self.logMessages:
-        #     logs += line
-
-        return self.logMessages
-
-    #
-    #
-    #
-    def setSocket(self, socket):
-        print("SET SOCKET")
-        print(self.training)
-        self.socket = socket
 
     #
     # Export details into dict for saving

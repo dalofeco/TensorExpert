@@ -270,7 +270,7 @@ class TrainersContainer extends Component {
                                           console.log("altAction: trainMode")
                                       }}
                         />
-                        <Container id="MainAppContainer">
+                        <div style={{margin: '6em', marginRight: '4em', marginLeft: '4em'}}>
                             <TrainerWindow
                                 title="Training"
                                 loading={loading}
@@ -280,7 +280,7 @@ class TrainersContainer extends Component {
                                 startTrainer={this.startTrainer}
                                 onError={dispatchError}
                             />
-                        </Container>
+                        </div>
                     </div>
                 );
 

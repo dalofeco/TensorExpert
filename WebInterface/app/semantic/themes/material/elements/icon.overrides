@@ -855,7 +855,7 @@ i.icon.touch.app:before { content: '\e913'}
 i.icon.toys:before { content: '\e332'}
 i.icon.track.changes:before { content: '\e8e1'}
 i.icon.traffic:before { content: '\e565'}
-i.icon.train:before { content: '\e570'}
+i.icon.startTrainer:before { content: '\e570'}
 i.icon.tram:before { content: '\e571'}
 i.icon.transfer.within.a.station:before { content: '\e572'}
 i.icon.transform:before { content: '\e428'}

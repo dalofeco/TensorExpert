@@ -9,10 +9,13 @@ February 2019
 
 '''
 import asyncio
+import functools
 
 from Trainer.SequentialModelTrainer import SequentialModelTrainer
 from utils.Logger import Logger
 from utils import Safe
+import concurrent.futures
+import asyncio
 import json
 import os
 
@@ -27,8 +30,17 @@ class TrainerManager:
         # Define logger instance
         self.LOGGER = Logger("TrainerManager")
 
+        # Define executor pool for training sessions with specified max workers
+        self.executor = concurrent.futures.ThreadPoolExecutor(max_workers=4)
+
         # Define empty trainers dict
         self.trainers = {}
+
+        # Define empty subscriptions dict
+        self.subscriptions = {}
+
+        # Define emtpy logs dict
+        self.logs = {}
 
     #
     # Create a trainer from specified details and save it
@@ -65,6 +77,100 @@ class TrainerManager:
             self.LOGGER.logError("Did not specify crucial field: type")
 
         return success
+
+    #
+    # Start training a specific model
+    #
+    def startTrainer(self, trainer_id):
+
+        # Assume no future
+        success = None
+
+        # If trainer id present and not already training
+        if trainer_id in self.trainers:
+            if not self.trainers[trainer_id].training:
+
+                # Add log listener function
+                self.trainers[trainer_id].logListener = self.sendSubscribers
+
+                # Define empty log list
+                self.logs[trainer_id] = []
+
+                # Ensure future via asyncio of training
+                future = asyncio.ensure_future(self.trainers[trainer_id].train())
+
+                # Add callback to unsubscribe
+                future.add_done_callback(functools.partial(self.trainerFinished, trainer_id))
+
+                # Log
+                self.LOGGER.log("Started training {}".format(trainer_id))
+
+                success = True
+
+        return success
+
+    #
+    # Unregister the function listener
+    #
+    def trainerFinished(self, trainer_id, _task):
+        if trainer_id in self.trainers:
+            self.trainers[trainer_id].logListener = None
+            self.unsubscribe(trainer_id)
+
+        self.LOGGER.log("Finished training {}".format(trainer_id))
+
+    #
+    # Send msg to subscribers
+    #
+    async def sendSubscribers(self, message, trainer_id):
+
+        # If trainer id subscribed
+        if trainer_id in self.subscriptions:
+
+            # Get socket for trainer subscription and make sure its valid
+            socket = self.subscriptions[trainer_id]
+            if socket:
+
+                # Send message through socket
+                await socket.write_message(message)
+
+        self.logs[trainer_id].append(message)
+
+    #
+    # Subscribe a websocket connection to serve progress
+    #
+    async def subscribe(self, trainer_id, socket):
+
+        # If trainer_id in trainers
+        if trainer_id in self.trainers:
+
+            # Save socket as subscription
+            self.subscriptions[trainer_id] = socket
+
+            # Send logs if already defined
+            if trainer_id in self.logs:
+                logs = self.logs[trainer_id]
+            else:
+                logs = []
+
+            # Write out previous logged content
+            await socket.write_message({'logs': logs})
+
+
+
+    #
+    # Unsubscribe trainer from socket
+    #
+    def unsubscribe(self, trainer_id):
+
+        # If trainer_id in trainers
+        if trainer_id in self.trainers:
+
+            # If subscribed delete the subscription
+            if trainer_id in self.subscriptions:
+                del self.subscriptions[trainer_id]
+
+                return True
 
     #
     # Get summaries for each loaded trainer
@@ -187,48 +293,3 @@ class TrainerManager:
         self.loadTrainers()
 
         return success
-
-    #
-    # Start training a specific model
-    #
-    def train(self, trainer_id):
-
-        # Assume no future
-        success = None
-
-        # If trainer id present and not already training
-        if trainer_id in self.trainers:
-            if not self.trainers[trainer_id].training:
-                asyncio.ensure_future((self.trainers[trainer_id].train()))
-                success = True
-
-        return success
-
-    #
-    # Subscribe a websocket connection to serve progress
-    #
-    def subscribe(self, trainer_id, socket):
-
-        # If trainer_id in trainers
-        if trainer_id in self.trainers:
-
-            # Add socket parameter to trainer to subscribe writes
-            self.trainers[trainer_id].setSocket(socket)
-
-            # Write out previous logged content
-            socket.write_message({'logs': self.trainers[trainer_id].getLogs()})
-
-    #
-    # Unsubscribe trainer from socket
-    #
-    def unsubscribe(self, trainer_id):
-
-        # If trainer_id in trainers
-        if trainer_id in self.trainers:
-
-            # Set socket property to None
-            self.trainers[trainer_id].setSocket(None)
-
-
-
-

@@ -5,10 +5,13 @@ import {Card, Checkbox, Icon, Image, Segment} from "semantic-ui-react";
 
 import '../styles/DatasetCard.scss';
 
-const DatasetCard = ({data, cardClicked, cardSelected}) => {
+const DatasetCard = ({compact, data, cardClicked, cardSelected}) => {
     return (
         <Card fluid id="DatasetSummaryCard">
-            <Image src={'/img/logo.png'}/>
+            {!compact ? (
+                <Image src={'/img/logo.png'}/>
+                ) : ([])
+            }
             <Card.Content style={{textAlign: 'center'}}>
                 <Card.Header onClick={() => cardClicked(data.dataset_id)}>
                     {data.name}
@@ -29,14 +32,17 @@ const DatasetCard = ({data, cardClicked, cardSelected}) => {
                     {data.date}
                 </a>
             </Card.Content>
-            <Card.Content>
-                <Checkbox label="Select" onClick={() => cardSelected(data.dataset_id)}/>
-            </Card.Content>
+            {!compact ? (
+                <Card.Content>
+                    <Checkbox label="Select" onClick={() => cardSelected(data.dataset_id)}/>
+                </Card.Content>
+            ) : ([])}
         </Card>
     );
 };
 
 DatasetCard.propTypes = {
+    compact: PropTypes.bool,
     cardClicked: PropTypes.func.isRequired,
     cardSelected: PropTypes.func.isRequired,
     data: PropTypes.objectOf(

@@ -204,7 +204,7 @@ export const StartTrainer = (trainer_id) => {
         const jsonMsg = {trainer_id: trainer_id};
 
         // Define request options
-        const url = "/data/trainers/train";
+        const url = "/data/trainers/startTrainer";
         const options = {
             method: "POST",
             body: JSON.stringify(jsonMsg),

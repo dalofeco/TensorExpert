@@ -770,7 +770,7 @@ i.icon.tint:before { content: "\f043"; }
 i.icon.toggle.off:before { content: "\f204"; }
 i.icon.toggle.on:before { content: "\f205"; }
 i.icon.trademark:before { content: "\f25c"; }
-i.icon.train:before { content: "\f238"; }
+i.icon.startTrainer:before { content: "\f238"; }
 i.icon.transgender:before { content: "\f224"; }
 i.icon.transgender.alternate:before { content: "\f225"; }
 i.icon.trash:before { content: "\f1f8"; }

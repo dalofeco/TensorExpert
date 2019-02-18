@@ -4,7 +4,7 @@ from Trainer.Trainer import DNNTrainer
 trainer = DNNTrainer("BTC")
 
 # Run trainer with x epochs and x hrs of data
-trainer.train(10000)
+trainer.startTrainer(10000)
 
 #currentTime = time.time()
 #datasetHours = 372

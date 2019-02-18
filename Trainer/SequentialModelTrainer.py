@@ -59,7 +59,7 @@ class SequentialModelTrainer(Trainer):
             return False
 
         # Sleep for a second, give time to respond
-        await asyncio.sleep(1)
+        await asyncio.sleep(0.5)
 
         # Define training started
         self.training = True
@@ -68,8 +68,8 @@ class SequentialModelTrainer(Trainer):
         self.startTime = time.time()
         await self.log("---------------------------------------------------------")
         await self.log("-- Starting {0} Training - {1} Epochs - {2} Dataset --".format(self.details['name'],
-                                                                                 epochs,
-                                                                                 self.dataset.dataset['name']))
+                                                                                       epochs,
+                                                                                       self.dataset.dataset['name']))
         await self.log("---------------------------------------------------------")
 
         # Define tensorflow session
@@ -90,7 +90,10 @@ class SequentialModelTrainer(Trainer):
             model = self.model.model
 
             # Print model summary
-            model.summary()
+            model.summary(print_fn=lambda x: asyncio.ensure_future(self.log(x)))
+
+            # Wait to send summary
+            await asyncio.sleep(0.05)
 
             # Define all training and testing data in this object
             history = {
@@ -144,11 +147,14 @@ class SequentialModelTrainer(Trainer):
 
                     # Log epoch progress
                     await self.log("Epoch {0:02d}: - Loss: {1:.5f} - MAE: {2:.5f} - Acc: {3:.5f} - Sample Count: {4}"
-                             .format(i, history['training']['loss'][i],
-                                     history['training']['mae'][i] * 20000,
-                                     history['training']['acc'][i],
-                                     count)
-                             )
+                                   .format(i, history['training']['loss'][i],
+                                           history['training']['mae'][i] * 20000,
+                                           history['training']['acc'][i],
+                                           count)
+                                   )
+
+                    # Sleep for a bit
+                    await asyncio.sleep(0.1)
 
             else:
                 await self.log("No TRAIN set specified!")

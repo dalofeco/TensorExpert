@@ -8,7 +8,7 @@ March 2018
 '''
 
 # Verbose logging option
-VERBOSE = True
+VERBOSE = False
 
 
 # Validates input passed in as originalValue 

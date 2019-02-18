@@ -86,7 +86,7 @@ dataset = scaler.fit_transform(dataset);
 train_size = int(len(dataset) * 0.67);
 test_size = len(dataset) - train_size;
 
-# Split up dataset accordingly into train and test datasets
+# Split up dataset accordingly into startTrainer and test datasets
 train,test = dataset[0:train_size,:], dataset[train_size:len(dataset),:]
 
 # Define training and testing X and Y value arrays
@@ -136,7 +136,7 @@ testScore = math.sqrt(mean_squared_error(testY[0], testPredict[:,0]));
 print('Test Score: %.2f RMSE' % (testScore));
 
 
-# shift train predictions for plotting
+# shift startTrainer predictions for plotting
 trainPredictPlot = np.empty_like(dataset)
 trainPredictPlot[:, :] = np.nan
 trainPredictPlot[look_back:len(trainPredict)+look_back, :] = trainPredict
@@ -152,7 +152,7 @@ plt.show()
 
 
 
-# print(len(train), len(test));
+# print(len(startTrainer), len(test));
 
 # X, y = load_csvdata(rawdata, TIMESTEPS, seperate=False)
 
@@ -172,7 +172,7 @@ plt.show()
 #                                                       every_n_steps=PRINT_STEPS,
 #                                                       early_stopping_rounds=1000)
 
-# regressor.fit(X['train'], y['train'], monitors=[validation_monitor], logdir=LOG_DIR)
+# regressor.fit(X['startTrainer'], y['startTrainer'], monitors=[validation_monitor], logdir=LOG_DIR)
 
 
 # predicted = regressor.predict(X['test'])
