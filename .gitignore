@@ -18,7 +18,7 @@ WebInterface/node_modules
 
 Datasets/Datasets/*
 Models/Models/*
-Trainers/Trainers/*
+Trainer/Trainers/*
 
 test*.py
 
