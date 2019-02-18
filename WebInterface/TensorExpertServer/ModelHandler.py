@@ -3,7 +3,7 @@ from Datasets.Dataset import Dataset
 from Datasets.DatasetManager import DatasetManager
 from Models.ModelManager import ModelManager
 from Analytics.CryptoAnalytics import CryptoAnalytics
-from WebInterface.CryptoExpertServer.AuthenticatedRequestHandler import AuthenticatedRequestHandler
+from WebInterface.TensorExpertServer.AuthenticatedRequestHandler import AuthenticatedRequestHandler
 from utils.Logger import Logger
 from utils import Safe
 import json

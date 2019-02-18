@@ -1,4 +1,4 @@
-from WebInterface.CryptoExpertServer.AuthenticatedRequestHandler import AuthenticatedRequestHandler
+from WebInterface.TensorExpertServer.AuthenticatedRequestHandler import AuthenticatedRequestHandler
 from Agents.AgentManager import AgentManager
 from utils.Logger import Logger
 from tornado import httpclient

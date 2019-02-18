@@ -1,7 +1,7 @@
 {
     "name": "cryptoexpertreactui",
     "version": "1.0.0",
-    "description": "React web interface for CryptoExpert",
+    "description": "React web interface for TensorExpert",
     "main": "index.js",
     "scripts": {
         "start": "webpack-dev-server --progress --colors --mode development",
@@ -24,7 +24,7 @@
     "license": "MIT",
     "repository": {
         "type": "git",
-        "url": "https://github.com/dalofeco/CryptoExpert"
+        "url": "https://github.com/dalofeco/TensorExpert"
     },
     "jest": {
         "unmockedModulePathPatterns": [

@@ -1,6 +1,6 @@
-# CryptoExpert
+# TensorExpert
 
-CryptoExpert is a system that collects and analyzes data from live market feeds and media sources in an attempt to find correlations through statistical analysis and machine learning techniques to predict future prices and simulate (or execute) actual trades.
+TensorExpert is a system that collects and analyzes data from live market feeds and media sources in an attempt to find correlations through statistical analysis and machine learning techniques to predict future prices and simulate (or execute) actual trades.
 
 The real goal of this system is to provide a platform in which to experiment with different datasets, models, and training algorithms to produce optimal neural network models.
 
@@ -66,7 +66,7 @@ Under the `datasets` folder, there are several implementations for automating th
 
 ##### Documentation
 
-This folder provides diagrams as `.vsdx` documents for Microsoft Visio or `.pdf` documents that aid in achieving a wholesome understanding of the CryptoExpert system.
+This folder provides diagrams as `.vsdx` documents for Microsoft Visio or `.pdf` documents that aid in achieving a wholesome understanding of the TensorExpert system.
 
 
 ##### Logs
@@ -96,7 +96,7 @@ As the name suggests, utility classes are included within. Most importantly, the
 
 ##### Web Interface
 
-`CryptoExpertServer` defines a class that uses the Tornado framework to serve an authenticated web interface.
+`TensorExpertServer` defines a class that uses the Tornado framework to serve an authenticated web interface.
 
 
 ### Dependencies

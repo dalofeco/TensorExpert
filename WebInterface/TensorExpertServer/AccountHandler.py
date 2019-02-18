@@ -1,4 +1,4 @@
-from WebInterface.CryptoExpertServer.AuthenticatedRequestHandler import AuthenticatedRequestHandler
+from WebInterface.TensorExpertServer.AuthenticatedRequestHandler import AuthenticatedRequestHandler
 from Accounts.AccountManager import AccountManager
 from utils.Logger import Logger
 from utils import Safe

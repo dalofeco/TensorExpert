@@ -1,7 +1,7 @@
 '''
-CryptoExpertServer.py
+TensorExpertServer.py
 
-Defines the CryptoExpertServer class, responsible for starting
+Defines the TensorExpertServer class, responsible for starting
 the Tornado server to serve the web application for the browser,
 and the backend data interface.
 
@@ -16,14 +16,14 @@ import tornado
 import asyncio
 from tornado.web import RequestHandler
 
-from WebInterface.CryptoExpertServer.AccountHandler import AccountHandler
-from WebInterface.CryptoExpertServer.AppHandler import AppHandler
-from WebInterface.CryptoExpertServer.AgentHandler import AgentHandler
-from WebInterface.CryptoExpertServer.DatasetHandler import DatasetHandler
-from WebInterface.CryptoExpertServer.LoginHandler import LoginHandler
-from WebInterface.CryptoExpertServer.ModelHandler import ModelHandler
-from WebInterface.CryptoExpertServer.TrainerHandler import TrainerHandler
-from WebInterface.CryptoExpertServer.TrainerHandler import TrainerWebSocketHandler
+from WebInterface.TensorExpertServer.AccountHandler import AccountHandler
+from WebInterface.TensorExpertServer.AppHandler import AppHandler
+from WebInterface.TensorExpertServer.AgentHandler import AgentHandler
+from WebInterface.TensorExpertServer.DatasetHandler import DatasetHandler
+from WebInterface.TensorExpertServer.LoginHandler import LoginHandler
+from WebInterface.TensorExpertServer.ModelHandler import ModelHandler
+from WebInterface.TensorExpertServer.TrainerHandler import TrainerHandler
+from WebInterface.TensorExpertServer.TrainerHandler import TrainerWebSocketHandler
 
 from Accounts.AccountManager import AccountManager
 from Datasets.DatasetManager import DatasetManager
@@ -38,11 +38,11 @@ BASE_PATH = os.getcwd() + "/WebInterface/"
 
 
 # ----------------------------------------------------------- #
-#                     CryptoExpertServer                      #
+#                     TensorExpertServer                      #
 #   Defines a class to handle a tornado web application that  #
 #   establishes the link between request and handler classes  #
 # ----------------------------------------------------------- #
-class CryptoExpertServer:
+class TensorExpertServer:
     
     # Constructor
     def __init__(self, port=443):
@@ -60,7 +60,7 @@ class CryptoExpertServer:
         imgPath = self.BASE_PATH + "img/"
 
         # Define logger
-        self.LOGGER = Logger("CryptoExpertServer")
+        self.LOGGER = Logger("TensorExpertServer")
         
         # Define account, dataset, and model managers
         self.accountManager = AccountManager()
@@ -107,9 +107,9 @@ class CryptoExpertServer:
                     (r'/forgot-password',   LoginHandler, dict(AccountManager=self.accountManager)),
                     
                     # Account authentication based 
-                    # (r'/models', CryptoExpertServer.AccountHandler),
-                    # (r'/datasets', CryptoExpertServer.AccountHandler),
-                    # (r'/dashboard', CryptoExpertServer.AccountHandler),
+                    # (r'/models', TensorExpertServer.AccountHandler),
+                    # (r'/datasets', TensorExpertServer.AccountHandler),
+                    # (r'/dashboard', TensorExpertServer.AccountHandler),
 
                     # Account based requests
                     (r'/wallet',                        AccountHandler, dict(AccountManager=self.accountManager)),
@@ -148,7 +148,7 @@ class CryptoExpertServer:
                     (r'/agents/status', AgentHandler),
 
                     # And a handler for all else (*WARNING: ONLY FOR NOW*)
-                    # (r'/(.*)', CryptoExpertServer.HTMLHandler),
+                    # (r'/(.*)', TensorExpertServer.HTMLHandler),
                 ], **options)
 
                 # Define the class HTTP server with defined certificates for SSL

@@ -2,7 +2,7 @@ import asyncio
 
 from Authenticator.Authenticator import Authenticator
 from Trainer import SequentialModelTrainer
-from WebInterface.CryptoExpertServer.AuthenticatedRequestHandler import AuthenticatedRequestHandler
+from WebInterface.TensorExpertServer.AuthenticatedRequestHandler import AuthenticatedRequestHandler
 from Trainer.TrainerManager import TrainerManager
 from tornado.websocket import WebSocketHandler
 import tornado

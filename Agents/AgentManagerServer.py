@@ -1,7 +1,7 @@
 '''
-CryptoExpert.py by Dalofeco
+TensorExpert.py by Dalofeco
 
-This file provides the main execution for the CryptoExpert system,
+This file provides the main execution for the TensorExpert system,
 starting the AgentManager. UI is started separately for now.
 
 '''
@@ -55,7 +55,7 @@ class AgentManagerServer:
                     (r'/status', AgentManagerServer.AgentHandler, dict(getStatus=self.agentManager.getAgentStatus)),
 
                     # And a handler for all else (*WARNING: ONLY FOR NOW*)
-                    # (r'/(.*)', CryptoExpertServer.HTMLHandler),
+                    # (r'/(.*)', TensorExpertServer.HTMLHandler),
                 ], **options)
 
                 # Define the class HTTP server with defined certificates for SSL
