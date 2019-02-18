@@ -21,7 +21,7 @@ import abc
 #
 class Dataset:
     # Define acceptable keys for dataset sets
-    TRAINING_KEYS = ['startTrainer', 'training']
+    TRAINING_KEYS = ['train', 'training']
     VALIDATION_KEYS = ['validation', 'dev']
     TEST_KEYS = ['test']
     HOLDOUT_KEYS = ['holdout']
