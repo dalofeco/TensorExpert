@@ -53,9 +53,6 @@ class ModelsContainer extends Component {
         // Get datasets prop and mode switching functions
         const {models, dispatchInspectMode, dispatchCardsMode} = this.props;
 
-        console.log(models);
-        console.log(modelID);
-
         if (models && models[modelID])
             this.changeMode(dispatchInspectMode, modelID);
         else

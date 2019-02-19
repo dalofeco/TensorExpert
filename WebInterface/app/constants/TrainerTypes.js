@@ -7,6 +7,6 @@
 export const TrainerTypes = {
     SEQUENTIAL_MODEL_TRAINER: {
         text: 'Sequential Model Trainer',
-            value: 'SEQUENTIAL_MODEL_TRAINER',
+        value: 'SEQUENTIAL_MODEL_TRAINER',
     },
 };

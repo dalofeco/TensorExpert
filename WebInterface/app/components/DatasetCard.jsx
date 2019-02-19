@@ -20,8 +20,14 @@ const DatasetCard = ({compact, data, cardClicked, cardSelected}) => {
                     {data.dataset_id}
                 </Card.Meta>
                 <Card.Description>
-                    {data.type}
+                    <b>{data.type}</b>
                 </Card.Description>
+                <Card.Meta>
+                    Input Length: {data.input_length}
+                </Card.Meta>
+                <Card.Meta>
+                    Total Samples: {data.total_samples}
+                </Card.Meta>
             </Card.Content>
             <Card.Content extra>
                 <a>

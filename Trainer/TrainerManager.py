@@ -112,8 +112,18 @@ class TrainerManager:
     #
     # Unregister the function listener
     #
-    def trainerFinished(self, trainer_id, _task):
+    def trainerFinished(self, trainer_id, future):
+
         if trainer_id in self.trainers:
+
+            # If an error occurred and we got a subscription
+            err = future.exception()
+            if err and trainer_id in self.subscriptions:
+
+                # Send error via subscription socket
+                self.subscriptions[trainer_id].write_message(str(err))
+
+            # Unsubscribe trainer and log listener
             self.trainers[trainer_id].logListener = None
             self.unsubscribe(trainer_id)
 

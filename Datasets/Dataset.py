@@ -87,7 +87,7 @@ class Dataset(TEBaseClass):
                 dataset = dataset.map(self.normalize_data)
 
                 # Batch elements
-                dataset = dataset.batch(batch_size)
+                dataset = dataset.batch(batch_size, drop_remainder=True)
 
                 # Shuffle dataset if specified
                 if shuffle:
@@ -97,7 +97,7 @@ class Dataset(TEBaseClass):
                 dataset = dataset.prefetch(prefetch)
 
                 # Calculate the length of the dataset
-                length = int(np.ceil([len(records) / batch_size])[0])
+                length = int(np.floor([len(records) / batch_size])[0])
 
                 datasets[setName] = (dataset, length)
 

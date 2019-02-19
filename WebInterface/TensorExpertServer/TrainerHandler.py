@@ -125,10 +125,10 @@ class TrainerHandler(AuthenticatedRequestHandler):
                     # Try to delete it, send success if deleted
                     success = success and self.trainerManager.deleteTrainer(trainer_id)
 
-                    if success:
-                        self.sendSuccess()
-                    else:
-                        self.sendError("Unable to delete trainer for specified id!")
+                if success:
+                    self.sendSuccess()
+                else:
+                    self.sendError("Unable to delete trainer for specified id!")
 
             # Create trainer option
             elif self.request.uri == "/data/trainers/startTrainer":

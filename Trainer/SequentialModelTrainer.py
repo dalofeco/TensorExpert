@@ -23,9 +23,8 @@ class SequentialModelTrainer(Trainer):
     EXPECTED_DETAILS = Trainer.EXPECTED_DETAILS
 
     #
-    # Constructor
-    #
     def __init__(self, trainer_id, details):
+        """Constructor for SequentialModelTrainer must include trainer_id and all details"""
 
         # Call superclass constructor which loads self.details
         super().__init__(trainer_id, details)
@@ -49,9 +48,12 @@ class SequentialModelTrainer(Trainer):
         self.startTime = None
 
     #
-    # Method to initiate training process
-    #
     async def train(self, epochs=50):
+        """ Method to initiate training process.
+
+            Parameters:
+                epochs <integer>: number of epochs to train for
+        """
 
         # Make sure model and dataset are specified and loaded
         if not (self.dataset and self.model):
@@ -66,11 +68,11 @@ class SequentialModelTrainer(Trainer):
 
         # Performance metrics
         self.startTime = time.time()
-        await self.log("---------------------------------------------------------")
+        await self.log("----------------------------------------------------------------")
         await self.log("-- Starting {0} Training - {1} Epochs - {2} Dataset --".format(self.details['name'],
                                                                                        epochs,
                                                                                        self.dataset.details['name']))
-        await self.log("---------------------------------------------------------")
+        await self.log("----------------------------------------------------------------")
 
         # Define tensorflow session
         with tf.Session() as sess:
@@ -119,6 +121,10 @@ class SequentialModelTrainer(Trainer):
                 # Extract dataset and its length and make an initializable iterator
                 train_dataset, train_length = datasetSets[train_key]
                 train_iterator = train_dataset.make_initializable_iterator()
+
+                # Initialize dataset (restart to first data point)
+                sess.run(train_iterator.initializer)
+                dadad = sess.run(train_iterator.get_next())
 
                 # Training Loop
                 # Iterate for each epoch
