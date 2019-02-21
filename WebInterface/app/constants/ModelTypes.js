@@ -31,6 +31,10 @@ export const LayerTypes = {
             },
         },
     },
+    LSTM: {
+        text: 'LSTM',
+        value: 'LSTM',
+    }
 
 };
 
@@ -60,6 +64,10 @@ export const ActivationTypes = {
     SIGMOID: {
         text: 'Sigmoid',
         value: 'sigmoid',
+    },
+    HARD_SIGMOID: {
+        text: 'Hard Sigmoid',
+        value: 'hard_sigmoid'
     },
     SOFTMAX: {
         text: 'Softmax',

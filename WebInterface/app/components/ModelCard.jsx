@@ -98,8 +98,8 @@ const ModelCard = ({compact, data, cardClicked, cardSelected}) => {
 
 ModelCard.propTypes = {
     compact: PropTypes.bool,
-    cardClicked: PropTypes.func.isRequired,
-    cardSelected: PropTypes.func.isRequired,
+    cardClicked: PropTypes.func,
+    cardSelected: PropTypes.func,
     data: PropTypes.objectOf(
         PropTypes.shape({
             name: PropTypes.string,

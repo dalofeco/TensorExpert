@@ -32,9 +32,10 @@ class LayerTypes(ModelType):
     # Define types
     DENSE = 'DENSE'
     DROPOUT = 'DROPOUT'
+    LSTM = 'LSTM'
 
     # Define all into one list
-    list = [DENSE, DROPOUT]
+    list = [DENSE, DROPOUT, LSTM]
 
     # Inner layer types distinction
     class DropoutLayerTypes:
@@ -55,6 +56,7 @@ class ActivationTypes(ModelType):
     SIGMOID = 'sigmoid'
     SOFTMAX = 'softmax'
     TANH = 'tanh'
+    HARD_SIGMOID = 'hard_sigmoid'
 
     # Define all into one list
-    list = [RELU, SIGMOID, SOFTMAX, TANH]
+    list = [RELU, SIGMOID, SOFTMAX, TANH, HARD_SIGMOID]

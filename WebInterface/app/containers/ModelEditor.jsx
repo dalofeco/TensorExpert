@@ -34,6 +34,7 @@ class ModelEditor extends Component {
     DEFAULT_VARIABLE_TYPE = VariableTypes.INTEGER.value;
     DEFAULT_LAYER_TYPE = LayerTypes.DENSE.value;
     DEFAULT_ACTIVATION_TYPE = ActivationTypes.RELU.value;
+    DEFAULT_RECURRENT_ACTIVATION = ActivationTypes.HARD_SIGMOID.value;
     DEFAULT_VARIABLE_FUNCTION = VariableFunctionTypes.INPUT.value;
     DEFAULT_DROPOUT_TYPE = LayerTypes.DROPOUT.types.REGULAR.value;
     DEFAULT_OPTIMIZATION_ALGORITHM = AlgorithmTypes.RMSPROP.value;
@@ -69,6 +70,7 @@ class ModelEditor extends Component {
 
             // Layer temp state
             activation_type: this.DEFAULT_ACTIVATION_TYPE,
+            recurrent_activation: this.DEFAULT_RECURRENT_ACTIVATION,
             layer_type: this.DEFAULT_LAYER_TYPE,
             dropout_type: this.DEFAULT_DROPOUT_TYPE,
             dropout_rate: 0.5,
@@ -169,7 +171,7 @@ class ModelEditor extends Component {
 
         // Get all possible inputs
         const {
-            layer_type, activation_type,
+            layer_type, activation_type, recurrent_activation,
             l1_regularization, l2_regularization, units_multiplier,
             dropout_rate, dropout_type,
         } = this.state.temp;
@@ -210,7 +212,32 @@ class ModelEditor extends Component {
             // Add optional properties
             if (dropout_rate) node.dropout_rate = dropout_rate;
 
-            layer.push(node);
+            const { layers } = this.state;
+            const lastMultiplier = layers[layers.length-1].length;
+
+            // Add copies for each unit multiplier
+            for (let i = 0; i < lastMultiplier; i++) {
+                layer.push(node);
+            }
+
+        // For LSTM layers
+        } else if (layer_type === LayerTypes.LSTM.value) {
+
+            // Define base node
+            const node = {
+                type: layer_type,
+                activation: activation_type,
+                recurrent_activation,
+            };
+
+            if (l1_regularization) node.l1_regularization = l1_regularization;
+            if (l2_regularization) node.l2_regularization = l2_regularization;
+
+            // Add copies for each unit multiplier
+            for (let i = 0; i < Number(units_multiplier); i++) {
+                layer.push(node);
+            }
+
 
         // Unrecognized layer
         } else {
@@ -343,7 +370,7 @@ class ModelEditor extends Component {
             dispatchCreateModel,
             dispatchUpdateModel,
             dispatchRefreshModels,
-            dispatchErrorMessage
+            dispatchError,
         } = this.props;
 
         // Create mode
@@ -351,14 +378,14 @@ class ModelEditor extends Component {
             dispatchCreateModel(model)
                 .then(() => dispatchRefreshModels())
                 .then(() => dispatchCardsMode())
-                .catch((err) => dispatchErrorMessage(err));
+                .catch((err) => dispatchError(err));
 
         // Edit mode specified
         } else {
             dispatchUpdateModel(model)
                 .then(() => dispatchRefreshModels())
                 .then(() => dispatchCardsMode())
-                .catch((err) => dispatchErrorMessage(err));
+                .catch((err) => dispatchError(err));
         }
     };
 
@@ -416,7 +443,7 @@ class ModelEditor extends Component {
 
         // Load UI variable mappings
         const {
-            layer_type, activation_type, units_multiplier,
+            layer_type, activation_type, recurrent_activation, units_multiplier,
             variable_name, variable_type, variable_function,
             dropout_rate, dropout_type, l1_regularization, l2_regularization,
         } = this.state.temp;
@@ -440,13 +467,13 @@ class ModelEditor extends Component {
                                                    name='layer_type'
                                                    onChange={this.onTempChange}
                                                    value={layer_type}
-                                                   width={7}
+                                                   width={4}
                                                    required
                                     />
 
 
                                     { // DENSE Layer
-                                        layer_type === "DENSE" ? (
+                                        layer_type === LayerTypes.DENSE.value ? (
                                             <Form.Group
                                                 style={{width: '100%', marginBottom: '0.5em', marginRight: '0.5em'}}>
                                                 <Form.Dropdown placeholder='Activation Type'
@@ -491,7 +518,7 @@ class ModelEditor extends Component {
                                             </Form.Group>
 
                                             // Spatial Dropout or Dropout
-                                        ) : layer_type === "DROPOUT" || layer_type.substr(0, 15) === "SPATIAL_DROPOUT" ?
+                                        ) : layer_type === LayerTypes.DROPOUT.value || layer_type.substr(0, 15) === "SPATIAL_DROPOUT" ?
                                             (
                                                 <Form.Group style={{width: '100%', marginBottom: '0.5em'}}>
                                                     <Form.Dropdown placeholder='Dropout Type'
@@ -515,7 +542,61 @@ class ModelEditor extends Component {
                                                                 required
                                                     />
                                                 </Form.Group>
-                                            ) : ([])
+
+                                            // LSTM layer
+                                            ) : layer_type === LayerTypes.LSTM.value ? (
+                                                <Form.Group style={{width: '100%', marginBottom: '0.5em'}}>
+                                                    <Form.Dropdown placeholder='Activation'
+                                                                   label='Activation Type'
+                                                                   fluid selection options={Object.values(ActivationTypes)}
+                                                                   name='activation_type'
+                                                                   value={activation_type}
+                                                                   onChange={this.onTempChange}
+                                                                   width={5}
+                                                                   required
+                                                    />
+                                                    <Form.Dropdown placeholder='Recurrent Activation'
+                                                                   label='Recurrent Activation'
+                                                                   fluid selection options={Object.values(ActivationTypes)}
+                                                                   name='recurrent_activation'
+                                                                   value={recurrent_activation}
+                                                                   onChange={this.onTempChange}
+                                                                   width={5}
+                                                                   required
+                                                    />
+                                                    <Form.Input label='Units Multiplier'
+                                                                name='units_multiplier'
+                                                                onChange={this.onTempChange}
+                                                                value={units_multiplier}
+                                                                width={2}
+                                                                type='number'
+                                                                required
+                                                                min={0}
+                                                                max={32}
+                                                    />
+                                                    <Form.Input label='L1 Regularization'
+                                                                name='l1_regularization'
+                                                                onChange={this.onTempChange}
+                                                                value={l1_regularization}
+                                                                width={2}
+                                                                type='number'
+                                                                min={0}
+                                                                max={1}
+                                                                step={0.01}
+                                                    />
+                                                    <Form.Input label='L2 Regularization'
+                                                                name='l2_regularization'
+                                                                onChange={this.onTempChange}
+                                                                value={l2_regularization}
+                                                                width={2}
+                                                                type='number'
+                                                                min={0}
+                                                                max={1}
+                                                                step={0.01}
+                                                    />
+                                                </Form.Group>
+
+                                            ) : (null)
                                     }
                                 </Form.Group>
                                 <Form.Group>
@@ -664,7 +745,7 @@ const mapStateToProps = state => {
 
 // Maps the dispatcher wrapper methods to properties
 const mapDispatchToProps = {
-    dispatchErrorMessage: DisplayErrorAction,
+    dispatchError: DisplayErrorAction,
     dispatchCreateModel: ModelCreate,
     dispatchUpdateModel: ModelUpdate,
     dispatchCardsMode: ModelCardsModeAction,

@@ -146,7 +146,7 @@ class CryptoMongoHelper(MongoHelper):
         prices = {}
         
         # Fetch the last price using built-in function
-        lastPrices = await (self.getLastNHoursPrices(currencyPairs, 1))
+        lastPrices = await self.getLastNHoursPrices(currencyPairs, 1)
         
         # Convert the dict of arrays into a dict of a single dict by iterating
         for currencyPair, data in lastPrices.items():

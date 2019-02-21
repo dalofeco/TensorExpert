@@ -77,15 +77,18 @@ class SequentialModelTrainer(Trainer):
         # Define tensorflow session
         with tf.Session() as sess:
 
+            # Get model specified batch size
+            batch_size = self.model.details['batch_size']
+
             # Load dataset and its details
-            datasetSets = self.dataset.loadDataset()
-            datasetDetails = self.dataset.details
+            dataset_sets = self.dataset.loadDataset(batch_size)
+            dataset_details = self.dataset.details
 
             # Find out which sets are specified
-            train_key = Safe.whichKeyInDict(datasetSets, Dataset.TRAINING_KEYS)
-            validation_key = Safe.whichKeyInDict(datasetSets, Dataset.VALIDATION_KEYS)
-            test_key = Safe.whichKeyInDict(datasetSets, Dataset.TEST_KEYS)
-            holdout_key = Safe.whichKeyInDict(datasetSets, Dataset.HOLDOUT_KEYS)
+            train_key = Safe.whichKeyInDict(dataset_sets, Dataset.TRAINING_KEYS)
+            validation_key = Safe.whichKeyInDict(dataset_sets, Dataset.VALIDATION_KEYS)
+            test_key = Safe.whichKeyInDict(dataset_sets, Dataset.TEST_KEYS)
+            holdout_key = Safe.whichKeyInDict(dataset_sets, Dataset.HOLDOUT_KEYS)
 
             # Generate model and get it
             self.model.generateModel()
@@ -119,7 +122,7 @@ class SequentialModelTrainer(Trainer):
             if train_key:
 
                 # Extract dataset and its length and make an initializable iterator
-                train_dataset, train_length = datasetSets[train_key]
+                train_dataset, train_length = dataset_sets[train_key]
                 train_iterator = train_dataset.make_initializable_iterator()
 
                 # Initialize dataset (restart to first data point)
@@ -177,7 +180,7 @@ class SequentialModelTrainer(Trainer):
                 test_timesteps = 8
 
                 # Extract dataset and its length and make an initializable iterator
-                test_dataset, test_length = datasetSets[test_key]
+                test_dataset, test_length = dataset_sets[test_key]
                 test_iterator = test_dataset.make_initializable_iterator()
 
                 # Initialize test dataset iterator

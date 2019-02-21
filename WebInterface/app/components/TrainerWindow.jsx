@@ -1,11 +1,13 @@
 import React, {Component} from 'react';
 import ReactDOM from "react-dom";
+import { connect } from "react-redux"
 import PropTypes from 'prop-types';
 import {Button, Card, Form, Grid, Header, Segment, TextArea} from "semantic-ui-react";
 
 import Loading from "../components/Loading";
 import DatasetCard from "../components/DatasetCard";
 import ModelCard from "../components/ModelCard";
+import {GetDatasetData} from "../actions/DatasetActions";
 
 
 class TrainerWindow extends Component {
@@ -17,6 +19,8 @@ class TrainerWindow extends Component {
     state = {
         active: false,
         logDump: "",
+        datasetEdit: null,
+        modelEdit: null,
     };
 
 
@@ -110,13 +114,27 @@ class TrainerWindow extends Component {
     componentDidUpdate = () => {
         const {trainerTextArea} = this.refs;
         if (trainerTextArea) {
-            console.log(trainerTextArea);
             const trainerTextAreaRef = trainerTextArea.ref;
             const scrollHeight = trainerTextAreaRef.scrollHeight;
             // const clientHeight = trainerTextAreaRef.clientHeight;
             ReactDOM.findDOMNode(trainerTextAreaRef).scrollTop = scrollHeight;
         }
     };
+
+    // On click dataset card
+    datasetClicked = () => {
+        const { dataset } = this.props;
+        // Update state
+        this.setState({ datasetEdit: dataset.dataset_id })
+    };
+
+    // On click model card
+    modelClicked = () => {
+        const { model } = this.props;
+        // Update state
+        this.setState({ modelEdit: model.model_id })
+    };
+
 
     //
     // Render component
@@ -126,9 +144,9 @@ class TrainerWindow extends Component {
         const {title, loading, trainer, dataset, model, startTrainer, onError} = this.props;
 
         // Get log dump from state
-        const {active, logDump} = this.state;
+        const { active, logDump, modelEdit, datasetEdit } = this.state;
 
-        if (loading) return (<Loading loading={loading}/>)
+        if (loading) return (<Loading loading={loading}/>);
 
         // TRAINING MODE
         else {
@@ -147,8 +165,8 @@ class TrainerWindow extends Component {
                                 </Grid.Column>
                                 <Grid.Column width={6}>
                                     <Card.Group itemsPerRow={2}>
-                                        <DatasetCard compact data={dataset}/>
-                                        <ModelCard compact data={model}/>
+                                        <DatasetCard compact data={dataset} cardClicked={this.datasetClicked}/>
+                                        <ModelCard compact data={model} cardClicked={this.modelClicked}/>
                                     </Card.Group>
                                     <Segment style={{float: 'bottom'}}>
                                         <Button style={{width: '100%'}} onClick={this.subscribe}
@@ -182,4 +200,20 @@ TrainerWindow.propTypes = {
     onError: PropTypes.func.isRequired,
 };
 
-export default TrainerWindow;
+const mapStateToProps = state => ({
+
+    loading: state.trainers.loading,
+    datasets: state.datasets.datasets,
+    trainers: state.trainers.trainers,
+
+
+});
+
+const mapDispatchToProps = {
+    dispatchGetDatasetData: GetDatasetData,
+};
+
+export default connect(
+    mapStateToProps,
+    mapDispatchToProps)
+(TrainerWindow);

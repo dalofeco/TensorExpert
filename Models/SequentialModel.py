@@ -19,7 +19,6 @@ from utils.Logger import Logger
 #       for TensorFlow
 #
 class SequentialModel(Model):
-
     # Define expected class details
     EXPECTED_DETAILS = Model.EXPECTED_DETAILS + ["input_units", "output_units", "batch_size",
                                                  "learning_rate", "optimization_algorithm"]
@@ -30,7 +29,8 @@ class SequentialModel(Model):
     EXPECTED_GENERATE_DETAILS = list(set(EXPECTED_ATTRIBUTES + EXPECTED_DETAILS))
 
     # Define default activation function
-    DEFAULT_ACTIVATION = 'relu'
+    DEFAULT_ACTIVATION = ActivationTypes.RELU
+    DEFAULT_RECURRENT_ACTIVATION = ActivationTypes.HARD_SIGMOID
 
     #
     # Constructor
@@ -92,7 +92,7 @@ class SequentialModel(Model):
                 # Get optional L2 Regularization Rate
                 regularization = None
                 if 'l2_regularization' in node:
-                    rate = node['l2_regularization']
+                    rate = float(node['l2_regularization'])
                     if not (0 < rate < 1):
                         rate = 0.5
 
@@ -100,7 +100,7 @@ class SequentialModel(Model):
 
                 # Or L1 Regularization
                 elif 'l1_regularization' in node:
-                    rate = node['l1_regularization']
+                    rate = float(node['l1_regularization'])
                     if not (0 < rate < 1):
                         rate = 0.5
                     regularization = tf.keras.regularizers.l1(rate)
@@ -110,6 +110,41 @@ class SequentialModel(Model):
                     int(input_units) * int(multiplier),
                     kernel_regularizer=regularization,
                     activation=activation))
+
+            # LSTM Layer
+            elif node['type'] == LayerTypes.LSTM:
+
+                # Make sure allowed activation function is supplied in node
+                if not node['activation'] in ActivationTypes.list:
+                    raise Exception("Activation {} not supported.".format(node['activation']))
+
+                # If specific recurrent activation specified
+                if 'recurrent_activation' in node:
+                    recurrent_activation = node['recurrent_activation']
+                else:
+                    recurrent_activation = self.DEFAULT_RECURRENT_ACTIVATION
+
+                # Get optional L2 Regularization Rate
+                regularization = None
+                if 'l2_regularization' in node:
+                    rate = float(node['l2_regularization'])
+                    if not (0 < rate < 1):
+                        rate = 0.5
+
+                    regularization = tf.keras.regularizers.l2(rate)
+
+                # Or L1 Regularization
+                elif 'l1_regularization' in node:
+                    rate = float(node['l1_regularization'])
+                    if not (0 < rate < 1):
+                        rate = 0.5
+                    regularization = tf.keras.regularizers.l1(rate)
+
+                # Add LSTM layer with options
+                model.add(keras.layers.LSTM(int(input_units) * int(multiplier),
+                                            activation=node['activation'],
+                                            recurrent_activation=recurrent_activation,
+                                            kernel_regularizer=regularization))
 
             # DROPOUT Layer
             elif node['type'] == LayerTypes.DROPOUT:

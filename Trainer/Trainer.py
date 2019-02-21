@@ -64,7 +64,7 @@ class Trainer:
             await self.logListener(message, self.trainer_id)
 
         # And log message normally
-        # self.LOGGER.log(message)
+        self.LOGGER.log(message)
 
 
     #

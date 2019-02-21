@@ -42,16 +42,17 @@ class MediaMongoHelper(MongoHelper):
         self.sourceName = sourceName
         
         # Check if source name supplied
-        if (sourceName):
+        if sourceName:
+
             # Check exchange is supported
             if sourceName not in MediaSources['RSS'].keys():
 
                 # Log error and raise exception
-                self.LOGGER.log("Media source not supported");
+                self.LOGGER.log("Media source not supported")
                 raise Exception("Media source not supported:" + str(sourceName))
 
             # Connect to database, source name collection
-            self.connectDatabase("MEDIA", sourceName);
+            self.connectDatabase("MEDIA", sourceName)
             
         else:
             # Otherwise connect to media database, no collection 
@@ -102,7 +103,7 @@ class MediaMongoHelper(MongoHelper):
             else:
 
                 # Add to database collection
-                await (self.collection.insert_one(entry))
+                await self.collection.insert_one(entry)
                 self.LOGGER.log("New entry added to {} database".format(self.sourceName))
                 
                 # Mark success
@@ -157,7 +158,7 @@ class MediaMongoHelper(MongoHelper):
                 collection = self.db[source]
                 
                 # Find and iterate the hour entries in defined time range
-                for mediaDocument in (await collection.find(
+                async for mediaDocument in collection.find(
                     {
                         "_id": 
                         {
@@ -165,7 +166,7 @@ class MediaMongoHelper(MongoHelper):
                             '$lt': endTimeID
                         }, 
                     }
-                )):
+                ):
                 
                     # Append entry
                     entries.append(mediaDocument)
