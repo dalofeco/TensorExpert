@@ -138,9 +138,10 @@ class BinanceAgent(CryptoAgent):
             self.LOGGER.log(str(ex))
 
         # Catch exceptions and log to file
-        except Exception as ex:
-            self.LOGGER.logError(str(ex))
-            await asyncio.sleep(5)
+        # except Exception as ex:
+        #     self.LOGGER.logError(str(ex))
+
+        await asyncio.sleep(5)
 
     # Handles message received via socket
     async def handleMessage(self, msg):
