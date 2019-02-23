@@ -138,8 +138,8 @@ class BinanceAgent(CryptoAgent):
             self.LOGGER.log(str(ex))
 
         # Catch exceptions and log to file
-        # except Exception as ex:
-        #     self.LOGGER.logError(str(ex))
+        except Exception as ex:
+            self.LOGGER.logError("{}: {}".format(str(type(ex)), str(ex)))
 
         await asyncio.sleep(5)
 
@@ -266,15 +266,16 @@ class GDAXAgent(CryptoAgent):
             self.LOGGER.log("Websocket disconnected..")
             self.LOGGER.log(str(ex))
 
-            # Catch keyboard interrupt and log 
+        # Catch keyboard interrupt and log
         except KeyboardInterrupt:
             self.LOGGER.log("Keyboard interrupt... stopping.")
             return
 
-            # Catch all exceptions and log before returning
-        except Exception as e:
-            self.LOGGER.logError(str(e))
-            return
+        # Catch exceptions and log to file
+        except Exception as ex:
+            self.LOGGER.logError("{}: {}".format(str(type(ex)), str(ex)))
+
+        await asyncio.sleep(5)
 
     ################################################
     # Override websocket client methods for events #
@@ -289,9 +290,9 @@ class GDAXAgent(CryptoAgent):
         try:
             # Parse json response
             msgObject = json.loads(msg)
+
         except ValueError:
-            self.LOGGER.logError("Invalid json response recieved: ")
-            self.LOGGER.logError(str(msg))
+            self.LOGGER.logError("Invalid json response recieved: {}".format(str(msg)))
             return False
 
         # Make sure message is proper and as expected
@@ -325,7 +326,6 @@ class GDAXAgent(CryptoAgent):
                     # Log message
                     self.LOGGER.log(msgObject['product_id'] + ": {}".format(tickerDbEntry['price']))
 
-                    
             else:
                 self.LOGGER.log("Ignoring non-ticker message: " + str(msgObject))
                 
