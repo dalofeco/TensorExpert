@@ -60,8 +60,8 @@ class SequentialModelTrainer(Trainer):
             self.LOGGER.logError("Dataset or model not loaded!")
             return False
 
-        # Sleep for a second, give time to respond
-        await asyncio.sleep(0.5)
+        # Allow other threads to work
+        await asyncio.sleep(0)
 
         # Define training started
         self.training = True
@@ -98,7 +98,7 @@ class SequentialModelTrainer(Trainer):
             model.summary(print_fn=lambda x: asyncio.ensure_future(self.log(x)))
 
             # Wait to send summary
-            await asyncio.sleep(0.05)
+            await asyncio.sleep(0)
 
             # Define all training and testing data in this object
             history = {
@@ -164,7 +164,7 @@ class SequentialModelTrainer(Trainer):
                                    )
 
                     # Sleep for a bit
-                    await asyncio.sleep(0.1)
+                    await asyncio.sleep(0)
 
             else:
                 await self.log("No TRAIN set specified!")
