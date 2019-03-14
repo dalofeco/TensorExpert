@@ -168,7 +168,7 @@ class BinanceAgent(CryptoAgent):
                 price = ((float(msgData['a']) * float(msgData['A'])) + (float(msgData['b']) * float(msgData['B']))) / (float(msgData['A']) + float(msgData['B']))
 
                 # Generate a currency pair string in format: [BTC-USD]
-                currencyPairString = (currencyPair[0:-3] + "-" + currencyPair[-3:]).upper()
+                # currencyPairString = (currencyPair[0:-3] + "-" + currencyPair[-3:]).upper()
 
                 # Create db entry
                 tickerDbEntry = {
@@ -302,41 +302,47 @@ class GDAXAgent(CryptoAgent):
             self.LOGGER.logError("Invalid json response recieved: {}".format(str(msg)))
             return False
 
-        # Make sure message is proper and as expected
-        if Safe.keysInDict(msgObject, ['type']):
-            
-            # Only store ticker messages
-            if msgObject['type'] == 'ticker':
+        try:
 
-                # Guaranteed keys sure everything else is in there
-                if Safe.keysInDict(msgObject, ['price', 'volume_24h', 'low_24h', 'high_24h',
-                                               'product_id', 'best_bid', 'best_ask']):
-            
-                    # Get the currency pair
-                    currencyPair = msgObject['product_id']
-            
-                    # Create db entry
-                    tickerDbEntry = {
-                        'time': time.time(),
-                        'price': msgObject['price'],
-                        'best_ask': msgObject['best_ask'],
-                        'best_bid': msgObject['best_bid'],
-                        'volume_24h': msgObject['volume_24h'],
-                    }
-                    
-                    # Write ticker to JSON file for quick easy access
-                    self.writeTickerJSON(tickerDbEntry, currencyPair)
+            # Make sure message is proper and as expected
+            if Safe.keysInDict(msgObject, ['type']):
 
-                    # Get mongo helper for defined product id and add price entry
-                    await self.mongoHelper.addPriceEntry(tickerDbEntry, currencyPair)
-                    
-                    # Log message
-                    self.LOGGER.log(msgObject['product_id'] + ": {}".format(tickerDbEntry['price']))
+                # Only store ticker messages
+                if msgObject['type'] == 'ticker':
+
+                    # Guaranteed keys sure everything else is in there
+                    if Safe.keysInDict(msgObject, ['price', 'volume_24h', 'low_24h', 'high_24h',
+                                                   'product_id', 'best_bid', 'best_ask']):
+
+                        # Get the currency pair
+                        currencyPair = msgObject['product_id']
+
+                        # Create db entry
+                        tickerDbEntry = {
+                            'time': time.time(),
+                            'price': msgObject['price'],
+                            'best_ask': msgObject['best_ask'],
+                            'best_bid': msgObject['best_bid'],
+                            'volume_24h': msgObject['volume_24h'],
+                        }
+
+                        # Write ticker to JSON file for quick easy access
+                        self.writeTickerJSON(tickerDbEntry, currencyPair)
+
+                        # Get mongo helper for defined product id and add price entry
+                        await self.mongoHelper.addPriceEntry(tickerDbEntry, currencyPair)
+
+                        # Log message
+                        self.LOGGER.log(msgObject['product_id'] + ": {}".format(tickerDbEntry['price']))
+
+                else:
+                    self.LOGGER.log("Ignoring non-ticker message: " + str(msgObject))
 
             else:
-                self.LOGGER.log("Ignoring non-ticker message: " + str(msgObject))
-                
-        else:
-            self.LOGGER.logError("Message type unknown")
+                self.LOGGER.logError("Message type unknown")
+
+        except Exception as e:
+            self.LOGGER.logError("UNKNOWN ERROR: Could not handle message")
+            self.LOGGER.logError(e)
 
 # End of GDAXAgent class definition
