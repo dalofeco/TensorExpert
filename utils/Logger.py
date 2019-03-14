@@ -3,7 +3,8 @@
 #
 import time
 import datetime
-
+import json
+from pushbullet import Pushbullet
 
 # Handles logging methods for conveniences
 class Logger:
@@ -18,8 +19,24 @@ class Logger:
         else:
             self._TAG = "LOGGER"
 
+        # Pushbullet client
+        self.pb = None
+
+        with open("Constants/pushbullet.json") as pushbulletKeyFile:
+            pushbulletJSON = json.loads(pushbulletKeyFile.read())
+            pb_api_key = pushbulletJSON['key']
+            self.pb = Pushbullet(pb_api_key)
+
         # Save option for console printing
         self._CONSOLE = console
+
+    #
+    #
+    #
+    def pbPush(self, title, message):
+
+        if self.pb:
+            self.pb.push_note(title, message);
 
     #
     # Function for logging messages to files or console

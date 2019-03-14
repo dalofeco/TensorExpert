@@ -12,6 +12,8 @@ Logs/*.log
 credentials/
 *credentials.json
 
+Constants/pushbullet.json
+
 WebInterface/tickers/*.json
 WebInterface/secure/*.json
 WebInterface/node_modules
