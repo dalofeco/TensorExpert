@@ -40,14 +40,21 @@ class Agent(abc.ABC):
         # Infinite loop
         while True:
 
-            # Set as active
-            self.active = True
+            try:
 
-            # Run agent and wait for stopping
-            await self.run()
+                # Set as active
+                self.active = True
 
-            # Gracefully sleep 10 seconds on disconnect
-            await asyncio.sleep(10)
+                # Run agent and wait for stopping
+                await self.run()
+
+                # Gracefully sleep 10 seconds on disconnect
+                await asyncio.sleep(10)
+
+            except Exception as e:
+                self.LOGGER.logError("Error occurred on main start()!!!")
+                self.LOGGER.logError(e)
+                await asyncio.sleep(10)
 
     # Run function defines agent running behavior
     @abc.abstractmethod
