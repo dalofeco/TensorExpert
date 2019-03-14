@@ -6,7 +6,9 @@ from Constants.MediaSources import MediaSources
 from utils.Logger import Logger
 from utils import Safe
 import asyncio
+import logging
 
+logging.getLogger("asyncio").setLevel(logging.DEBUG)
 
 class AgentManager:
     
