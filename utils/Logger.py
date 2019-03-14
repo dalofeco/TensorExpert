@@ -7,21 +7,21 @@ import datetime
 
 # Handles logging methods for conveniences
 class Logger:
-    
     LOG_DIR = "Logs/"
-    
+
     # Constructor
     def __init__(self, tag, console=True):
-    
+
         # Save the tag, must be a string
         if isinstance(tag, str):
             self._TAG = tag
         else:
             self._TAG = "LOGGER"
-            
+
         # Save option for console printing
         self._CONSOLE = console
 
+    #
     # Function for logging messages to files or console
     # 
     # PARAMETERS:
@@ -29,20 +29,18 @@ class Logger:
     #   file: <boolean> - Specify whether to write out to log file
     #
     def log(self, message, file=True):
-    
+
         # Construct the log message
         logMessage = self.getTimeString() + " [" + self._TAG + "]: " + message
-    
+
         # If console printing is active, print the log string
         if self._CONSOLE:
             print(logMessage)
 
         # Only log to file if option is specified
         if file:
-
             # Open log file
             with open(self.LOG_DIR + self._TAG + ".log", "a+") as logFile:
-
                 # Write log message and close the file
                 logFile.write(logMessage + "\n")
                 logFile.close()
@@ -62,6 +60,7 @@ class Logger:
 
         print(logMessage)
 
+    #
     # Function for logging error messages to files or console
     #
     # PARAMETERS:
@@ -70,7 +69,40 @@ class Logger:
     def logError(self, message):
 
         # Construct the log message
-        logMessage = self.getTimeString() + " [" + self._TAG + "] ERROR:" + message
+        logMessage = self.getTimeString() + " [" + self._TAG + "] ERROR: " + message
+
+        # Print the log string
+        print(logMessage)
+
+        # Open log file
+        with open(self.LOG_DIR + self._TAG + ".log", "a+") as logFile:
+            # Write log message and close the file
+            logFile.write(logMessage + "\n")
+            logFile.close()
+
+        # Open errors log file
+        with open(self.LOG_DIR + "errors.log", "a+") as logFile:
+            # Write log message and close the file
+            logFile.write(logMessage + "\n")
+            logFile.close()
+
+    #
+    # Function for logging an Exception to error logs
+    #
+    # PARAMETERS:
+    #   exception: <Exception>
+    #   msg: <string>
+    #
+    def logException(self, exception, msg=None):
+
+        # Construct the log message
+        logMessage = ""
+        tagMessage = self.getTimeString() + " [" + self._TAG + "] "
+
+        if msg:
+            logMessage += tagMessage + "EXCEPTION MSG: " + str(msg) + "\n"
+
+        logMessage += tagMessage + "EXCEPTION (" + type(exception) + ") caught: " + str(exception)
 
         # Print the log string
         print(logMessage)

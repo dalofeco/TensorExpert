@@ -218,14 +218,14 @@ class RSSMediaAgent(MediaAgent):
                 await asyncio.sleep(self._REFRESH_RATE)
 
             except tornado.httpclient.HTTPClientError as e:
-                self.LOGGER.logError("Error with [{}]: {}".format(self.feed_url, str(e)))
+                self.LOGGER.logException(e, "Error with [{}]".format(self.feed_url))
                 await asyncio.sleep(5)
 
             # Catch exception
             except Exception as e:
                 
                 # Log exception
-                self.LOGGER.logError("Error occurred when parsing RSS feeds: " + str(e))
+                self.LOGGER.logException(e, "Error occurred when parsing RSS feeds.")
                 await asyncio.sleep(5)
         
         

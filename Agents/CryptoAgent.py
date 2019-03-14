@@ -139,7 +139,7 @@ class BinanceAgent(CryptoAgent):
 
         # Catch exceptions and log to file
         except Exception as ex:
-            self.LOGGER.logError("{}: {}".format(str(type(ex)), str(ex)))
+            self.LOGGER.logException(ex, "Error in run loop.")
 
         await asyncio.sleep(5)
 
@@ -151,6 +151,9 @@ class BinanceAgent(CryptoAgent):
         except ValueError:
             self.LOGGER.logError("Invalid json response received: ")
             self.LOGGER.logError(str(msg))
+            return False
+        except Exception as e:
+            self.LOGGER.logException(e, "Error decoding json message")
             return False
 
         try:
@@ -179,6 +182,9 @@ class BinanceAgent(CryptoAgent):
                     'volume_24h': float(msgData['q']),
                 }
 
+                # Initialize pair to empty
+                pair = ""
+
                 # MATCH currency pair with local currency pairs stripped without "-"
                 for pair in self.CURRENCY_PAIRS:
 
@@ -196,17 +202,16 @@ class BinanceAgent(CryptoAgent):
                         return True
 
                 # Log to file log
-                self.LOGGER.log("Currency pair not found: " + str(pair))
+                self.LOGGER.logError("Currency pair not found: {}".format(str(pair)))
                 return False
 
             else:
                 # Log to file log
-                self.LOGGER.log("Stream and data fields not in socket stream")
+                self.LOGGER.logError("Stream and data fields not in socket stream")
                 return False
 
         except Exception as e:
-            self.LOGGER.logError("UNKNOWN ERROR: Could not handle message!")
-            self.LOGGER.logError(e)
+            self.LOGGER.logException(e, "Could not handle message!")
             return False
 
 
@@ -270,8 +275,7 @@ class GDAXAgent(CryptoAgent):
 
         # Catch connection closed exceptions
         except websockets.exceptions.ConnectionClosed as ex:
-            self.LOGGER.log("Websocket disconnected..")
-            self.LOGGER.log(str(ex))
+            self.LOGGER.logException(ex, "Websocket disconnected..")
 
         # Catch keyboard interrupt and log
         except KeyboardInterrupt:
@@ -280,7 +284,7 @@ class GDAXAgent(CryptoAgent):
 
         # Catch exceptions and log to file
         except Exception as ex:
-            self.LOGGER.logError("{}: {}".format(str(type(ex)), str(ex)))
+            self.LOGGER.logException(ex, "Error in run loop.")
 
         await asyncio.sleep(5)
 
@@ -342,7 +346,6 @@ class GDAXAgent(CryptoAgent):
                 self.LOGGER.logError("Message type unknown")
 
         except Exception as e:
-            self.LOGGER.logError("UNKNOWN ERROR: Could not handle message")
-            self.LOGGER.logError(e)
+            self.LOGGER.logException(e, "Could not handle message")
 
 # End of GDAXAgent class definition
