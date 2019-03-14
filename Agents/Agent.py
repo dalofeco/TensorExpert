@@ -48,13 +48,16 @@ class Agent(abc.ABC):
                 # Run agent and wait for stopping
                 await self.run()
 
-                # Gracefully sleep 10 seconds on disconnect
-                await asyncio.sleep(10)
+            except RuntimeError as e:
+                self.LOGGER.logError("Runtime Error on Agent.start()")
+                self.LOGGER.logError("{}: {}".format(str(type(e)), str(e)))
 
             except Exception as e:
-                self.LOGGER.logError("Error occurred on main start()!!!")
-                self.LOGGER.logError(e)
-                await asyncio.sleep(10)
+                self.LOGGER.logError("UNKNOWN Error on Agent.start()")
+                self.LOGGER.logError("{}: {}".format(str(type(e)), str(e)))
+
+            # Gracefully sleep 10 seconds on disconnect or error
+            await asyncio.sleep(10)
 
     # Run function defines agent running behavior
     @abc.abstractmethod

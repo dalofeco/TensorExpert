@@ -186,7 +186,7 @@ class BinanceAgent(CryptoAgent):
                     if pair.replace("-", "") == currencyPair.upper():
 
                         # Write ticker data to JSON file for quick access
-                        self.writeTickerJSON(tickerDbEntry, pair)
+                        # self.writeTickerJSON(tickerDbEntry, pair)
 
                         # Add data to mongo db
                         await self.mongoHelper.addPriceEntry(tickerDbEntry, pair)
@@ -327,7 +327,7 @@ class GDAXAgent(CryptoAgent):
                         }
 
                         # Write ticker to JSON file for quick easy access
-                        self.writeTickerJSON(tickerDbEntry, currencyPair)
+                        # self.writeTickerJSON(tickerDbEntry, currencyPair)
 
                         # Get mongo helper for defined product id and add price entry
                         await self.mongoHelper.addPriceEntry(tickerDbEntry, currencyPair)
