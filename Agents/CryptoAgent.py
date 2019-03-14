@@ -149,57 +149,64 @@ class BinanceAgent(CryptoAgent):
         try:
             msg = json.loads(msg)
         except ValueError:
-            self.LOGGER.logError("Invalid json response recieved: ")
+            self.LOGGER.logError("Invalid json response received: ")
             self.LOGGER.logError(str(msg))
             return False
 
-        # Must have stream name and data entry
-        if Safe.keysInDict(msg, ["stream", "data"]):
+        try:
 
-            # Get the first half of channel name (currencyPair)
-            currencyPair = msg["stream"].split("@")[0]
+            # Must have stream name and data entry
+            if Safe.keysInDict(msg, ["stream", "data"]):
 
-            # Get all the DATAAAA
-            msgData = msg["data"]
+                # Get the first half of channel name (currencyPair)
+                currencyPair = msg["stream"].split("@")[0]
 
-            # Calculate weight avg price based on amount and price of split in buy/sell orders
-            price = ((float(msgData['a']) * float(msgData['A'])) + (float(msgData['b']) * float(msgData['B']))) / (float(msgData['A']) + float(msgData['B']))
+                # Get all the DATAAAA
+                msgData = msg["data"]
 
-            # Generate a currency pair string in format: [BTC-USD]
-            currencyPairString = (currencyPair[0:-3] + "-" + currencyPair[-3:]).upper()
-            
-            # Create db entry
-            tickerDbEntry = {
-                'time': time.time(),
-                'price': price,
-                'best_ask': float(msgData['a']),
-                'best_bid': float(msgData['b']),
-                'volume_24h': float(msgData['q']),
-            }
-            
-            # MATCH currency pair with local currency pairs stripped without "-"
-            for pair in self.CURRENCY_PAIRS:
-                
-                # If pair is equal to currencyPair without "-"
-                if pair.replace("-", "") == currencyPair.upper():
-                    
-                    # Write ticker data to JSON file for quick access
-                    self.writeTickerJSON(tickerDbEntry, pair)
-                    
-                    # Add data to mongo db
-                    await self.mongoHelper.addPriceEntry(tickerDbEntry, pair)
-                                 
-                    # Log to console
-                    self.LOGGER.log(pair + " - {}".format(price))
-                    return True
-                
-            # Log to file log
-            self.LOGGER.log("Currency pair not found: " + str(pair))
-            return False
-                    
-        else:
-            # Log to file log
-            self.LOGGER.log("Stream and data fields not in socket stream")
+                # Calculate weight avg price based on amount and price of split in buy/sell orders
+                price = ((float(msgData['a']) * float(msgData['A'])) + (float(msgData['b']) * float(msgData['B']))) / (float(msgData['A']) + float(msgData['B']))
+
+                # Generate a currency pair string in format: [BTC-USD]
+                currencyPairString = (currencyPair[0:-3] + "-" + currencyPair[-3:]).upper()
+
+                # Create db entry
+                tickerDbEntry = {
+                    'time': time.time(),
+                    'price': price,
+                    'best_ask': float(msgData['a']),
+                    'best_bid': float(msgData['b']),
+                    'volume_24h': float(msgData['q']),
+                }
+
+                # MATCH currency pair with local currency pairs stripped without "-"
+                for pair in self.CURRENCY_PAIRS:
+
+                    # If pair is equal to currencyPair without "-"
+                    if pair.replace("-", "") == currencyPair.upper():
+
+                        # Write ticker data to JSON file for quick access
+                        self.writeTickerJSON(tickerDbEntry, pair)
+
+                        # Add data to mongo db
+                        await self.mongoHelper.addPriceEntry(tickerDbEntry, pair)
+
+                        # Log to console
+                        self.LOGGER.log(pair + " - {}".format(price))
+                        return True
+
+                # Log to file log
+                self.LOGGER.log("Currency pair not found: " + str(pair))
+                return False
+
+            else:
+                # Log to file log
+                self.LOGGER.log("Stream and data fields not in socket stream")
+                return False
+
+        except Exception as e:
+            self.LOGGER.logError("UNKNOWN ERROR: Could not handle message!")
+            self.LOGGER.logError(e)
             return False
 
 
