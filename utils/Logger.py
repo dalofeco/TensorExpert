@@ -91,6 +91,9 @@ class Logger:
         # Print the log string
         print(logMessage)
 
+        # Pushbullet notification
+        self.pbPush("ERROR", logMessage)
+
         # Open log file
         with open(self.LOG_DIR + self._TAG + ".log", "a+") as logFile:
             # Write log message and close the file
@@ -120,6 +123,9 @@ class Logger:
             logMessage += tagMessage + "EXCEPTION MSG: " + str(msg) + "\n"
 
         logMessage += tagMessage + "EXCEPTION (" + type(exception) + ") caught: " + str(exception)
+
+        # Pushbullet notification
+        self.pbPush("EXCEPTION", logMessage)
 
         # Print the log string
         print(logMessage)
