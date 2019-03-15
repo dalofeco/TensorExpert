@@ -122,7 +122,7 @@ class Logger:
         if msg:
             logMessage += tagMessage + "EXCEPTION MSG: " + str(msg) + "\n"
 
-        logMessage += tagMessage + "EXCEPTION (" + type(exception) + ") caught: " + str(exception)
+        logMessage += tagMessage + "EXCEPTION (" + str(type(exception)) + ") caught: " + str(exception)
 
         # Pushbullet notification
         self.pbPush("EXCEPTION", logMessage)
