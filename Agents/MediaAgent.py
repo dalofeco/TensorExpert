@@ -137,6 +137,7 @@ class RSSMediaAgent(MediaAgent):
 
                 # Make sure response is valid
                 if not (response.code == 200 and response.body):
+                    self.LOGGER.logError("Invalid response from RSS feed: {}".format(str(response.body)))
                     raise Exception("Invalid response received from RSS feed")
                 
                 # Parse RSS feed
