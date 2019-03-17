@@ -70,44 +70,48 @@ class MediaMongoHelper(MongoHelper):
         
         # Initialize success to false
         success = False
+
+        try:
         
-        # Make sure all expected values are supplied in entry
-        if not (Safe.keysInDict(entry, self._EXPECTED_ENTRY_KEYS)):
-            
-            # Log and raise exception w/error msg
-            errMsg = "New entry does not contain all expected values."
-            self.LOGGER.log(errMsg)
-            raise Exception(errMsg)
-        
-        # All expected values present
-        else:
-            # Get timeID from entry object
-            timeID = entry['_id']
+            # Make sure all expected values are supplied in entry
+            if not (Safe.keysInDict(entry, self._EXPECTED_ENTRY_KEYS)):
 
-            # Try to find a document for the same id
-            document = await (self.collection.find_one(
-                { "_id": timeID },
-                {
-                    "count": 1,
-                    "sum": 1,
-                }
-            ))
+                # Raise exception w/error msg
+                errMsg = "New entry does not contain all expected values."
+                raise Exception(errMsg)
 
-            # If a document was returned, entry exists
-            if (document):
-
-                # Log
-                self.LOGGER.log("{} entry already in database. Skipping...".format(self.sourceName))
-
-            # Document does not exist
+            # All expected values present
             else:
+                # Get timeID from entry object
+                timeID = entry['_id']
 
-                # Add to database collection
-                await self.collection.insert_one(entry)
-                self.LOGGER.log("New entry added to {} database".format(self.sourceName))
-                
-                # Mark success
-                success = True
+                # Try to find a document for the same id
+                document = await (self.collection.find_one(
+                    { "_id": timeID },
+                    {
+                        "count": 1,
+                        "sum": 1,
+                    }
+                ))
+
+                # If a document was returned, entry exists
+                if document:
+
+                    # Log
+                    self.LOGGER.log("{} entry already in database. Skipping...".format(self.sourceName))
+
+                # Document does not exist
+                else:
+
+                    # Add to database collection
+                    await self.collection.insert_one(entry)
+                    self.LOGGER.log("New entry added to {} database".format(self.sourceName))
+
+                    # Mark success
+                    success = True
+
+        except Exception as ex:
+            self.LOGGER.logException(ex, "Could not add entry")
 
         return success
 

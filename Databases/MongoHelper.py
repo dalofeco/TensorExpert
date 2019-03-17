@@ -161,7 +161,7 @@ class MongoHelper:
         timestamp = 0
 
         # Make sure expected keys available in timeDict
-        if Safe.keysInDict(timeDict, _EXPECTED_TIME_DICT_VALUES):
+        if Safe.keysInDict(timeDict, self._EXPECTED_TIME_DICT_VALUES):
 
             # Get the date for the timeDict
             date = datetime.datetime(

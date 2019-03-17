@@ -81,137 +81,142 @@ class CryptoAgentMongoHelper(MongoHelper):
     #
     async def addPriceEntry(self, entry, currencyPair):
         
-        # Initialize success to false
+        # Initialize results to None
+        results = None
         success = False
-        
-        # Make sure currency pair supported
-        if currencyPair not in self.currencyPairs:
-            
-            # Log and raise exception w/error msg
-            errMsg = str(currencyPair) + " not supported by AgentMongoHelper"
-            self.LOGGER.log(errMsg)
-            raise Exception(errMsg)
-            
-        # Make sure all expected values are supplied in entry
-        if not (Safe.keysInDict(entry, self._EXPECTED_SECOND_KEYS)):
-            
-            # Log and raise exception w/error msg
-            errMsg = str(currencyPair) + " entry does not have all necessary keys."
-            self.LOGGER.log(errMsg)
-            raise Exception(errMsg)
-            
-        # Get timeID and dict based on time
-        timeID = self.getTimeID(entry['time'])
-        timeDict = self.getTimeDict(entry['time'])
-        
-        # Unpack time
-        minutes = timeDict['minute']
-        seconds = timeDict['second']
-            
-        # Define the strings to set/get values for specific times
-        minuteSetString = "minutes." + str(minutes) + "."
-        secondSetString = minuteSetString + "seconds." + str(seconds) + "."
-            
-        # Try to find the document for the hour
-        hourDocument = await (self.db[currencyPair].find_one(
-            { "_id": timeID },
-            
-            # Result set schema
-            {
-                "minutes": 1,
-                "count": 1,
-                "sum": 1,
-            }
-        ))
-        
-        # Define current hour stats
-        hourSum = 0
-        hourCount = 0
-        
-        # Define current minute stats
-        minuteSum = 0
-        minuteCount = 0
-        
-        # If the document does not exist
-        if not hourDocument:
-            
-            # Preallocate entry on DB with default values 
-            await (self._initializeHourEntry(timeID, currencyPair))
-            
-        # If document was read, get these values from document
-        else:
-            
-            # Read hour and min stats from hour doc
-            hourSum = float(hourDocument['sum'])
-            hourCount = int(hourDocument['count'])
 
-            # Get the minute document from the hour document
-            minuteDocument = hourDocument['minutes'][minutes]
-            
-            # Get values from document
-            minuteSum = float(minuteDocument['sum'])
-            minuteCount = int(minuteDocument['count'])
+        try:
+        
+            # Make sure currency pair supported
+            if currencyPair not in self.currencyPairs:
 
-        # Update minute price sum and count
-        minuteSum += float(entry['price'])
-        minuteCount += 1
-        
-        # Update hour price sum and count
-        hourSum += float(entry['price'])
-        hourCount += 1
-    
-        # Calculate new averages
-        minuteAverage = minuteSum / minuteCount
-        hourAverage = hourSum / hourCount    
-        
-        # Update results
-        results = await (self.db[currencyPair].update_one(
-            # Update the entry for the given time ID
-            {"_id": timeID},
-            
-            # Perform the following operations
-            {
-                # Set the following values to defined value
-                "$set": {
-                    # Set all of second price entries for current second
-                    secondSetString + "price": entry['price'],
-                    secondSetString + "volume_24h": entry["volume_24h"],
-                    secondSetString + "best_ask": entry["best_ask"],
-                    secondSetString + "best_bid": entry["best_bid"],
-                    secondSetString + "time": entry["time"],
-                    
-                    # Update minute average, sum and count
-                    minuteSetString + "average": minuteAverage,
-                    minuteSetString + "sum": minuteSum,
-                    minuteSetString + "count": minuteCount,
-                    
-                    # Update hour average, sum and count
-                    "average": hourAverage,
-                    "sum": hourSum,
-                    "count": hourCount,
-                },
-                # Update max values
-                "$max": {
-                    # Update max for minute
-                    minuteSetString + "maximum": entry['price'],
-                    # Update max for hour
-                    "maximum": entry['price']
-                }, 
-                # Update min values
-                "$min": {
-                    # Update min for minute
-                    minuteSetString + "minimum": entry['price'],
-                    # Update min for hour
-                    "minimum": entry['price']
+                # Log and raise exception w/error msg
+                errMsg = str(currencyPair) + " not supported by AgentMongoHelper"
+                raise Exception(errMsg)
+
+            # Make sure all expected values are supplied in entry
+            if not (Safe.keysInDict(entry, self._EXPECTED_SECOND_KEYS)):
+
+                # Log and raise exception w/error msg
+                errMsg = str(currencyPair) + " entry does not have all necessary keys."
+                raise Exception(errMsg)
+
+            # Get timeID and dict based on time
+            timeID = self.getTimeID(entry['time'])
+            timeDict = self.getTimeDict(entry['time'])
+
+            # Unpack time
+            minutes = timeDict['minute']
+            seconds = timeDict['second']
+
+            # Define the strings to set/get values for specific times
+            minuteSetString = "minutes." + str(minutes) + "."
+            secondSetString = minuteSetString + "seconds." + str(seconds) + "."
+
+            # Try to find the document for the hour
+            hourDocument = await (self.db[currencyPair].find_one(
+                { "_id": timeID },
+
+                # Result set schema
+                {
+                    "minutes": 1,
+                    "count": 1,
+                    "sum": 1,
                 }
-            }
-        ))
+            ))
+
+            # Define current hour stats
+            hourSum = 0
+            hourCount = 0
+
+            # Define current minute stats
+            minuteSum = 0
+            minuteCount = 0
+
+            # If the document does not exist
+            if not hourDocument:
+
+                # Preallocate entry on DB with default values
+                await (self._initializeHourEntry(timeID, currencyPair))
+
+            # If document was read, get these values from document
+            else:
+
+                # Read hour and min stats from hour doc
+                hourSum = float(hourDocument['sum'])
+                hourCount = int(hourDocument['count'])
+
+                # Get the minute document from the hour document
+                minuteDocument = hourDocument['minutes'][minutes]
+
+                # Get values from document
+                minuteSum = float(minuteDocument['sum'])
+                minuteCount = int(minuteDocument['count'])
+
+            # Update minute price sum and count
+            minuteSum += float(entry['price'])
+            minuteCount += 1
+
+            # Update hour price sum and count
+            hourSum += float(entry['price'])
+            hourCount += 1
+
+            # Calculate new averages
+            minuteAverage = minuteSum / minuteCount
+            hourAverage = hourSum / hourCount
+
+            # Update results
+            results = await (self.db[currencyPair].update_one(
+                # Update the entry for the given time ID
+                {"_id": timeID},
+
+                # Perform the following operations
+                {
+                    # Set the following values to defined value
+                    "$set": {
+                        # Set all of second price entries for current second
+                        secondSetString + "price": entry['price'],
+                        secondSetString + "volume_24h": entry["volume_24h"],
+                        secondSetString + "best_ask": entry["best_ask"],
+                        secondSetString + "best_bid": entry["best_bid"],
+                        secondSetString + "time": entry["time"],
+
+                        # Update minute average, sum and count
+                        minuteSetString + "average": minuteAverage,
+                        minuteSetString + "sum": minuteSum,
+                        minuteSetString + "count": minuteCount,
+
+                        # Update hour average, sum and count
+                        "average": hourAverage,
+                        "sum": hourSum,
+                        "count": hourCount,
+                    },
+                    # Update max values
+                    "$max": {
+                        # Update max for minute
+                        minuteSetString + "maximum": entry['price'],
+                        # Update max for hour
+                        "maximum": entry['price']
+                    },
+                    # Update min values
+                    "$min": {
+                        # Update min for minute
+                        minuteSetString + "minimum": entry['price'],
+                        # Update min for hour
+                        "minimum": entry['price']
+                    }
+                }
+            ))
+
+        except Exception as ex:
+            self.LOGGER.logException(ex, "Could not add entry for " + str(currencyPair))
+            results = None
 
         # Log if no results
         if not results:
             # Log to file
-            self.LOGGER.log("Could not update entry for " + str(currencyPair))
-            
+            self.LOGGER.logError("Could not update entry for " + str(currencyPair))
+
         # Results are returned
         else:
 
