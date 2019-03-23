@@ -55,7 +55,7 @@ class CryptoAgentMongoHelper(MongoHelper):
         if exchange not in Exchanges.keys():
             
             # Log error and raise exception
-            self.LOGGER.log("Exchange not supported")
+            self.LOGGER.logError("Exchange not supported")
             raise Exception("Exchange not supported")
             
         # Check all currency pairs

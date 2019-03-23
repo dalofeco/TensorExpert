@@ -91,8 +91,8 @@ class MediaAgent(Agent):
 #
 class RSSMediaAgent(MediaAgent):
 
-    # Check for new data every 60 seconds
-    _REFRESH_RATE = 60
+    # Check for new data every 360 seconds
+    _REFRESH_RATE = 360
     
     # Define a unix epoch for latest entry checked
     _LATEST_ENTRY = 0
@@ -137,7 +137,7 @@ class RSSMediaAgent(MediaAgent):
 
                 # Make sure response is valid
                 if not (response.code == 200 and response.body):
-                    self.LOGGER.logError("Invalid response from RSS feed: {}".format(str(response.body)))
+                    self.LOGGER.logError("Invalid response (Code {}) from RSS feed: {}".format(str(response.code), str(response.body)))
                     raise Exception("Invalid response received from RSS feed")
                 
                 # Parse RSS feed
@@ -173,7 +173,7 @@ class RSSMediaAgent(MediaAgent):
                     author = re.sub(clean_html, '', rawAuthor)
                     summary = re.sub(clean_html, '', rawSummary)
                     
-                    # Encode to bytes, and decode to ascii ignoring unconvertible characters
+                    # Encode to bytes, and decode to ascii ignoring inconvertible characters
                     title = title.encode().decode('ascii', 'ignore')
                     author = author.encode().decode('ascii', 'ignore')
                     summary = summary.encode().decode('ascii', 'ignore')
@@ -219,14 +219,14 @@ class RSSMediaAgent(MediaAgent):
 
             except tornado.httpclient.HTTPClientError as e:
                 self.LOGGER.logException(e, "Error with [{}]".format(self.feed_url))
-                await asyncio.sleep(5)
+                await asyncio.sleep(30)
 
             # Catch exception
             except Exception as e:
                 
                 # Log exception
                 self.LOGGER.logException(e, "Error occurred when parsing RSS feeds.")
-                await asyncio.sleep(5)
+                await asyncio.sleep(30)
         
         
     

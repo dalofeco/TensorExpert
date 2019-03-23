@@ -142,7 +142,7 @@ class MediaMongoHelper(MongoHelper):
         if not (source in MediaSources['RSS'].keys()):
             
             # Log error
-            self.LOGGER.log("Invalid media source supplied!")
+            self.LOGGER.logError("Invalid media source supplied!")
             raise Exception("Invalid media source supplied.")
         
         else:
@@ -177,6 +177,6 @@ class MediaMongoHelper(MongoHelper):
 
             # Not present, log error
             else:
-                self.LOGGER.log(str(source) + " - Source acceptable but not present in database.")
+                self.LOGGER.logError(str(source) + " - Source acceptable but not present in database.")
         
         return entries
