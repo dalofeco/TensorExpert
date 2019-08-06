@@ -8,7 +8,7 @@ within the Accounts MongoDB instance.
 '''
 
 
-from Databases.MongoHelper import MongoHelper
+from Databases.MongoDB.MongoHelper import MongoHelper
 from utils import Safe
 
 
@@ -27,7 +27,7 @@ class AccountsMongoHelper(MongoHelper):
     def __init__(self):
         
         # Connect the database 
-        self.connectDatabase(self._ACCOUNTS_DB_NAME, self._ACCOUNT_DATA_COLLECTION_NAME)
+        self.connect(self._ACCOUNTS_DB_NAME, self._ACCOUNT_DATA_COLLECTION_NAME)
         # initializes:
         #   self.client
         #   self.db

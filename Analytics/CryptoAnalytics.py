@@ -2,13 +2,12 @@
 
 '''
 
-from Constants import CurrencyPairs
 from Constants.Exchanges import Exchanges
 from Constants.MediaSources import MediaSources
-from Databases.CryptoMongoHelper import CryptoMongoHelper
-from Databases.MediaMongoHelper import MediaMongoHelper
+from Databases.MongoDB.CryptoMongoHelper import CryptoMongoHelper
+from Databases.MongoDB.MediaMongoHelper import MediaMongoHelper
 from utils.Logger import Logger
-import asyncio
+
 
 # Class defining crypto data retrieval and analysis
 class CryptoAnalytics:

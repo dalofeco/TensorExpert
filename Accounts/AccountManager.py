@@ -8,7 +8,7 @@ March 2018
 
 from Accounts.Accounts import Account
 from Authenticator.Authenticator import Authenticator
-from Databases.AccountsMongoHelper import AccountsMongoHelper
+from Databases.MongoDB.AccountsMongoHelper import AccountsMongoHelper
 from utils import Safe
 
 

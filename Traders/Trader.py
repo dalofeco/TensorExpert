@@ -11,8 +11,7 @@ March 2018
 import time, datetime
 import json, math
 from Analytics.WiseGuy import WiseGuy
-from Databases.MongoHelper import MongoHelper
-from Constants.Exchanges import Exchanges
+from Databases.MongoDB.MongoHelper import MongoHelper
 
 # Import for colorful print output
 from utils import Color

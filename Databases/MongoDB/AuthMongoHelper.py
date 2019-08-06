@@ -9,7 +9,7 @@ managing authentication and price ticker data respectively.
 '''
 
 
-from Databases.MongoHelper import MongoHelper
+from Databases.MongoDB.MongoHelper import MongoHelper
 from utils import Safe
 
 
@@ -25,7 +25,7 @@ class AuthMongoHelper(MongoHelper):
     def __init__(self):
         
         # Connect the database and define:
-        self.connectDatabase(self._ACCOUNTS_DB_NAME, self._AUTH_COLLECTION_NAME)
+        self.connect(self._ACCOUNTS_DB_NAME, self._AUTH_COLLECTION_NAME)
         #   self.client
         #   self.db
         #   self.collection

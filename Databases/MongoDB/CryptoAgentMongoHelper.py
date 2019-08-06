@@ -8,7 +8,7 @@ within the MongoDB instance.
 '''
 
 from Constants.Exchanges import Exchanges
-from Databases.MongoHelper import MongoHelper
+from Databases.MongoDB.MongoHelper import MongoHelper
 from utils.Logger import Logger
 from utils import Safe
 
@@ -38,7 +38,7 @@ class CryptoAgentMongoHelper(MongoHelper):
     #
     # PAREMETERS:
     #   exchange: <string> - defines exchange for data
-    #   currencyPairs: <[]> - array of string constants defined in Databases.CurrencyPairs    
+    #   currencyPairs: <[]> - array of string constants defined in Databases.CurrencyPairs
     #
     def __init__(self, exchange, currencyPairs):
 
@@ -72,7 +72,7 @@ class CryptoAgentMongoHelper(MongoHelper):
             raise Exception("No acceptable currency pairs found for CryptoTickerMongoHelper")
                 
         # Connect to database, no collection
-        self.connectDatabase(exchange)
+        self.connect(exchange)
         
         # Initialize the state of the last hour of prices (if not already initialized)
         # self._initializeHourState()

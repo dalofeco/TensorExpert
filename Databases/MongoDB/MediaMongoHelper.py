@@ -6,9 +6,7 @@ within the MongoDB instance.
 
 '''
 
-import datetime
-
-from Databases.MongoHelper import MongoHelper
+from Databases.MongoDB.MongoHelper import MongoHelper
 from Constants.MediaSources import MediaSources
 from utils.Logger import Logger
 from utils import Safe
@@ -52,11 +50,11 @@ class MediaMongoHelper(MongoHelper):
                 raise Exception("Media source not supported:" + str(sourceName))
 
             # Connect to database, source name collection
-            self.connectDatabase("MEDIA", sourceName)
+            self.connect("MEDIA", sourceName)
             
         else:
             # Otherwise connect to media database, no collection 
-            self.connectDatabase("MEDIA")
+            self.connect("MEDIA")
 
     # Adds a new media entry object to the active database
     #

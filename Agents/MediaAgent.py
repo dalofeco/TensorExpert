@@ -11,7 +11,7 @@ MediaAgent
 '''
 import tornado
 
-from Databases.MediaMongoHelper import MediaMongoHelper
+from Databases.MongoDB.MediaMongoHelper import MediaMongoHelper
 from Constants.MediaSources import MediaSources
 from Agents.Agent import Agent
 from utils.Logger import Logger

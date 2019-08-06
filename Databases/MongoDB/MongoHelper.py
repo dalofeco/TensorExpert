@@ -7,10 +7,11 @@ The MongoHelper file provides a base class declaration for MongoHelper Database 
 
 import datetime
 from motor.motor_asyncio import AsyncIOMotorClient
+from Databases.DatabaseHelper import DatabaseHelper
 from utils import Safe
 
 
-class MongoHelper:
+class MongoHelper(DatabaseHelper):
 
     # Define the URL and PORT for the MongoDB server
     _MONGO_HOST = '192.168.0.100'
@@ -25,15 +26,15 @@ class MongoHelper:
         self.collection = None
     
     # Connects the mongo helper to the specified database and client
-    def connectDatabase(self, dbName, collectionName=None):
+    def connect(self, db_name, collection_name=None):
         
         # Define the client connection to the server and get database conn instance 
         self.client = AsyncIOMotorClient(self._MONGO_HOST, self._MONGO_PORT)
-        self.db = self.client[dbName]
+        self.db = self.client[db_name]
         
         # Only load collection if it's name is specified (optional)
-        if collectionName:
-            self.collection = self.db[collectionName]
+        if collection_name:
+            self.collection = self.db[collection_name]
 
     # Expected value definitions
     _EXPECTED_TIME_DICT_VALUES = ["year", "month", "day", "hour", "minutes", "seconds"]

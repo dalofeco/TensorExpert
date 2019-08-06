@@ -8,14 +8,13 @@ batch management of loaded transactions.
 March 2018
 '''
 
-import os, sys
-import time, datetime
+import os
 import csv, json
 import re
 
 from utils import Safe
 from Accounts.Transaction import Transaction
-from Databases.CryptoMongoHelper import CryptoMongoHelper
+from Databases.MongoDB.CryptoMongoHelper import CryptoMongoHelper
 
 # Wallet manages a series of transactions and balances, usually for a Trader
 class Wallet():

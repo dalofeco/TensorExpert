@@ -1,5 +1,5 @@
 '''
-TensorExpert.py by Dalofeco
+AgentManagerServer.py by Dalofeco
 
 This file provides the main execution for the TensorExpert system,
 starting the AgentManager. UI is started separately for now.

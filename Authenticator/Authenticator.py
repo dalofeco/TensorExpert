@@ -12,7 +12,7 @@ import os
 import base64
 import hashlib
 
-from Databases.AuthMongoHelper import AuthMongoHelper
+from Databases.MongoDB.AuthMongoHelper import AuthMongoHelper
 from utils.Logger import Logger
 from utils import Safe
 

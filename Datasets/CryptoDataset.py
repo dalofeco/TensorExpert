@@ -9,7 +9,7 @@ February 2019
 
 import tensorflow as tf
 
-from Databases.CryptoMongoHelper import CryptoMongoHelper
+from Databases.MongoDB.CryptoMongoHelper import CryptoMongoHelper
 from Datasets.TimeSeriesDataset import TimeSeriesDataset
 from utils.Logger import Logger
 

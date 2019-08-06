@@ -10,9 +10,8 @@ within the CryptoPrices MongoDB instance. Contains helpers for accessing Crypto 
 import time
 import datetime
 from Constants.Exchanges import Exchanges
-from Databases.MongoHelper import MongoHelper
+from Databases.MongoDB.MongoHelper import MongoHelper
 from utils.Logger import Logger
-from utils import Safe
 
 
 # Database helper class for accessing data stored in an exchange's
@@ -51,7 +50,7 @@ class CryptoMongoHelper(MongoHelper):
             self.LOGGER.logError("Exchange not supported")
 
         # Initialize mongo client for database
-        self.connectDatabase(exchange)
+        self.connect(exchange)
 
     # Gets prices for the defined interval in seconds provided
     # as a parameter for the currency pairs supplied (precise to the min)
