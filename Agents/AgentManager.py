@@ -1,4 +1,4 @@
-from Agents.CryptoAgent import GDAXAgent
+from Agents.CryptoAgent import CoinbaseAgent
 from Agents.CryptoAgent import BinanceAgent
 # from Agents.MediaAgent import RSSMediaAgent
 from Constants.Exchanges import Exchanges
@@ -34,9 +34,9 @@ class AgentManager:
             # Include all acceptable exchanges
             for exchange in exchanges:
 
-                # GDAX support
-                if exchange == Exchanges['GDAX']['name']:
-                    self.agents[exchange] = GDAXAgent(exchange, Exchanges[exchange]["currencyPairs"])
+                # COINBASE support
+                if exchange == Exchanges['COINBASE']['name']:
+                    self.agents[exchange] = CoinbaseAgent(exchange, Exchanges[exchange]["currencyPairs"])
 
                 # BINANCE support
                 elif exchange == Exchanges['BINANCE']['name']:

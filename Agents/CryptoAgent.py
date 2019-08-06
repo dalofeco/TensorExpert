@@ -214,9 +214,9 @@ class BinanceAgent(CryptoAgent):
 
 
 # ----------------------------------------- #
-#               GDAX AGENT                  #
+#              COINBASE AGENT               #
 # ----------------------------------------- #
-class GDAXAgent(CryptoAgent):
+class CoinbaseAgent(CryptoAgent):
     
     # Define a logger
     logger = logging.getLogger(__name__)

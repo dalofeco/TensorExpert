@@ -9,8 +9,8 @@ March 2018
 from Constants import CurrencyPairs
 
 Exchanges = {
-    'GDAX': {
-        'name': "GDAX",
+    'COINBASE': {
+        'name': "COINBASE",
         'currencyPairs': [CurrencyPairs.BTC_USD, 
                         CurrencyPairs.ETH_USD,
                         CurrencyPairs.LTC_USD,
