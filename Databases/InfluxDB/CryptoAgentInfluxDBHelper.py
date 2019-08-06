@@ -96,15 +96,17 @@ class CryptoAgentInfluxDBHelper(InfluxDBHelper):
         # Get the time for the entry
         entry_time = entry['time']
 
+        currency_pair_underscore = currency_pair.replace("-", "_")
+
         # Create entries for different measurements
         price_entry = self.create_entry_json("price", entry['price'],
-                                             {'currency_pair': currency_pair}, entry_time)
+                                             {'currency_pair': currency_pair_underscore}, entry_time)
         best_bid_entry = self.create_entry_json("best_bid", entry['best_bid'],
-                                                {'currency_pair': currency_pair}, entry_time)
+                                                {'currency_pair': currency_pair_underscore}, entry_time)
         best_ask_entry = self.create_entry_json("best_ask", entry["best_ask"],
-                                                {'currency_pair': currency_pair}, entry_time)
+                                                {'currency_pair': currency_pair_underscore}, entry_time)
         vol_24hr_entry = self.create_entry_json("volume_24h", entry["volume_24h"],
-                                                {'currency_pair': currency_pair}, entry_time)
+                                                {'currency_pair': currency_pair_underscore}, entry_time)
 
         # Write data points to influx db
         self.client.write_points([price_entry, best_ask_entry, best_bid_entry, vol_24hr_entry])
