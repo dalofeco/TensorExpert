@@ -42,7 +42,7 @@ class CryptoAgent(Agent):
         super().__init__()
 
         # Initialize logger instance
-        self.logger = logging.getLogger("CryptoAgent-{}".format(exchange[:4]))
+        self.logger = logging.getLogger("CryptoAgent-{}".format(exchange))
 
         # Make sure exchange and currency pair are acceptable
         if exchange not in Exchanges.keys():
