@@ -33,7 +33,7 @@ class AgentManagerServer:
         self.LOGGER = Logger("AgentManagerServer")
 
         # Create an agent manager using supported exchanges and media sources
-        self.agentManager = AgentManager(["GDAX", "BINANCE"], list(MediaSources['RSS'].keys()))
+        self.agentManager = AgentManager(["COINBASE", "BINANCE"], list(MediaSources['RSS'].keys()))
 
         try:
             # Open the cookie secret file
