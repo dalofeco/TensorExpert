@@ -1,0 +1,52 @@
+version: '2.2'
+services:
+  influxdb:
+    image: dalofeco/influxdb
+    build:
+        context: InfluxDB
+        dockerfile: Dockerfile
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    networks:
+      - influxnet
+    ports:
+      - 8086:8086
+    volumes:
+      - influxdata:/var/lib/influxdb
+
+  grafana:
+    image: dalofeco/grafana
+    build:
+      context: Grafana
+      dockerfile: Dockerfile
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: "changeme"
+    networks:
+      - influxnet
+    ports:
+      - 3000:3000
+    volumes:
+      - grafanadata:/var/lib/grafana
+
+#  tensorexpert:
+#    image: dalofeco/tensorexpert:0.0.1
+#    build:
+#      context: ../
+#      dockerfile: Docker/Dockerfile
+#    ports:
+#      - 443:443
+#    networks:
+#      - influxnet
+#    depends_on:
+#      - influxdb
+
+volumes:
+  influxdata:
+    driver: local
+  grafanadata:
+    driver: local
+
+networks:
+  influxnet:
