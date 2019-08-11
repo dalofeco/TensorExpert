@@ -4,7 +4,7 @@ services:
     image: dalofeco/influxdb
     container_name: InfluxDB
     build:
-        context: InfluxDB
+        context: Docker/InfluxDB
         dockerfile: Dockerfile
     ulimits:
       memlock:
@@ -21,7 +21,7 @@ services:
     image: dalofeco/grafana
     container_name: Grafana
     build:
-      context: Grafana
+      context: Docker/Grafana
       dockerfile: Dockerfile
     environment:
       GF_SECURITY_ADMIN_PASSWORD: "changeme"
@@ -32,17 +32,17 @@ services:
     volumes:
       - grafanadata:/var/lib/grafana
 
-#  tensorexpert:
-#    image: dalofeco/tensorexpert:0.0.1
-#    build:
-#      context: ../
-#      dockerfile: Docker/Dockerfile
-#    ports:
-#      - 443:443
-#    networks:
-#      - influxnet
-#    depends_on:
-#      - influxdb
+  teagents:
+    image: dalofeco/teagents
+    build:
+      context: .
+      dockerfile: Docker/TEAgents/Dockerfile
+    ports:
+      - 8726:8726
+    networks:
+      - influxnet
+    depends_on:
+      - influxdb
 
 volumes:
   influxdata:

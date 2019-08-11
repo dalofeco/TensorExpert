@@ -26,6 +26,7 @@ class AgentManagerServer:
     def __init__(self, port=8726):
 
         # Class variables definitions
+        self.HOST = 'influxdb'
         self.PORT = port
         self.BASE_PATH = os.getcwd() + "/WebInterface/"
 

@@ -8,7 +8,7 @@ import time
 class InfluxDBHelper(DatabaseHelper):
 
     # Define HOST and PORT for InfluxDB server
-    _INFLUX_HOST = '127.0.0.1'
+    _INFLUX_HOST = 'influxdb'
     _INFLUX_PORT = 8086
 
     # Define class methods

@@ -1,6 +1,8 @@
 from Agents.AgentManagerServer import AgentManagerServer
 import faulthandler
 import logging
+import time
+import urllib3
 
 # Get logger and set level
 logger = logging.getLogger()
@@ -23,23 +25,40 @@ agent_manager_server = None
 
 
 def start_agents(console=False):
+
     global agent_manager_server
 
-    with open("Logs/TE-dump.log", "w+") as dumpFile:
-        faulthandler.enable(file=dumpFile)
+    start_attempts = 0
+    while start_attempts < 10:
 
-        # Apply handlers to root logger
-        logger.addHandler(file_handler)
+        try:
+            start_attempts += 1
 
-        if console:
-            logger.addHandler(console_handler)
+            with open("Logs/TE-dump.log", "w+") as dumpFile:
+                faulthandler.enable(file=dumpFile)
 
-        # Define an agent manager server and start it
-        agent_manager_server = AgentManagerServer()
-        agent_manager_server.start()
+                # Apply handlers to root logger
+                logger.addHandler(file_handler)
 
-        faulthandler.disable()
-        dumpFile.close()
+                if console:
+                    logger.addHandler(console_handler)
+
+                # Define an agent manager server and start it
+                agent_manager_server = AgentManagerServer()
+                agent_manager_server.start()
+
+                faulthandler.disable()
+                dumpFile.close()
+
+        except (urllib3.exceptions.ConnectionError, urllib3.exceptions.NewConnectionError,
+                urllib3.exceptions.TimeoutError, urllib3.exceptions.ProtocolError,
+                urllib3.exceptions.RequestError, urllib3.exceptions.ResponseError) as e:
+            logger.warning(str(e))
+            time.sleep(10)
+
+        except Exception as e:
+            logger.error(str(e))
+            time.sleep(10)
 
 
 def stop_agents():
