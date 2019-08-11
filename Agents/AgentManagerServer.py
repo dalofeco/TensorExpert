@@ -96,14 +96,17 @@ class AgentManagerServer:
             asyncio.get_event_loop().run_forever().start()
 
         except KeyboardInterrupt:
+            self.stop()
 
-            # Gather and cancel all tasks
-            asyncio.gather(*asyncio.Task.all_tasks()).cancel()
+    @classmethod
+    def stop(cls):
 
-            # Stop and close the loop
-            asyncio.get_event_loop().stop()
-            asyncio.get_event_loop().close()
+        # Gather and cancel all tasks
+        asyncio.gather(*asyncio.Task.all_tasks()).cancel()
 
+        # Stop and close the loop
+        asyncio.get_event_loop().stop()
+        asyncio.get_event_loop().close()
 
     class AgentHandler(RequestHandler):
 

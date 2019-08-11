@@ -2,36 +2,53 @@ from Agents.AgentManagerServer import AgentManagerServer
 import faulthandler
 import logging
 
-# Main Execution
-if __name__ == '__main__':
+# Get logger and set level
+logger = logging.getLogger()
+logger.setLevel(logging.INFO)
 
-    # Get logger and set level
-    logger = logging.getLogger()
-    logger.setLevel(logging.INFO)
+# Define formatter
+formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
 
-    # Define formatter
-    formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(message)s')
+# Define handler for file logging
+file_handler = logging.FileHandler('Logs/Agents.log')
+file_handler.setLevel(logging.INFO)
+file_handler.setFormatter(formatter)
 
-    # Define handler for file logging
-    file_handler = logging.FileHandler('Logs/Agents.log')
-    file_handler.setLevel(logging.INFO)
-    file_handler.setFormatter(formatter)
+# Define handler for console logging
+console_handler = logging.StreamHandler()
+console_handler.setLevel(logging.INFO)
+console_handler.setFormatter(formatter)
 
-    # Define handler for console logging
-    console_handler = logging.StreamHandler()
-    console_handler.setLevel(logging.INFO)
-    console_handler.setFormatter(formatter)
+agent_manager_server = None
 
-    # Apply handlers to root logger
-    logger.addHandler(file_handler)
-    logger.addHandler(console_handler)
+
+def start_agents(console=False):
+    global agent_manager_server
 
     with open("Logs/TE-dump.log", "w+") as dumpFile:
         faulthandler.enable(file=dumpFile)
 
+        # Apply handlers to root logger
+        logger.addHandler(file_handler)
+
+        if console:
+            logger.addHandler(console_handler)
+
         # Define an agent manager server and start it
-        agentManagerServer = AgentManagerServer()
-        agentManagerServer.start()
+        agent_manager_server = AgentManagerServer()
+        agent_manager_server.start()
 
         faulthandler.disable()
         dumpFile.close()
+
+
+def stop_agents():
+    global agent_manager_server
+
+    if agent_manager_server:
+        agent_manager_server.stop()
+
+
+# Main Execution
+if __name__ == '__main__':
+    start_agents(console=True)
