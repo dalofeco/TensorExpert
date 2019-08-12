@@ -9,7 +9,7 @@ USER root
 
 # Create the user and group for the specifid uid and gid
 RUN groupmod --gid $gid grafana
-RUN usermod --uid $uid --gid $gid grafana
+RUN usermod --uid $uid --gid $gid --shell /usr/sbin/nologin grafana
 RUN chown -R grafana:grafana /var/lib/grafana
 
 # Switch to grafana user

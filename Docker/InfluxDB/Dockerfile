@@ -9,7 +9,7 @@ USER root
 
 # Create the user and group for the specifid uid and gid
 RUN groupmod --gid $uid influxdb
-RUN usermod --uid $uid --gid $gid influxdb
+RUN usermod --uid $uid --gid $gid --shell /usr/sbin/nologin influxdb
 USER influxdb:influxdb
 
 EXPOSE 8086

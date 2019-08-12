@@ -9,7 +9,7 @@ ARG gid
 
 # Create the user and group for the specifid uid and gid
 RUN groupadd --gid $gid tensorexpert
-RUN useradd --create-home --shell /bin/bash --uid $uid --gid $gid tensorexpert
+RUN useradd --create-home --shell /usr/sbin/nologin --uid $uid --gid $gid tensorexpert
 USER tensorexpert:tensorexpert
 
 # Create the directory and set as working dir
