@@ -1,11 +1,31 @@
 version: '2.2'
 services:
+
+  teagents:
+    image: dalofeco/teagents
+    container_name: TEAgents
+    build:
+      context: .
+      dockerfile: Docker/TEAgents/Dockerfile
+      args:
+        uid: 1020
+        gid: 1020
+    ports:
+      - 8726:8726
+    networks:
+      - influxnet
+    depends_on:
+      - influxdb
+
   influxdb:
     image: dalofeco/influxdb
     container_name: InfluxDB
     build:
         context: Docker/InfluxDB
         dockerfile: Dockerfile
+        args:
+          uid: 1021
+          gid: 1021
     ulimits:
       memlock:
         soft: -1
@@ -23,6 +43,9 @@ services:
     build:
       context: Docker/Grafana
       dockerfile: Dockerfile
+      args:
+        uid: 1022
+        gid: 1022
     environment:
       GF_SECURITY_ADMIN_PASSWORD: "changeme"
     networks:
@@ -31,19 +54,6 @@ services:
       - 3000:3000
     volumes:
       - grafanadata:/var/lib/grafana
-
-  teagents:
-    image: dalofeco/teagents
-    container_name: TEAgents
-    build:
-      context: .
-      dockerfile: Docker/TEAgents/Dockerfile
-    ports:
-      - 8726:8726
-    networks:
-      - influxnet
-    depends_on:
-      - influxdb
 
 volumes:
   influxdata:
