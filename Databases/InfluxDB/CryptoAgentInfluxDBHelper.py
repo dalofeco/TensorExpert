@@ -96,19 +96,24 @@ class CryptoAgentInfluxDBHelper(InfluxDBHelper):
         # Get the time for the entry
         entry_time = entry['time']
 
+        # Replace the dashes with underscores for compatibility
         currency_pair_underscore = currency_pair.replace("-", "_")
 
-        # Create entries for different measurements
-        price_entry = self.create_entry_json("price", float(entry['price']),
-                                             {'currency_pair': currency_pair_underscore}, entry_time)
-        best_bid_entry = self.create_entry_json("best_bid", float(entry['best_bid']),
-                                                {'currency_pair': currency_pair_underscore}, entry_time)
-        best_ask_entry = self.create_entry_json("best_ask", float(entry["best_ask"]),
-                                                {'currency_pair': currency_pair_underscore}, entry_time)
-        vol_24hr_entry = self.create_entry_json("volume_24h", float(entry["volume_24h"]),
-                                                {'currency_pair': currency_pair_underscore}, entry_time)
+        # Define the values for the specified entry
+        entry_values = {
+            'price': float(entry['price']),
+            'best_bid': float(entry['best_bid']),
+            'best_ask': float(entry['best_ask']),
+            'volume_24h': float(entry['volume_24h']),
+        }
 
-        # Write data points to influx db
-        self.client.write_points([price_entry, best_ask_entry, best_bid_entry, vol_24hr_entry])
+        # Define the tags for the specific entry
+        entry_tags = {'currency_pair': currency_pair_underscore}
+
+        # Create the json entry with values, tags, and time
+        entry = self.create_entry_json("ticker", entry_values, entry_tags, entry_time)
+
+        # Write data entry to influx db
+        self.queue_entry([entry])
 
         return success

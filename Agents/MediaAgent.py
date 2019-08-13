@@ -1,9 +1,9 @@
 '''
 MediaAgent.py by Dalofeco
 
-Declares a MediaAgent base class for media infomration gathering
-that uses asynchronous functionalty with connection to a MediaMongoHelper 
-instance for communication with MongoDB database.
+Declares a MediaAgent base class for media information gathering
+that uses asynchronous functionality with connection to a MediaInfluxDBHelper
+instance for communication with InfluxDB database.
 
 MediaAgent
   |--RSSMediaAgent
@@ -11,7 +11,7 @@ MediaAgent
 '''
 import tornado
 
-from Databases.MongoDB.MediaMongoHelper import MediaMongoHelper
+from Databases.InfluxDB.MediaInfluxDBHelper import MediaInfluxDBHelper
 from Constants.MediaSources import MediaSources
 from Agents.Agent import Agent
 from utils.Logger import Logger
@@ -41,10 +41,10 @@ class MediaAgent(Agent):
             raise Exception("Invalid media source supplied to MediaAgent")    
         
         # Mongo helper for all currency pairs
-        self.mongoHelper = MediaMongoHelper(sourceName)
+        self.media_helper = MediaInfluxDBHelper(sourceName)
 
-        # Save id for latest entry
-        self._LATEST_ENTRY_ID = 0
+        # Save time for latest entry
+        self._LATEST_ENTRY_TIME = 0
 
     async def run(self):
         # Override this method 
@@ -59,24 +59,22 @@ class MediaAgent(Agent):
     #   Returns:
     #       success: <boolean>
     #
-    async def addEntry(self, entry):
+    async def add_entry(self, entry):
         
         # Success bool value
         success = False
         
-        # Get time id for entry and add it to entry
-        timeID = self.mongoHelper.getTimeID(entry['published'])
-        entry['_id'] = timeID
-        
-        # Make sure it happened after
-        if int(self._LATEST_ENTRY_ID) < int(timeID):
+        # Get published time for entry
+        published_time = float(entry['published'])
+
+        # Make sure it happened after the latest
+        if self._LATEST_ENTRY_TIME < published_time:
             
             # Add new entry and check for success
-            if await self.mongoHelper.addEntry(entry):
+            if await self.media_helper.add_entry(entry):
 
-                # Save latest entry's timeID
-                self._LATEST_ENTRY_ID = timeID
-                
+                # Save latest entry's time
+                self._LATEST_ENTRY_TIME = published_time
                 success = True
                 
         return success
@@ -103,17 +101,17 @@ class RSSMediaAgent(MediaAgent):
     #   Parameters:
     #       sourceName: <string> - defines the RSS source to read from
     #
-    def __init__(self, sourceName):
+    def __init__(self, source_name):
 
         # Call superclass constructor
-        super().__init__(sourceName)
+        super().__init__(source_name)
 
         # Save source name and feed url
-        self.sourceName = MediaSources['RSS'][sourceName]['name']
-        self.feed_url = MediaSources['RSS'][sourceName]['rss_url']
+        self.source_name = MediaSources['RSS'][source_name]['name']
+        self.feed_url = MediaSources['RSS'][source_name]['rss_url']
         
         # Define logger
-        self.LOGGER = Logger("RSSMediaAgent-" + self.sourceName)
+        self.LOGGER = Logger("RSSMediaAgent-" + self.source_name)
     
     #
     # Start connection to RSS feeds and active listening forever
@@ -124,13 +122,13 @@ class RSSMediaAgent(MediaAgent):
         # Run while active is set
         while self.active:
 
-            httpClient = httpclient.AsyncHTTPClient()
+            http_client = httpclient.AsyncHTTPClient()
 
             # Catch feed parsing exceptions
             try:
 
                 # Fetch rss feed
-                response = await httpClient.fetch(self.feed_url)
+                response = await http_client.fetch(self.feed_url)
 
                 # Make sure response is valid
                 if not (response.code == 200 and response.body):
@@ -140,11 +138,8 @@ class RSSMediaAgent(MediaAgent):
                 # Parse RSS feed
                 feed = feedparser.parse(response.body)
 
-                # Get number of feed entries - 1
-                i = len(feed.entries) - 1
-
                 # Iterate through each entry in reverse
-                while i >= 0:
+                for i in reversed(range(0, len(feed.entries))):
 
                     # Parse the date into a datetime timestamp (unix epoch time)
                     time = round(datetime.datetime(
@@ -158,19 +153,19 @@ class RSSMediaAgent(MediaAgent):
                     ).timestamp())
                     
                     # raw (maybe html, maybe utf8) format fields
-                    rawTitle = feed.entries[i]['title']
-                    rawAuthor = feed.entries[i]['author']
-                    rawSummary = feed.entries[i]['summary']
+                    raw_title = feed.entries[i]['title']
+                    raw_author = feed.entries[i]['author']
+                    raw_summary = feed.entries[i]['summary']
 
                     # Remove <> tags with regex
                     clean_html = re.compile('<.*?>')
                     
                     # Clean html for raw fields
-                    title = re.sub(clean_html, '', rawTitle)
-                    author = re.sub(clean_html, '', rawAuthor)
-                    summary = re.sub(clean_html, '', rawSummary)
+                    title = re.sub(clean_html, '', raw_title)
+                    author = re.sub(clean_html, '', raw_author)
+                    summary = re.sub(clean_html, '', raw_summary)
                     
-                    # Encode to bytes, and decode to ascii ignoring unconvertible characters
+                    # Encode to bytes, and decode to ascii ignoring un-convertible characters
                     title = title.encode().decode('ascii', 'ignore')
                     author = author.encode().decode('ascii', 'ignore')
                     summary = summary.encode().decode('ascii', 'ignore')
@@ -182,34 +177,31 @@ class RSSMediaAgent(MediaAgent):
                     for tagObject in feed.entries[i]['tags']:
                         
                         # Save raw tag
-                        rawTag = tagObject['term']
+                        raw_tag = tagObject['term']
                         
                         # Escape weird characters
-                        tag = re.sub(clean_html, '', rawTag)
+                        tag = re.sub(clean_html, '', raw_tag)
                         tag = tag.encode().decode('ascii', 'ignore')
                         
                         # Save the term as the tag
                         tags.append(tag)
 
                     # Define the new entry object to store in database
-                    newEntry = {
+                    new_entry = {
                         "title": title,
                         "author": author,
                         "summary": summary,
                         "tags": tags,
                         "url": feed.entries[i]['link'],
                         "published": time,
-                        "source": self.sourceName,
+                        "source": self.source_name,
                     }
 
                     # Add newEntry via MediaAgent's addEntry (checks if new or old news)
-                    if await self.addEntry(newEntry):
+                    if await self.add_entry(new_entry):
                     
                         # Log successful entry addition
-                        self.LOGGER.log("Added new {} RSS entry".format(self.sourceName))
-
-                    # Deduct 1 from reverse counter
-                    i -= 1
+                        self.LOGGER.log("Added new {} RSS entry".format(self.source_name))
 
             except tornado.httpclient.HTTPClientError as e:
                 self.LOGGER.logError("Error with [{}]: {}".format(self.feed_url, str(e)))
@@ -225,7 +217,7 @@ class RSSMediaAgent(MediaAgent):
             await asyncio.sleep(self._REFRESH_RATE)
             
             # Log search msg
-            self.LOGGER.log("{} - Searching...".format(self.sourceName))
+            self.LOGGER.log("{} - Searching...".format(self.source_name))
         
         
     
@@ -293,7 +285,3 @@ feed.feed {
 }
 
 '''
-
-        
-            
-     

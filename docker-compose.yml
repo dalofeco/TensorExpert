@@ -20,10 +20,12 @@ services:
   influxdb:
     image: dalofeco/influxdb
     container_name: InfluxDB
+    user: "1021:1021"
     build:
         context: Docker/InfluxDB
         dockerfile: Dockerfile
         args:
+          INFLUXDB_VERSION: 1.7.7
           uid: 1021
           gid: 1021
     ulimits:
@@ -34,8 +36,8 @@ services:
       - influxnet
     ports:
       - 8086:8086
-    volumes:
-      - influxdata:/var/lib/influxdb
+#    volumes:
+#      - influxdata:/var/lib/influxdb
 
   grafana:
     image: dalofeco/grafana
