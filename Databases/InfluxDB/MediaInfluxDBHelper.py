@@ -65,7 +65,7 @@ class MediaInfluxDBHelper(InfluxDBHelper):
     # RETURNS:
     #   success: <boolean> 
     #
-    async def add_entry(self, entry):
+    def add_entry(self, entry):
 
         # Initialize success to false
         success = False
@@ -117,7 +117,7 @@ class MediaInfluxDBHelper(InfluxDBHelper):
     # PARAMETERS:
     #   time: time in UNIX seconds
     #
-    async def del_entry(self, timeID):
+    def del_entry(self, timeID):
 
         # Initialize success to false
         success = False

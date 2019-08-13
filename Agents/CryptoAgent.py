@@ -137,7 +137,7 @@ class BinanceAgent(CryptoAgent):
                     # Got message
                     else:
                         # Handle the message
-                        await self.handle_message(msg)
+                        self.handle_message(msg)
 
                 # Log stop message
                 self.logger.info("Agent stopped.")
@@ -154,7 +154,7 @@ class BinanceAgent(CryptoAgent):
         await asyncio.sleep(5)
 
     # Handles message received via socket
-    async def handle_message(self, msg):
+    def handle_message(self, msg):
 
         try:
             msg = json.loads(msg)
@@ -197,7 +197,7 @@ class BinanceAgent(CryptoAgent):
                     # self.write_ticker_json(tickerDbEntry, pair)
                     
                     # Add data to mongo db
-                    await self.db_helper.add_price_entry(tickerDbEntry, pair)
+                    self.db_helper.add_price_entry(tickerDbEntry, pair)
                                  
                     # Log to console
                     self.logger.info(pair + " - {}".format(price))
@@ -266,7 +266,7 @@ class CoinbaseAgent(CryptoAgent):
                     # Got message
                     else:
                         # Handle message
-                        await self.handle_message(msg)
+                        self.handle_message(msg)
 
                 # Log stop message
                 self.logger.info("Agent successfully stopped.")
@@ -295,7 +295,7 @@ class CoinbaseAgent(CryptoAgent):
     # PARAMETERS:
     #   msg: <string> - raw incoming websocket text message 
     #
-    async def handle_message(self, msg):
+    def handle_message(self, msg):
 
         try:
             # Parse json response
@@ -331,7 +331,7 @@ class CoinbaseAgent(CryptoAgent):
                     # self.write_ticker_json(ticker_db_entry, currency_pair)
 
                     # Get mongo helper for defined product id and add price entry
-                    await self.db_helper.add_price_entry(ticker_db_entry, currency_pair)
+                    self.db_helper.add_price_entry(ticker_db_entry, currency_pair)
                     
                     # Log message
                     self.logger.info(msgObject['product_id'] + ": {}".format(ticker_db_entry['price']))

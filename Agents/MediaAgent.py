@@ -10,6 +10,7 @@ MediaAgent
   |--TwitterMediaAgent (coming soon)
 '''
 import tornado
+import logging
 
 from Databases.InfluxDB.MediaInfluxDBHelper import MediaInfluxDBHelper
 from Constants.MediaSources import MediaSources
@@ -38,17 +39,23 @@ class MediaAgent(Agent):
     #
     # Base constructor for MediaAgent subclasses
     #
-    def __init__(self, sourceName):
+    def __init__(self, source_name):
 
         # Call superclass constructor
         super().__init__()
+
+        # Define a logger
+        self.logger = logging.getLogger(__name__)
                 
         # Make sure exchange and currency pair are acceptable
-        if sourceName not in MediaSources['RSS'].keys():
-            raise Exception("Invalid media source supplied to MediaAgent")    
+        if source_name not in MediaSources['RSS'].keys():
+            raise Exception("Invalid media source supplied to MediaAgent")
+
+        # Save the source name
+        self.source = source_name
         
         # Mongo helper for all currency pairs
-        self.media_helper = MediaInfluxDBHelper(sourceName)
+        self.media_helper = MediaInfluxDBHelper(source_name)
 
         # Save time for latest entry
         self._LATEST_ENTRY_TIME = 0
@@ -66,7 +73,7 @@ class MediaAgent(Agent):
     #   Returns:
     #       success: <boolean>
     #
-    async def add_entry(self, entry):
+    def add_entry(self, entry):
         
         # Success bool value
         success = False
@@ -78,7 +85,14 @@ class MediaAgent(Agent):
         if self._LATEST_ENTRY_TIME < published_time:
             
             # Add new entry and check for success
-            if await self.media_helper.add_entry(entry):
+            if self.media_helper.add_entry(entry):
+
+                summarized_title = str(entry['title'])
+                if len(summarized_title) > 55:
+                    summarized_title = summarized_title[0:55] + "..."
+
+                # Log message
+                self.logger.info("{} - Added RSS article: {}...".format(self.source, summarized_title))
 
                 # Save latest entry's time
                 self._LATEST_ENTRY_TIME = published_time
@@ -206,7 +220,7 @@ class RSSMediaAgent(MediaAgent):
                     }
 
                     # Add newEntry via MediaAgent's addEntry (checks if new or old news)
-                    if await self.add_entry(new_entry):
+                    if self.add_entry(new_entry):
                     
                         # Log successful entry addition
                         self.LOGGER.log("Added new {} RSS entry".format(self.source_name))

@@ -8,8 +8,7 @@ ARG uid
 ARG gid
 
 # Create the user and group for the specifid uid and gid
-RUN groupadd --gid $gid tensorexpert
-RUN useradd --create-home --shell /usr/sbin/nologin --uid $uid --gid $gid tensorexpert
+RUN groupadd --gid $gid tensorexpert && useradd --create-home --shell /usr/sbin/nologin --uid $uid --gid $gid tensorexpert
 USER tensorexpert:tensorexpert
 
 # Create the directory and set as working dir
@@ -27,7 +26,7 @@ RUN pip install --user -r requirements-agents.txt
 #USER tensorexpert:tensorexpert
 
 # Copy codebase
-COPY --chown=$uid:$gid Agents ./Agents/
+COPY --chown=$uid:$gid  Agents ./Agents/
 COPY --chown=$uid:$gid  Constants ./Constants/
 COPY --chown=$uid:$gid  Databases ./Databases/
 COPY --chown=$uid:$gid  Logs ./Logs/

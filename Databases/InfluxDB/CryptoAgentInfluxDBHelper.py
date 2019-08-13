@@ -74,7 +74,7 @@ class CryptoAgentInfluxDBHelper(InfluxDBHelper):
 
     # Adds a price entry to the database
     #
-    async def add_price_entry(self, entry, currency_pair):
+    def add_price_entry(self, entry, currency_pair):
 
         # Initialize success to false
         success = False
