@@ -1,8 +1,8 @@
 from Agents.CryptoAgent import CoinbaseAgent
 from Agents.CryptoAgent import BinanceAgent
-# from Agents.MediaAgent import RSSMediaAgent
+from Agents.MediaAgent import RSSMediaAgent
 from Constants.Exchanges import Exchanges
-# from Constants.MediaSources import MediaSources
+from Constants.MediaSources import MediaSources
 from utils.Logger import Logger
 from utils import Safe
 import asyncio
@@ -18,7 +18,7 @@ class AgentManager:
     #       exchanges: [<string>] - exchanges to fetch from
     #       mediaSources: [<string>] - media sources to fetch from
     #
-    def __init__(self, exchanges, mediaSources):
+    def __init__(self, exchanges, media_sources):
 
         # Initialize logger
         self.LOGGER = Logger("AgentManager")
@@ -47,16 +47,16 @@ class AgentManager:
                     self.LOGGER.logError("Unacceptable exchange passed Safe.keysInDict check.")
 
         # if media source accepted
-        # if mediaSources:
-        #     if not Safe.keysInDict(MediaSources['RSS'], mediaSources):
-        #         self.LOGGER.logError("Unaccepted media source passed to AgentManager")
-        #         return
-        #
-        #     # For each valid RSS source supplied
-        #     for source in mediaSources:
-        #
-        #         # Add agent with source name
-        #         self.agents[source] = RSSMediaAgent(source)
+        if media_sources:
+            if not Safe.keysInDict(MediaSources['RSS'], media_sources):
+                self.LOGGER.logError("Unaccepted media source passed to AgentManager")
+                return
+
+            # For each valid RSS source supplied
+            for source in media_sources:
+
+                # Add agent with source name
+                self.agents[source] = RSSMediaAgent(source)
 
     #
     # Starts all agents 

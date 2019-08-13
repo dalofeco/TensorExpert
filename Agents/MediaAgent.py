@@ -15,11 +15,18 @@ from Databases.InfluxDB.MediaInfluxDBHelper import MediaInfluxDBHelper
 from Constants.MediaSources import MediaSources
 from Agents.Agent import Agent
 from utils.Logger import Logger
+from tornado import httpclient
 import asyncio
-import re
 import datetime
 import feedparser
-from tornado import httpclient
+import ssl
+import re
+
+
+SSL_CONTEXT = ssl.SSLContext()
+SSL_CONTEXT.check_hostname = False
+SSL_CONTEXT.verify_mode = ssl.CERT_NONE
+
 
 # ----------------------------------------- #
 #           MediaAgent Base Class           #
@@ -128,7 +135,8 @@ class RSSMediaAgent(MediaAgent):
             try:
 
                 # Fetch rss feed
-                response = await http_client.fetch(self.feed_url)
+                feed_request = httpclient.HTTPRequest(self.feed_url, validate_cert=False)
+                response = await http_client.fetch(feed_request)
 
                 # Make sure response is valid
                 if not (response.code == 200 and response.body):

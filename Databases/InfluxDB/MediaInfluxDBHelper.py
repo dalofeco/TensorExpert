@@ -89,7 +89,6 @@ class MediaInfluxDBHelper(InfluxDBHelper):
                 "author": entry['author'],
                 "summary": entry['summary'],
                 "url": entry['url'],
-                "tags": entry['tags'],
             }
 
             # Create the entry tags object with source
@@ -98,8 +97,8 @@ class MediaInfluxDBHelper(InfluxDBHelper):
             }
 
             # Add all custom article tags as "TRUE"
-            for tag in entry['tags']:
-                entry_tags[tag] = "TRUE"
+            # for tag in entry['tags']:
+            #     entry_tags[tag] = "TRUE"
 
             # Create the JSON for entry point
             db_entry = self.create_entry_json("article", entry_values, entry_tags, published_time)
