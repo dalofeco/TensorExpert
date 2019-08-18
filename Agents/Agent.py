@@ -8,8 +8,9 @@ for subclassing and overriding by CryptoAgent and MediaAgents.
 
 import abc
 import asyncio
-from utils.Logger import Logger
+import logging
 from utils import Safe
+from Constants.Exceptions import RSSMediaAgentException
 
 
 # ---------------------------------------- #
@@ -26,7 +27,7 @@ class Agent(abc.ABC):
         self.status = "Active"
 
         # Define a logger
-        self.LOGGER = Logger("Agent")
+        self.logger = logging.getLogger(__name__)
 
         # Define feed url placeholder
         self.feed_url = ""
@@ -35,19 +36,37 @@ class Agent(abc.ABC):
     async def start(self):
 
         # Log to file
-        self.LOGGER.log("Connecting to: " + self.feed_url)
+        self.logger.log("Connecting to: " + self.feed_url)
 
         # Infinite loop
         while True:
 
-            # Set as active
-            self.active = True
+            try:
 
-            # Run agent and wait for stopping
-            await self.run()
+                # Set as active
+                self.active = True
 
-            # Gracefully sleep 10 seconds on disconnect
-            await asyncio.sleep(10)
+                # Run agent and wait for stopping
+                await self.run()
+
+                # Gracefully sleep 10 seconds on disconnect
+                await asyncio.sleep(10)
+
+            except RSSMediaAgentException as e:
+
+                # Make inactive
+                self.active = False
+
+                # Log error and sleep 1 min
+                self.logger.error(e)
+                self.logger.error("Caught exception, sleeping for 1 min before restart")
+                await asyncio.sleep(60)
+
+            except Exception as e:
+                self.active = False
+                self.logger.error("Critical! Unknown exception on agent! Sleeping for 2 minutes.")
+                self.logger.error(e)
+                await asyncio.sleep(120)
 
     # Run function defines agent running behavior
     @abc.abstractmethod
@@ -67,7 +86,7 @@ class Agent(abc.ABC):
     #   Parameters
     #       hours: <int> - num of hours to keep service running before restart
     #
-    async def periodicRestart(self, hours):
+    async def periodic_restart(self, hours):
 
         # Loop infinitely
         while True:

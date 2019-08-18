@@ -19,6 +19,7 @@ from Trainer.Trainer import Trainer
 # SequentialModelTrainer class declaration
 #
 class SequentialModelTrainer(Trainer):
+
     # Define new expected details
     EXPECTED_DETAILS = Trainer.EXPECTED_DETAILS
 

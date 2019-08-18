@@ -12,6 +12,7 @@ MediaAgent
 import tornado
 import logging
 
+from Constants.Exceptions import InvalidRSSResponseException, RSSHTTPException
 from Databases.InfluxDB.MediaInfluxDBHelper import MediaInfluxDBHelper
 from Constants.MediaSources import MediaSources
 from Agents.Agent import Agent
@@ -132,7 +133,7 @@ class RSSMediaAgent(MediaAgent):
         self.feed_url = MediaSources['RSS'][source_name]['rss_url']
         
         # Define logger
-        self.LOGGER = Logger("RSSMediaAgent-" + self.source_name)
+        self.logger = logging.getLogger("RSSMediaAgent-" + self.source_name)
     
     #
     # Start connection to RSS feeds and active listening forever
@@ -154,8 +155,8 @@ class RSSMediaAgent(MediaAgent):
 
                 # Make sure response is valid
                 if not (response.code == 200 and response.body):
-                    self.LOGGER.logError("Invalid response received from RSS feed")
-                    raise Exception("Invalid response received from RSS feed")
+                    self.logger.error("Invalid response received from RSS feed")
+                    raise InvalidRSSResponseException("Invalid response received from RSS feed")
                 
                 # Parse RSS feed
                 feed = feedparser.parse(response.body)
@@ -223,23 +224,20 @@ class RSSMediaAgent(MediaAgent):
                     if self.add_entry(new_entry):
                     
                         # Log successful entry addition
-                        self.LOGGER.log("Added new {} RSS entry".format(self.source_name))
+                        self.logger.log("Added new {} RSS entry".format(self.source_name))
 
             except tornado.httpclient.HTTPClientError as e:
-                self.LOGGER.logError("Error with [{}]: {}".format(self.feed_url, str(e)))
+                raise RSSHTTPException("Error with [{}]: {}".format(self.feed_url, str(e)))
 
             # Catch exception
             except Exception as e:
-                
-                # Log exception
-                self.LOGGER.log("Error occurred when parsing RSS feeds: " + str(e))
                 raise e
               
             # Sleep for timeout value
             await asyncio.sleep(self._REFRESH_RATE)
             
             # Log search msg
-            self.LOGGER.log("{} - Searching...".format(self.source_name))
+            self.logger.info("{} - Searching...".format(self.source_name))
         
         
     
