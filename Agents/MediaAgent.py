@@ -111,8 +111,8 @@ class MediaAgent(Agent):
 #
 class RSSMediaAgent(MediaAgent):
 
-    # Check for new data every 60 seconds
-    _REFRESH_RATE = 60
+    # Check for new data every 5 minutes
+    _REFRESH_RATE = 60 * 5
     
     # Define a unix epoch for latest entry checked
     _LATEST_ENTRY = 0
