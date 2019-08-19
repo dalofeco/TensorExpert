@@ -36,7 +36,7 @@ class Agent(abc.ABC):
     async def start(self):
 
         # Log to file
-        self.logger.log("Connecting to: " + self.feed_url)
+        self.logger.info("Connecting to: " + self.feed_url)
 
         # Infinite loop
         while True:

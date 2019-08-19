@@ -224,7 +224,7 @@ class RSSMediaAgent(MediaAgent):
                     if self.add_entry(new_entry):
                     
                         # Log successful entry addition
-                        self.logger.log("Added new {} RSS entry".format(self.source_name))
+                        self.logger.info("Added new {} RSS entry".format(self.source_name))
 
             except tornado.httpclient.HTTPClientError as e:
                 raise RSSHTTPException("Error with [{}]: {}".format(self.feed_url, str(e)))
