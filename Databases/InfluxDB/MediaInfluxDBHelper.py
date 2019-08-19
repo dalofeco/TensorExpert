@@ -47,7 +47,7 @@ class MediaInfluxDBHelper(InfluxDBHelper):
             raise Exception("Media source not supported: {}".format(source_name))
 
         # Connect to database, source name collection
-        super().__init__(source_name)
+        super().__init__(self._DB_NAME)
 
     # Adds a new media entry object to the active database
     #
