@@ -23,12 +23,17 @@ RUN ARCH= && dpkgArch="$(dpkg --print-architecture)" && \
     rm -f influxdb_${INFLUXDB_VERSION}_${ARCH}.deb*
 
 # Copy configuration files
-COPY influxdb.conf /etc/influxdb/influxdb.conf
+COPY --chown=$uid:$gid influxdb.conf /etc/influxdb/influxdb.conf
+
+# Copy influx backup script
+COPY --chown=$uid:$gid influx-backup.sh /etc/cron.daily/
+RUN chmod +x /etc/cron.daily/influx-backup.sh
 
 # Create the user and group for the specifid uid and gid
-RUN groupmod --gid $uid influxdb
-RUN usermod --uid $uid --gid $gid --shell /usr/sbin/nologin influxdb
-RUN chown -R $uid:$gid /var/lib/influxdb
+RUN groupmod --gid $uid influxdb && usermod --uid $uid --gid $gid --shell /usr/sbin/nologin influxdb
+
+# Create data and backups dir with new user ownership
+RUN mkdir /var/lib/influxdb/data && mkdir /var/lib/influxdb/backups && chown -R $uid:$gid /var/lib/influxdb
 
 # Copy entry point and init-influxdb.sh from repo
 COPY entrypoint.sh /entrypoint.sh

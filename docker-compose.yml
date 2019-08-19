@@ -37,7 +37,8 @@ services:
     ports:
       - 8086:8086
     volumes:
-      - influxdata:/var/lib/influxdb
+      - influxdata:/var/lib/influxdb/data
+      - influxbackups:/var/lib/influxdb/backups
 
   grafana:
     image: dalofeco/grafana
@@ -59,6 +60,8 @@ services:
 
 volumes:
   influxdata:
+    driver: local
+  influxbackups:
     driver: local
   grafanadata:
     driver: local
