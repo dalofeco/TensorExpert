@@ -229,6 +229,16 @@ class RSSMediaAgent(MediaAgent):
             except tornado.httpclient.HTTPClientError as e:
                 raise RSSHTTPException("Error with [{}]: {}".format(self.feed_url, str(e)))
 
+            except httpclient.HTTPError as e:
+                if "403" in str(e):
+                    self.logger.error("Caught HTTP 403 exception: {}".format(str(e)))
+                    self.logger.error("Sleeping for {} minutes...".format(self._REFRESH_RATE * 6))
+                    await asyncio.sleep(self._REFRESH_RATE * 2)
+                else:
+                    self.logger.error("Caught HTTP exception: {}".format(str(e)))
+                    self.logger.error("Sleeping for {} minutes...".format(self._REFRESH_RATE * 2))
+                    await asyncio.sleep(self._REFRESH_RATE * 2)
+
             # Catch exception
             except Exception as e:
                 raise e
