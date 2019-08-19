@@ -57,7 +57,7 @@ class MediaInfluxDBHelper(InfluxDBHelper):
     # RETURNS:
     #   success: <boolean> 
     #
-    def add_media(self, entry):
+    async def add_media(self, entry):
 
         # Initialize success to false
         success = False
@@ -96,7 +96,7 @@ class MediaInfluxDBHelper(InfluxDBHelper):
             db_entry = self.create_entry_json("article", entry_values, entry_tags, published_time)
 
             # Write out all the points via queue
-            self.add_entry([db_entry])
+            await self.add_entry([db_entry])
 
             # Mark success
             success = True

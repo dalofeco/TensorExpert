@@ -57,8 +57,8 @@ class InfluxDBHelper(DatabaseHelper):
 
     async def add_entry(self, entry):
         loop = asyncio.get_event_loop()
-        task = loop.run_in_executor(self.executor, self.client.write_points, [entry])
-        loop.create_task(task)
+        task = loop.run_in_executor(self.executor, self.client.write_points, entry)
+        await asyncio.wait({task})
 
     async def query(self, query):
         loop = asyncio.get_event_loop()

@@ -36,8 +36,8 @@ services:
       - influxnet
     ports:
       - 8086:8086
-#    volumes:
-#      - influxdata:/var/lib/influxdb
+    volumes:
+      - influxdata:/var/lib/influxdb
 
   grafana:
     image: dalofeco/grafana

@@ -74,7 +74,7 @@ class MediaAgent(Agent):
     #   Returns:
     #       success: <boolean>
     #
-    def add_media(self, entry):
+    async def add_media(self, entry):
         
         # Success bool value
         success = False
@@ -86,7 +86,7 @@ class MediaAgent(Agent):
         if self._LATEST_ENTRY_TIME < published_time:
             
             # Add new entry and check for success
-            if self.media_helper.add_media(entry):
+            if await self.media_helper.add_media(entry):
 
                 summarized_title = str(entry['title'])
                 if len(summarized_title) > 55:
@@ -221,7 +221,7 @@ class RSSMediaAgent(MediaAgent):
                     }
 
                     # Add newEntry via MediaAgent's addEntry (checks if new or old news)
-                    if self.add_media(new_entry):
+                    if await self.add_media(new_entry):
                     
                         # Log successful entry addition
                         self.logger.info("Added new {} RSS entry".format(self.source_name))
