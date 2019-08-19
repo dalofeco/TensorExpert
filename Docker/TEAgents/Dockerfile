@@ -5,14 +5,15 @@ ARG uid
 ARG gid
 
 # Define the dir for app
-ENV APP /home/tensorexpert/TensorExpert/
+ENV APP /var/lib/TensorExpert/
 
 # Create the directory and set as working dir
 RUN mkdir $APP && chown -R $uid:guid $APP
 WORKDIR $APP
 
 # Create the user and group for the specifid uid and gid
-RUN groupadd --gid $gid tensorexpert && useradd --create-home --shell /usr/sbin/nologin --uid $uid --gid $gid tensorexpert
+RUN groupadd --gid $gid tensorexpert && \
+    useradd --create-home --shell /usr/sbin/nologin --uid $uid --gid $gid tensorexpert
 USER tensorexpert:tensorexpert
 
 # Copy requirements
