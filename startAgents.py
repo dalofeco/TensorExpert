@@ -29,7 +29,8 @@ def start_agents(console=False):
     global agent_manager_server
 
     start_attempts = 0
-    while start_attempts < 10:
+    stop = False
+    while start_attempts < 10 and not stop:
 
         try:
             start_attempts += 1
@@ -46,6 +47,7 @@ def start_agents(console=False):
                 # Define an agent manager server and start it
                 agent_manager_server = AgentManagerServer()
                 agent_manager_server.start()
+                stop = True
 
                 faulthandler.disable()
                 dumpFile.close()

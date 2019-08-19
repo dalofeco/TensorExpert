@@ -5,6 +5,7 @@ This file provides the main execution for the TensorExpert system,
 starting the AgentManager. UI is started separately for now.
 
 '''
+import sys
 
 import tornado
 from tornado.web import RequestHandler
@@ -17,10 +18,13 @@ import json
 from Agents.AgentManager import AgentManager
 from Constants.Exchanges import Exchanges
 from Constants.MediaSources import MediaSources
-from utils.Logger import Logger
+import logging
 
 
 class AgentManagerServer:
+
+    # Define logger
+    logger = logging.getLogger(__name__)
 
     # Constructor
     def __init__(self, port=8726):
@@ -29,9 +33,6 @@ class AgentManagerServer:
         self.HOST = 'influxdb'
         self.PORT = port
         self.BASE_PATH = os.getcwd() + "/WebInterface/"
-
-        # Define logger
-        self.LOGGER = Logger("AgentManagerServer")
 
         # Create an agent manager using supported exchanges and media sources
         self.agentManager = AgentManager(["COINBASE", "BINANCE"], list(MediaSources['RSS'].keys()))
@@ -82,32 +83,51 @@ class AgentManagerServer:
 
     def start(self):
 
+        # Define event loop
+        loop = asyncio.get_event_loop()
+
+        # Start agent manager
+        tasks = self.agentManager.start()
+
+        # Listen on defined port
+        self.http_server.listen(self.PORT)
+
+        # Log server listening message
+        self.logger.info("Starting to listen on port: {}".format(self.PORT))
+
         try:
-
-            # Start agent manager
-            self.agentManager.start()
-
-            # Listen on defined port
-            self.http_server.listen(self.PORT)
-
-            # Log server listening message
-            self.LOGGER.log("Starting to listen on port: {}".format(self.PORT))
-
             # Run current tornado io loop
-            asyncio.get_event_loop().run_forever().start()
+            sys.exit(loop.run_forever().start())
 
         except KeyboardInterrupt:
+            self.logger.warning("Caught keyboard interrupt... Stopping agents...")
+            self.agentManager.stop()
             self.stop()
 
     @classmethod
     def stop(cls):
 
-        # Gather and cancel all tasks
-        asyncio.gather(*asyncio.Task.all_tasks()).cancel()
+        # Get asyncio event loop
+        loop = asyncio.get_event_loop()
 
-        # Stop and close the loop
-        asyncio.get_event_loop().stop()
-        asyncio.get_event_loop().close()
+        # Do not show `asyncio.CancelledError` exceptions during shutdown
+        # (a lot of these may be generated, skip this if you prefer to see them)
+        def shutdown_exception_handler(loop, context):
+            if "exception" not in context \
+                    or not isinstance(context["exception"], asyncio.CancelledError):
+                loop.default_exception_handler(context)
+
+        # Set exception handler to ignore asyncio CancelledError
+        loop.set_exception_handler(shutdown_exception_handler)
+
+        # Gather and cancel all tasks
+        tasks = asyncio.gather(*asyncio.Task.all_tasks(loop=loop), loop=loop, return_exceptions=True)
+        tasks.add_done_callback(lambda t: loop.stop())
+        tasks.cancel()
+
+        # Run forever to cancel all the tasks
+        while not tasks.done() and not loop.is_closed():
+            loop.run_forever()
 
     class AgentHandler(RequestHandler):
 

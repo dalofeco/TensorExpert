@@ -9,7 +9,6 @@ for subclassing and overriding by CryptoAgent and MediaAgents.
 import abc
 import asyncio
 import logging
-from utils import Safe
 from Constants.Exceptions import RSSMediaAgentException
 
 
@@ -22,6 +21,9 @@ class Agent(abc.ABC):
 
         # Active is false
         self.active = False
+
+        # Shutdown options
+        self.shutdown = False
 
         # Define status
         self.status = "Active"
@@ -38,8 +40,8 @@ class Agent(abc.ABC):
         # Log to file
         self.logger.info("Connecting to: " + self.feed_url)
 
-        # Infinite loop
-        while True:
+        # 'Infinite' loop until shutdown
+        while not self.shutdown:
 
             try:
 
@@ -62,6 +64,10 @@ class Agent(abc.ABC):
                 self.logger.error("Caught exception, sleeping for 1 min before restart")
                 await asyncio.sleep(60)
 
+            except asyncio.CancelledError:
+                self.logger.warning("Cancelled task... Shutting down...")
+                return
+
             except Exception as e:
                 self.active = False
                 self.logger.error("Critical! Unknown exception on agent! Sleeping for 2 minutes.")
@@ -78,7 +84,7 @@ class Agent(abc.ABC):
     def stop(self):
 
         # Can override
-        self.active = False
+        self.shutdown = True
 
     #
     # Asynchronous function that periodically restarts the service to avoid timeouts

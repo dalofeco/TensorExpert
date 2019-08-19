@@ -12,7 +12,6 @@ CryptoAgent
 '''
 
 import asyncio
-import pathlib
 import ssl
 
 import websockets
@@ -23,7 +22,6 @@ import logging
 from Databases.InfluxDB.CryptoAgentInfluxDBHelper import CryptoAgentInfluxDBHelper
 from Constants.Exchanges import Exchanges
 from Agents.Agent import Agent
-from utils.Logger import Logger
 from utils import Safe
 
 SSL_CONTEXT = ssl.SSLContext()
@@ -147,9 +145,13 @@ class BinanceAgent(CryptoAgent):
             self.logger.warning("Websocket disconnected.")
             self.logger.warning(str(ex))
 
+        except asyncio.CancelledError as ex:
+            raise ex
+
         # Catch exceptions and log to file
         except Exception as ex:
             self.logger.error("{}: {}".format(str(type(ex)), str(ex)))
+            raise ex
 
         await asyncio.sleep(5)
 
@@ -276,14 +278,13 @@ class CoinbaseAgent(CryptoAgent):
             self.logger.warning("Websocket disconnected..")
             self.logger.warning(str(ex))
 
-        # Catch keyboard interrupt and log
-        except KeyboardInterrupt:
-            self.logger.warning("Keyboard interrupt... stopping.")
-            return
+        except asyncio.CancelledError as ex:
+            raise ex
 
         # Catch exceptions and log to file
         except Exception as ex:
             self.logger.error("{}: {}".format(str(type(ex)), str(ex)))
+            raise ex
 
         await asyncio.sleep(5)
 

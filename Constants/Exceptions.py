@@ -11,13 +11,8 @@ class TensorExpertException(Exception):
     pass
 
 
-# Unaccepted exchange passed to AgentManager
-class InvalidExchangeException(Exception):
-    pass
-
-
 # Unaccepted media source passed to AgentManager
-class InvalidMediaSourceException(Exception):
+class InvalidMediaSourceException(TensorExpertException):
     pass
 
 
@@ -31,10 +26,29 @@ class RSSMediaAgentException(AgentException):
     pass
 
 
+# RSS HTTP Exception (error in http connection)
 class RSSHTTPException(RSSMediaAgentException):
     pass
 
 
 # Invalid response from RSS
 class InvalidRSSResponseException(RSSMediaAgentException):
+    pass
+
+
+# InfluxDB Exceptions
+class InfluxDBException(TensorExpertException):
+    pass
+
+
+# Invalid metric passed to query
+class InvalidMetricException(InfluxDBException):
+    pass
+
+
+class InvalidCurrencyPairException(InfluxDBException):
+    pass
+
+
+class InvalidExchangeException(InfluxDBException):
     pass

@@ -39,14 +39,8 @@ class CryptoAgentInfluxDBHelper(InfluxDBHelper):
     #
     def __init__(self, exchange, currency_pairs):
 
-        # Superclass initializer
-        super().__init__()
-
         # Define a LOGGER
         self.logger = logging.getLogger("CryptoAgentInfluxDBHelper-{}".format(exchange[:4]))
-
-        # Initialize empty class currency pairs
-        self.currency_pairs = []
 
         # Check exchange is supported
         if exchange not in Exchanges.keys():
@@ -56,6 +50,9 @@ class CryptoAgentInfluxDBHelper(InfluxDBHelper):
 
         # Save exchange as class instance variable
         self._EXCHANGE = exchange
+
+        # Initialize empty class currency pairs
+        self.currency_pairs = []
 
         # Check all currency pairs
         for currency_pair in currency_pairs:
@@ -69,8 +66,8 @@ class CryptoAgentInfluxDBHelper(InfluxDBHelper):
         if len(self.currency_pairs) == 0:
             raise Exception("No acceptable currency pairs found for CryptoAgentInfluxDBHelper")
 
-        # Connect to database, no collection
-        self.connect(exchange)
+        # Superclass initializer connects database
+        super().__init__(exchange)
 
     # Adds a price entry to the database
     #
@@ -114,6 +111,6 @@ class CryptoAgentInfluxDBHelper(InfluxDBHelper):
         entry = self.create_entry_json("ticker", entry_values, entry_tags, entry_time)
 
         # Write data entry to influx db
-        self.queue_entry([entry])
+        self.add_entry([entry])
 
         return success

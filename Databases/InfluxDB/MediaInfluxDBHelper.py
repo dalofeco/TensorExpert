@@ -35,27 +35,19 @@ class MediaInfluxDBHelper(InfluxDBHelper):
     #   source_name: <string> defines source name for data
     #   url: <string> url of source 
     #
-    def __init__(self, source_name=None):
-
-        super().__init__()
+    def __init__(self, source_name):
 
         # Save the source name for logging
         self.source_name = source_name
 
-        # Check if source name supplied
-        if source_name:
+        # Check if source name supplied and supported
+        if not source_name or source_name not in MediaSources['RSS'].keys():
+            # Log error and raise exception
+            self.logger.error("Media source not supported: {}".format(source_name))
+            raise Exception("Media source not supported: {}".format(source_name))
 
-            # Check exchange is supported
-            if source_name not in MediaSources['RSS'].keys():
-                # Log error and raise exception
-                self.logger.error("Media source not supported: {}".format(source_name))
-                raise Exception("Media source not supported: {}".format(source_name))
-
-            # Connect to database, source name collection
-            self.connect(self._DB_NAME)
-
-        else:
-            raise Exception("Must provide media source!")
+        # Connect to database, source name collection
+        super().__init__(source_name)
 
     # Adds a new media entry object to the active database
     #
@@ -65,7 +57,7 @@ class MediaInfluxDBHelper(InfluxDBHelper):
     # RETURNS:
     #   success: <boolean> 
     #
-    def add_entry(self, entry):
+    def add_media(self, entry):
 
         # Initialize success to false
         success = False
@@ -104,7 +96,7 @@ class MediaInfluxDBHelper(InfluxDBHelper):
             db_entry = self.create_entry_json("article", entry_values, entry_tags, published_time)
 
             # Write out all the points via queue
-            self.queue_entry([db_entry])
+            self.add_entry([db_entry])
 
             # Mark success
             success = True
