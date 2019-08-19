@@ -8,7 +8,7 @@ ARG gid
 ENV APP /var/lib/TensorExpert/
 
 # Create the directory and set as working dir
-RUN mkdir $APP && chown -R $uid:guid $APP
+RUN mkdir $APP && chown -R $uid:$guid $APP
 WORKDIR $APP
 
 # Create the user and group for the specifid uid and gid
