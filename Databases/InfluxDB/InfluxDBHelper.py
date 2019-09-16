@@ -40,10 +40,6 @@ class InfluxDBHelper(DatabaseHelper):
             # Connect the influxdb client
             self.client = InfluxDBClient(self._INFLUX_HOST, self._INFLUX_PORT, database=db_name)
 
-            # Create the client writer process and start it
-            # self.client_writer = ClientWriter(self.client)
-            # self.client_writer.start()
-
         db_list = list(map(lambda x: x['name'], self.client.get_list_database()))
         if db_name not in db_list:
             self.logger.info("Creating database ({})".format(db_name))
@@ -80,56 +76,3 @@ class InfluxDBHelper(DatabaseHelper):
     def get_string_from_time(cls, unix_time):
         time_fmt = "%Y-%m-%dT%H:%M:%SZ"
         return datetime.datetime.utcfromtimestamp(unix_time).strftime(time_fmt)
-
-
-# Create an InfluxDB client non-blocking query reader process
-class ClientReader(multiprocessing.Process):
-    """
-    Wraps the client reader in an async process loop using a job queue
-    """
-
-    def __init__(self, client, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.queue = multiprocessing.Queue()
-        self.client = client
-
-    # Queues a query
-    def queue_query(self, query, result_queue):
-        self.queue.put((query, result_queue))
-
-    # Process a query and return the result
-    def process_query(self, query):
-        return self.client.query(query)
-
-    # Runs forever
-    def run(self):
-        while True:
-            query, result_queue = self.queue.get()
-            result = self.process_query(query)
-            result_queue.put(result)
-
-
-# Create an InfluxDB client non-blocking writer process
-class ClientWriter(multiprocessing.Process):
-    """
-    Wraps the client writer in an async process loop using a job queue
-    """
-
-    def __init__(self, client, *args, **kwargs):
-        super().__init__(*args, **kwargs)
-        self.queue = multiprocessing.Queue()
-        self.client = client
-
-    # Sends a job
-    def queue_entry(self, entry, *args):
-        self.queue.put(entry)
-
-    # Writes the entry using the sync influxdb client
-    def write_entry(self, entry):
-        self.client.write_points(entry)
-
-    # Runs forever
-    def run(self):
-        while True:
-            entry = self.queue.get()
-            self.write_entry(entry)

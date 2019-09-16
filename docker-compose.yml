@@ -37,8 +37,8 @@ services:
     ports:
       - 8086:8086
     volumes:
-      - influxdata:/var/lib/influxdb/data
-      - influxbackups:/var/lib/influxdb/backups
+      - influxdata:/var/lib/influxdb
+      - influxbackups:/etc/influxdb/backups
 
   grafana:
     image: dalofeco/grafana

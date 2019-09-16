@@ -82,7 +82,7 @@ class SequentialModelTrainer(Trainer):
             batch_size = self.model.details['batch_size']
 
             # Load dataset and its details
-            dataset_sets = self.dataset.loadDataset(batch_size)
+            dataset_sets = self.dataset.load_dataset(batch_size)
             dataset_details = self.dataset.details
 
             # Find out which sets are specified

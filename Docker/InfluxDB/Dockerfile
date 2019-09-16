@@ -33,7 +33,8 @@ RUN chmod +x /etc/cron.daily/influx-backup.sh
 RUN groupmod --gid $uid influxdb && usermod --uid $uid --gid $gid --shell /usr/sbin/nologin influxdb
 
 # Create data and backups dir with new user ownership
-RUN mkdir /var/lib/influxdb/data && mkdir /var/lib/influxdb/backups && chown -R $uid:$gid /var/lib/influxdb
+RUN mkdir /var/lib/influxdb/data && mkdir /etc/influxdb/backups && \
+    chown -R $uid:$gid /var/lib/influxdb /etc/influxdb/backups
 
 # Copy entry point and init-influxdb.sh from repo
 COPY entrypoint.sh /entrypoint.sh

@@ -55,7 +55,7 @@ class CryptoInfluxDBHelper(InfluxDBHelper):
     # as a parameter for the currency pairs supplied
     #
     # PARAMETERS:
-    #   metric:         <string>                - defines the metric to return (price, volume_24h, ...)
+    #   metric:         [<string>]              - defines the metrics to return (price, volume_24h, ...)
     #   currency_pair:  <string>                - contains currency pair constant defined in Databases.CurrencyPairs
     #   time_interval:  (<number>, <number>)    - start_time, end_time in unix time for prices
     #   aggregation:    (<number>)              - measurement aggregation in seconds
@@ -63,30 +63,162 @@ class CryptoInfluxDBHelper(InfluxDBHelper):
     # RETURNS:
     #   prices - [ { price: <float>, time: <float> } ]
     #
-    async def get_interval_values(self, metric, currency_pair, time_interval, aggregation=60):
+    async def get_interval_values(self, metrics, currency_pair, time_interval, aggregation=60):
 
-        # Make sure metric is valid
-        if metric not in self._EXPECTED_METRICS:
-            raise InvalidMetricException("Metric {} is not supported!".format(metric))
+        assert len(metrics) > 0
+
+        # Make sure metrics are valid
+        for metric in metrics:
+            if metric not in self._EXPECTED_METRICS:
+                raise InvalidMetricException("Metric {} is not supported!".format(metric))
 
         # Make sure a currency pair with specified the name is available
         if currency_pair not in self.get_currency_pairs():
             raise InvalidCurrencyPairException("Currency pair {} is not available at the exchange!")
 
         # Get start and end time in ns
-        start_time = int(time_interval[0]) * (10**9)
-        end_time = int(time_interval[1]) * (10**9)
+        start_time = int(time_interval[0]) * (10 ** 9)
+        end_time = int(time_interval[1]) * (10 ** 9)
+
+        metrics_string = ""
+        for metric in metrics:
+            metrics_string += "mean(\"{0}\"), ".format(metric)
+        metrics_string = metrics_string[0:-2]
 
         # Construct the query
-        query = "SELECT mean(\"{0}\") FROM ticker WHERE currency_pair='{1}' " \
-                "AND time >= {2} AND time <= {3} GROUP BY time({4}s)" \
-            .format(metric, currency_pair, start_time, end_time, aggregation)
+        query = "SELECT {0} FROM ticker WHERE currency_pair='{1}' " \
+                "AND time >= {2} AND time <= {3} GROUP BY time({4}s) FILL(linear)" \
+            .format(metrics_string, currency_pair, start_time, end_time, aggregation)
 
         # Queue the query and wait for result
         result = await self.query(query)
-        values = list(result.get_points())
+        points = list(result.get_points())
+
+        # Define entry parsing function
+        def parse_entry(entry):
+
+            if not entry['mean']:
+                return
+
+            # Get first mean metric
+            entry_values = {metrics[0]: float(entry['mean'])}
+
+            # Get the rest of the means for other metrics
+            for i in range(1, len(metrics)):
+                if not entry['mean_{}'.format(  i)]:
+                    return
+                entry_values[metrics[i]] = entry['mean_{}'.format(i)]
+
+            return entry_values
+
+        values = list(map(parse_entry, points))
 
         return values
+
+    #
+    # Gets prices for the defined interval in seconds provided
+    # as a parameter for the currency pairs supplied
+    #
+    # PARAMETERS:
+    #   metric:         [<string>]              - defines the metrics to return (price, volume_24h, ...)
+    #   currency_pair:  <string>                - contains currency pair constant defined in Databases.CurrencyPairs
+    #   time_interval:  (<number>, <number>)    - start_time, end_time in unix time for prices
+    #   aggregation:    (<number>)              - measurement aggregation in seconds
+    #
+    # RETURNS:
+    #   means - [ { [metric[0]]: <float>, [metric[1]]: <float>, ... } ]
+    #
+    async def get_interval_mean(self, metrics, currency_pair, time_interval):
+
+        assert len(metrics) > 0
+
+        # Make sure metrics are valid
+        for metric in metrics:
+            if metric not in self._EXPECTED_METRICS:
+                raise InvalidMetricException("Metric {} is not supported!".format(metric))
+
+        # Make sure a currency pair with specified the name is available
+        if currency_pair not in self.get_currency_pairs():
+            raise InvalidCurrencyPairException("Currency pair {} is not available at the exchange!")
+
+        # Get start and end time in ns
+        start_time = int(time_interval[0]) * (10 ** 9)
+        end_time = int(time_interval[1]) * (10 ** 9)
+
+        metrics_string = ""
+        for metric in metrics:
+            metrics_string = "mean(\"{0}\"), ".format(metric)
+        metrics_string = metrics_string[0:-2]
+
+        # Construct the query
+        query = "SELECT {0} FROM ticker WHERE currency_pair='{1}' " \
+                "AND time >= {2} AND time <= {3}" \
+            .format(metrics_string, currency_pair, start_time, end_time)
+
+        # Queue the query and wait for result
+        result = await self.query(query)
+        point = list(result.get_points())[0]
+
+        # Parse means into dict with metric names
+        means = dict()
+        means[metrics[0]] = point['mean']
+        for i in range(1, len(metrics)):
+            means[metrics[i]] = point["mean_{}".format(i)]
+
+        return means
+
+    #
+    # Gets prices for the defined interval in seconds provided
+    # as a parameter for the currency pairs supplied
+    #
+    # PARAMETERS:
+    #   metric:         [<string>]              - defines the metrics to return (price, volume_24h, ...)
+    #   currency_pair:  <string>                - contains currency pair constant defined in Databases.CurrencyPairs
+    #   time_interval:  (<number>, <number>)    - start_time, end_time in unix time for prices
+    #   aggregation:    (<number>)              - measurement aggregation in seconds
+    #
+    # RETURNS:
+    #   prices - [ { price: <float>, time: <float> } ]
+    #
+    async def get_interval_std_dev(self, metrics, currency_pair, time_interval):
+
+        assert len(metrics) > 0
+
+        # Make sure metrics are valid
+        for metric in metrics:
+            if metric not in self._EXPECTED_METRICS:
+                raise InvalidMetricException("Metric {} is not supported!".format(metric))
+
+        # Make sure a currency pair with specified the name is available
+        if currency_pair not in self.get_currency_pairs():
+            raise InvalidCurrencyPairException("Currency pair {} is not available at the exchange!")
+
+        # Get start and end time in ns
+        start_time = int(time_interval[0]) * (10 ** 9)
+        end_time = int(time_interval[1]) * (10 ** 9)
+
+        metrics_string = ""
+        for metric in metrics:
+            metrics_string = "stddev(\"{0}\"), ".format(metric)
+        metrics_string = metrics_string[0:-2]
+
+        # Construct the query
+        query = "SELECT {0} FROM ticker WHERE currency_pair='{1}' " \
+                "AND time >= {2} AND time <= {3}" \
+            .format(metrics_string, currency_pair, start_time, end_time)
+
+        # Queue the query and wait for result
+        result = await self.query(query)
+        point = list(result.get_points())[0]
+
+        # Parse stddevs into dict with metric names
+        std_devs = dict()
+        std_devs[metrics[0]] = point['stddev']
+        for i in range(1, len(metrics)):
+            std_devs[metrics[i]] = point["stddev_{}".format(i)]
+
+        return std_devs
+
     #
     # # Returns an array of the last price for the specified
     # # currencies provided as a parameter

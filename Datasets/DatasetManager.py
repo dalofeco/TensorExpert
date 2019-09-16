@@ -180,7 +180,7 @@ class DatasetManager:
     async def generateDataset(self, details):
 
         # Make sure all expected dataset details are provided
-        if Safe.keysInDict(details, Dataset.EXPECTED_GENERATE_DETAILS):
+        if Safe.keysInDict(details, Dataset.META_GENERATE_FIELDS):
 
             # Get dataset id and author
             dataset_id = details['dataset_id']
@@ -221,7 +221,7 @@ class DatasetManager:
                 if Safe.keysInDict(details, CryptoDataset.EXPECTED_GENERATE_DETAILS):
 
                     dataset = CryptoDataset(dataset_id, details)
-                    success = await dataset.generateDataset(details)
+                    success = await dataset.generate_dataset(details)
 
             # If dataset was generated, save it
             if dataset and success:

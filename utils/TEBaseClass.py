@@ -20,26 +20,26 @@ class TEBaseClass:
     #
 
     # Define expected class details
-    EXPECTED_DETAILS = []
+    META_FIELDS = []
 
     # Define expected class attributes
     EXPECTED_ATTRIBUTES = []
 
     # Expected generate details are unique elements of attributes and details
-    EXPECTED_GENERATE_DETAILS = list(set(EXPECTED_ATTRIBUTES + EXPECTED_DETAILS))
+    META_GENERATE_FIELDS = list(set(EXPECTED_ATTRIBUTES))
 
     # Load expected details
-    def __init__(self, details):
+    def __init__(self, metadata):
 
         # Define details dict
-        self.details = {}
+        self.metadata = {}
 
         # Fill dataset dict with expected details or None if not present
-        for key in self.EXPECTED_DETAILS:
-            if key in details:
-                self.details[key] = details[key]
+        for key in self.META_FIELDS:
+            if key in metadata:
+                self.metadata[key] = metadata[key]
             else:
-                self.details[key] = None
+                self.metadata[key] = None
 
     #
     # Define getitem inner method for [] access
@@ -66,8 +66,8 @@ class TEBaseClass:
             summary[attribute] = self[attribute]
 
         # Populate with expected details if specified
-        for detail in self.EXPECTED_DETAILS:
-            if detail in self.details:
-                summary[detail] = self.details[detail]
+        for detail in self.META_FIELDS:
+            if detail in self.metadata:
+                summary[detail] = self.metadata[detail]
 
         return summary

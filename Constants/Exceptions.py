@@ -52,3 +52,12 @@ class InvalidCurrencyPairException(InfluxDBException):
 
 class InvalidExchangeException(InfluxDBException):
     pass
+
+
+# Dataset Exceptions
+class DatasetException(TensorExpertException):
+    pass
+
+
+class InsufficientMetadataException(DatasetException):
+    pass

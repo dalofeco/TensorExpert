@@ -1,8 +1,8 @@
 #!/bin/bash
 
-BACKUP_DIR="/var/lib/influxdb/backups"
-BACKUP_DEST="/var/lib/influxdb/backups/tickers"
-BACKUP_DEST_ALT="/var/lib/influxdb/backups/tickers_temp"
+BACKUP_DIR="/etc/influxdb/backups"
+BACKUP_DEST="/etc/influxdb/backups/tickers"
+BACKUP_DEST_ALT="/etc/influxdb/backups/tickers_temp"
 HOST="127.0.0.1:8088"
 
 # Drop privileges to influxdb user

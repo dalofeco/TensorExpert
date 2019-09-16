@@ -10,9 +10,9 @@ import tensorflow as tf
 import numpy as np
 
 from Datasets.Dataset import Dataset
-from utils.Logger import Logger
 from utils import Safe
 from tqdm import tqdm
+import logging
 import datetime
 import time
 
@@ -24,8 +24,8 @@ class TimeSeriesDataset(Dataset):
 
     # Append to expected details
     EXPECTED_ATTRIBUTES = Dataset.EXPECTED_ATTRIBUTES
-    EXPECTED_DETAILS = Dataset.EXPECTED_DETAILS + ['time_interval', 'lookahead']
-    EXPECTED_GENERATE_DETAILS = Dataset.EXPECTED_GENERATE_DETAILS + ['time_interval', 'lookahead']
+    META_FIELDS = Dataset.META_FIELDS + ['time_interval', 'lookahead']
+    META_GENERATE_FIELDS = Dataset.META_GENERATE_FIELDS + ['time_interval', 'lookahead']
 
     # Constructor
     def __init__(self, dataset_id, details=None):
@@ -37,7 +37,7 @@ class TimeSeriesDataset(Dataset):
         self.DATASET_DIR = 'Datasets/Datasets/' + dataset_id + '/'
 
         # Create logger instance
-        self.LOGGER = Logger("TimeSeriesDataset-" + str(dataset_id))
+        self.logger = logging.getLogger("TimeSeriesDataset-" + str(dataset_id))
 
     #
     # Fetch and generate the dataset from MongoDB server
@@ -59,7 +59,7 @@ class TimeSeriesDataset(Dataset):
     #             }
     #       description: <string> (optional)
     #
-    async def generateDataset(self, details):
+    async def generate_dataset(self, details):
 
         # Make sure all necessary fields are provided
         if not Safe.keysInDict(details, self.EXPECTED_GENERATE_DETAILS):
@@ -85,7 +85,7 @@ class TimeSeriesDataset(Dataset):
         # Calculate intervals for each set
         # Define input length as difference time range and lookahead overlap
         input_length = time_range - lookahead
-        sampleCount = {}
+        sample_count = {}
 
         # Unpack start and end time
         start_time = int(time_interval[0])
@@ -104,7 +104,7 @@ class TimeSeriesDataset(Dataset):
         # For each set
         for dataset_key in sets:
 
-            self.LOGGER.log("Processing {} set.".format(dataset_key))
+            self.logger.info("Processing {} set.".format(dataset_key))
             count = 0
 
             # Make sure not 0% split
@@ -127,10 +127,11 @@ class TimeSeriesDataset(Dataset):
                 for time_iterator in tqdm(range(int(set_start_time), int(set_end_time), int(step_size * 60))):
 
                     # Fetch a sample for specified interval
-                    sample = await self.getDataForInterval(time_iterator,
-                                                           time_iterator + ((time_range + lookahead) * 60),
-                                                           lookahead,
-                                                           input_length)
+                    sample = await self.get_data_for_interval(variables,
+                                                              time_iterator,
+                                                              time_iterator + ((time_range + lookahead) * 60),
+                                                              lookahead,
+                                                              input_length)
 
                     # Make sure sample is valid
                     if sample:
@@ -144,7 +145,7 @@ class TimeSeriesDataset(Dataset):
                         # Iterate through each variable name
                         for var_name in variables:
                             # Convert to feature for tfrecord format and add to dict
-                            features[var_name] = tf.train.Feature(int64_list=tf.train.Int64List(value=sample[var_name]))
+                            features[var_name] = tf.train.Feature(int64_list=tf.train.Float64List(value=sample[var_name]))
 
                         # Define example protobuf with features
                         example = tf.train.Example(features=tf.train.Features(feature=features))
@@ -161,13 +162,13 @@ class TimeSeriesDataset(Dataset):
 
                     else:
                         # Sample is not valid
-                        self.LOGGER.logError("Invalid sample produced!")
+                        self.logger.error("Invalid sample produced!")
 
                 # Save set file names
                 np.save(files_file_path, files)
 
             # Save count of samples
-            sampleCount[dataset_key] = count
+            sample_count[dataset_key] = count
 
         # All sets have been processed
         pass
@@ -180,13 +181,13 @@ class TimeSeriesDataset(Dataset):
 
         # Count samples for specified sets
         if train_key:
-            train_samples = sampleCount[train_key]
+            train_samples = sample_count[train_key]
         if validation_key:
-            validation_samples = sampleCount[validation_key]
+            validation_samples = sample_count[validation_key]
         if test_key:
-            test_samples = sampleCount[test_key]
+            test_samples = sample_count[test_key]
         if holdout_key:
-            holdout_samples = sampleCount[holdout_key]
+            holdout_samples = sample_count[holdout_key]
 
         # Calculate total num of samples
         total_samples = train_samples + validation_samples + test_samples + holdout_samples
@@ -248,7 +249,8 @@ class TimeSeriesDataset(Dataset):
     #
     # Gets data for a specified time interval from data source
     #
-    async def getDataForInterval(self, sample_start_time, sample_end_time, lookahead, input_length):
+    async def get_data_for_interval(self, input_features, output_feature,
+                                    start_time, end_time, lookahead, input_length):
         pass
 
     def normalize_data(self, x, y):
