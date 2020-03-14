@@ -43,5 +43,11 @@ Exchanges = {
                          CurrencyPairs.XLM_ETH,
                          CurrencyPairs.XRP_BTC,
                          CurrencyPairs.XRP_ETH]
+    },
+
+    "KUCOIN": {
+        'name': "KUCOIN",
+        'currencyPairs': [CurrencyPairs.XYO_BTC,
+                          CurrencyPairs.XYO_ETH]
     }
 }

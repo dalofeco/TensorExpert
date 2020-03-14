@@ -60,3 +60,7 @@ XLM_ETH = "XLM-ETH"
 
 XRP_BTC = "XRP-BTC"
 XRP_ETH = "XRP-ETH"
+
+# Kucoin
+XYO_BTC = "XYO-BTC"
+XYO_ETH = "XYO-ETH"

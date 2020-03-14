@@ -1,28 +1,43 @@
+# IntelliJ Files
 .idea
-*.pyc
-*__pycache__
-*.DS_Store
-
-*.csv
-
 */.idea
 
-Logs/*.log
+# Python Files
+*.pyc
+*__pycache__
 
-credentials/
-*credentials.json
+# Python virtual environment
+env
 
-WebInterface/tickers/*.json
-WebInterface/secure/*.json
-WebInterface/node_modules
+# OS X Misc Files
+*.DS_Store
 
-Datasets/Datasets/*
-Models/Models/*
-Trainer/Trainers/*
+# Test Suite Stuff
+.tox
+.mypy_cache
+.coverage.*
 
-test*.py
+# setup.py packaging
+TensorExpert.egg-info
 
+# No .csv data
+*.csv
+
+# Application logs
+*.log
+
+# Application specific stuff
+src/WebInterface/secure
+src/WebInterface/node_modules
+
+# No models, datasets or trainer configs
+src/Datasets/Datasets/*
+src/Models/Models/*
+src/Trainer/Trainers/*
+
+# No crt or key files
 *.crt
 *.key
 
+# Exception for folders with .empty file
 !**/.empty

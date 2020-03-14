@@ -5,8 +5,8 @@ services:
     image: dalofeco/teagents
     container_name: TEAgents
     build:
-      context: .
-      dockerfile: Docker/TEAgents/Dockerfile
+      context: src
+      dockerfile: ../Docker/TEAgents/Dockerfile
       args:
         uid: 1020
         gid: 1020
