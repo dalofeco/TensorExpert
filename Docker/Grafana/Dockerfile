@@ -8,6 +8,7 @@ ARG gid
 USER root
 
 # Create the user and group for the specifid uid and gid
+RUN apk --no-cache add shadow
 RUN groupmod --gid $gid grafana
 RUN usermod --uid $uid --gid $gid --shell /usr/sbin/nologin grafana
 RUN chown -R grafana:grafana /var/lib/grafana

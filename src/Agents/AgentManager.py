@@ -1,5 +1,6 @@
 from Agents.CryptoAgent import CoinbaseAgent
 from Agents.CryptoAgent import BinanceAgent
+from Agents.CryptoAgent import KucoinAgent
 from Agents.MediaAgent import RSSMediaAgent
 from Constants.Exchanges import Exchanges
 from Constants.MediaSources import MediaSources
@@ -41,6 +42,9 @@ class AgentManager:
                 # BINANCE support
                 elif exchange == Exchanges['BINANCE']['name']:
                     self.agents[exchange] = BinanceAgent(exchange, Exchanges[exchange]["currencyPairs"])
+
+                elif exchange == Exchanges['KUCOIN']['name']:
+                    self.agents[exchange] = KucoinAgent(exchange, Exchanges[exchange]["currencyPairs"])
 
                 # Unsupported exchange
                 else:

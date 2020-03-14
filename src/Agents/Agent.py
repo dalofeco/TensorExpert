@@ -71,7 +71,7 @@ class Agent(abc.ABC):
             except Exception as e:
                 self.active = False
                 self.logger.error("Critical! Unknown exception on agent! Sleeping for 2 minutes.")
-                self.logger.error(e)
+                self.logger.exception(e)
                 await asyncio.sleep(120)
 
     # Run function defines agent running behavior

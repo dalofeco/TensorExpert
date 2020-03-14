@@ -1,6 +1,5 @@
-version: '2.2'
+version: "2.2"
 services:
-
   teagents:
     image: dalofeco/teagents
     container_name: TEAgents
@@ -10,6 +9,10 @@ services:
       args:
         uid: 1020
         gid: 1020
+    logging:
+      driver: "json-file"
+      options:
+        max-size: 10m
     ports:
       - 8726:8726
     networks:
@@ -22,12 +25,12 @@ services:
     container_name: InfluxDB
     user: "1021:1021"
     build:
-        context: Docker/InfluxDB
-        dockerfile: Dockerfile
-        args:
-          INFLUXDB_VERSION: 1.7.7
-          uid: 1021
-          gid: 1021
+      context: Docker/InfluxDB
+      dockerfile: Dockerfile
+      args:
+        INFLUXDB_VERSION: 1.7.7
+        uid: 1021
+        gid: 1021
     ulimits:
       memlock:
         soft: -1

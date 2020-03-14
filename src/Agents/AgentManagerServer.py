@@ -35,7 +35,7 @@ class AgentManagerServer:
         self.BASE_PATH = os.getcwd() + "/WebInterface/"
 
         # Create an agent manager using supported exchanges and media sources
-        self.agentManager = AgentManager(["COINBASE", "BINANCE"], list(MediaSources['RSS'].keys()))
+        self.agentManager = AgentManager(["COINBASE", "BINANCE", "KUCOIN"], list(MediaSources['RSS'].keys()))
 
         try:
             # Open the cookie secret file
@@ -67,7 +67,7 @@ class AgentManagerServer:
                 #     "keyfile": self.BASE_PATH + "/secure/ce.key"
                 # })
         except FileNotFoundError:
-            print("Certificate data is missing. Check the documentation for more details.")
+            self.logger.error("Certificate data is missing. Check the documentation for more details.")
             return
 
     # def startAgentManagerThread(self):

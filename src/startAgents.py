@@ -13,7 +13,7 @@ formatter = logging.Formatter('%(asctime)s - %(name)s - %(levelname)s - %(messag
 
 # Define handler for file logging
 file_handler = logging.FileHandler('Logs/Agents.log')
-file_handler.setLevel(logging.INFO)
+file_handler.setLevel(logging.WARNING)
 file_handler.setFormatter(formatter)
 
 # Define handler for console logging
@@ -22,7 +22,6 @@ console_handler.setLevel(logging.INFO)
 console_handler.setFormatter(formatter)
 
 agent_manager_server = None
-
 
 def start_agents(console=False):
 

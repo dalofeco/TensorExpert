@@ -16,6 +16,7 @@ import asyncio
 import ssl
 import time
 import json
+import uuid
 import logging
 
 from tornado.websocket import WebSocketClosedError
@@ -116,36 +117,36 @@ class BinanceAgent(CryptoAgent):
             request = HTTPRequest(self.feed_url, ssl_options=SSL_CONTEXT)
 
             # Connect websocket
-            async with websocket_connect(request) as binance_websocket:
+            binance_websocket = await websocket_connect(request)
 
-                # Send subscription msg
-                # await binance_websocket.write_message("Hello World!")
+            # Send subscription msg
+            # await binance_websocket.write_message("Hello World!")
 
-                # Log start to file
-                self.logger.info("Started listening..")
+            # Log start to file
+            self.logger.info("Started listening..")
 
-                # Loop until inactive is flagged
-                while self.active:
+            # Loop until inactive is flagged
+            while self.active:
 
-                    # Try to receive message but listen for timeout
-                    try:
+                # Try to receive message but listen for timeout
+                try:
 
-                        # Receive messages with 30 sec timeout
-                        msg = await asyncio.wait_for(binance_websocket.read_message(), timeout=30)
+                    # Receive messages with 30 sec timeout
+                    msg = await asyncio.wait_for(binance_websocket.read_message(), timeout=30)
 
-                    # No data in 30 seconds, reset connection
-                    except asyncio.TimeoutError:
-                        # Disconnect
-                        self.active = False
-                        break
+                # No data in 30 seconds, reset connection
+                except asyncio.TimeoutError:
+                    # Disconnect
+                    self.active = False
+                    break
 
-                    # Got message
-                    else:
-                        # Handle the message
-                        await self.handle_message(msg)
+                # Got message
+                else:
+                    # Handle the message
+                    await self.handle_message(msg)
 
-                # Log stop message
-                self.logger.info("Agent stopped.")
+            # Log stop message
+            self.logger.info("Agent stopped.")
 
         # Catch connection closed exceptions
         except WebSocketClosedError as ex:
@@ -247,38 +248,38 @@ class CoinbaseAgent(CryptoAgent):
             req = HTTPRequest(self.feed_url, ssl_options=SSL_CONTEXT)
 
             # Initiate websocket
-            async with websocket_connect(req) as gdax_websocket:
+            gdax_websocket = await websocket_connect(req)
 
-                # Subscribe msg for GDAX
-                subscribe_msg = {
-                    "type": "subscribe",
-                    "product_ids": self.CURRENCY_PAIRS,
-                    "channels": ["ticker"]
-                }
+            # Subscribe msg for GDAX
+            subscribe_msg = {
+                "type": "subscribe",
+                "product_ids": self.CURRENCY_PAIRS,
+                "channels": ["ticker"]
+            }
 
-                # Send subscribe message
-                await gdax_websocket.write_message(json.dumps(subscribe_msg))
+            # Send subscribe message
+            await gdax_websocket.write_message(json.dumps(subscribe_msg))
 
-                # Infinite loop while active
-                while self.active:
+            # Infinite loop while active
+            while self.active:
 
-                    # For timeout errors
-                    try:
-                        # Receive a message and handle it
-                        msg = await asyncio.wait_for(gdax_websocket.read_message(), timeout=30)
+                # For timeout errors
+                try:
+                    # Receive a message and handle it
+                    msg = await asyncio.wait_for(gdax_websocket.read_message(), timeout=30)
 
-                    # No data in 20 sec, check connection
-                    except asyncio.TimeoutError:
-                        self.active = False
-                        break
+                # No data in 20 sec, check connection
+                except asyncio.TimeoutError:
+                    self.active = False
+                    break
 
-                    # Got message
-                    else:
-                        # Handle message
-                        await self.handle_message(msg)
+                # Got message
+                else:
+                    # Handle message
+                    await self.handle_message(msg)
 
-                # Log stop message
-                self.logger.info("Agent successfully stopped.")
+            # Log stop message
+            self.logger.info("Agent successfully stopped.")
 
         # Catch connection closed exceptions
         except WebSocketClosedError as ex:
@@ -381,14 +382,14 @@ class KucoinAgent(CryptoAgent):
         # Catch connection exceptions
         try:
 
-            print("Connecting...")
+            self.logger.info("Connecting...")
 
             # Get public api token
             client = AsyncHTTPClient()
             entry_response = await client.fetch(self.subscribe_url, method="POST", allow_nonstandard_methods=True)
             entry_json = json.loads(entry_response.body)
 
-            print(f"Recieved subscribe response: {entry_json}")
+            self.logger.info(f"Recieved subscribe response: {entry_json}")
 
             # Savagely get the expected endpoint and token values (KeyError may be raised)
             endpoint_url = entry_json['data']['instanceServers'][0]['endpoint']
@@ -397,87 +398,89 @@ class KucoinAgent(CryptoAgent):
             token = entry_json['data']['token']
 
             # Construct the websocket url
-            ws_url = f"{endpoint_url}?token={token}"
+            ws_url = f"{endpoint_url}?token={token}&connectId={str(uuid.uuid4())}&acceptUserMessage=true"
 
             # Define websocket connection request
             ws_request = HTTPRequest(ws_url)
 
-            print("Connecting to websocket feed...")
+            self.logger.info("Connecting to websocket feed...")
 
             # Initiate websocket
-            kucoin_websocket = await websocket_connect(ws_request, 
-                            ping_interval=ping_interval, ping_timeout=ping_timeout)
+            kucoin_websocket = await websocket_connect(ws_request)
 
             # Get connection msg with unique id
             connect_msg_raw = await asyncio.wait_for(kucoin_websocket.read_message(), 10)
             connect_msg = json.loads(connect_msg_raw)
             client_id = connect_msg['id']
 
-            print(f"Connected with id: {client_id}")
+            self.logger.info(f"Connected with id: {client_id}")
 
             # Subscribe msg for KuCoin
             subscribe_msg = {
-                "id": client_id,
+                "id": str(uuid.uuid4()),
                 "type": "subscribe",
                 "topic": f"/market/snapshot:{self.currency_pairs_topic}",
                 "privateChannel": False,
                 "response": True
             }
 
-            # Define ping body
-            ping_body = {
-                "id": client_id,
-                "type": "ping"
-            }
+            # Define ping function
+            async def ping():
+                await kucoin_websocket.write_message(json.dumps({
+                    "id": str(uuid.uuid4()),
+                    "type": "ping",
+                }))
+
+                self.logger.debug("Sending ping...")
+                pong = await asyncio.wait_for(kucoin_websocket.read_message(), timeout=(ping_timeout // 1000))
+                await self.handle_message(pong)
+
 
             # Send subscribe message
             await kucoin_websocket.write_message(json.dumps(subscribe_msg))
 
-            print(f"Sent subscription message: {subscribe_msg}")
+            self.logger.debug(f"Sent subscription message: {subscribe_msg}")
 
             subscribe_response = await kucoin_websocket.read_message()
-            print(f"Recieved subscribe response: {subscribe_response}") 
+            self.logger.debug(f"Recieved subscribe response: {subscribe_response}") 
             
             # Infinite loop while active
             while self.active:
 
-                print("Sending ping...")
-                kucoin_websocket.ping()
+                try:
+                    await ping()
 
-                print("Waiting for msg...")
+                except asyncio.TimeoutError:
+                    self.logger.warning("Recieved no ping response. Closing connection...")
+                    self.active = False
+                    break
 
                 # For timeout errors
                 try:
                     # Receive a message and handle it
-                    msg = await asyncio.wait_for(kucoin_websocket.read_message(), timeout=30)
+                    msg = await asyncio.wait_for(kucoin_websocket.read_message(), timeout=ping_interval // 1000)
 
-                # No data in 20 sec, check connection
-                except asyncio.TimeoutError:
-                    print("Timed out... Sending PING")
-                    kucoin_websocket.ping()
-                    # pong = json.loads(await asyncio.wait_for(kucoin_websocket.read_message(), 20))
-                    # if 'type' not in pong or pong['type'] != 'pong':
-                    #     print("Did not recieve pong...")
-                    #     self.active = False
-                    #     break
-                    pass
-
-                # Got message
-                else:
+                    # Got message
                     if msg:
                         # Handle message
-                        print(f"Handling msg: {msg}")
+                        self.logger.debug(f"Handling msg: {msg}")
                         await self.handle_message(msg)
 
                     else:
-                        print("Recieved empty message... Not closing connection.")
-                        print(f"Close Code ({kucoin_websocket.close_code}) - {kucoin_websocket.close_reason}")
-                        # kucoin_websocket.close()
-                        # self.active = False
-                        # break
+                        self.logger.debug("Recieved empty message...")
+                
+                # No data in 50 sec, check connection
+                except asyncio.TimeoutError:
+                    pass
+
+                if kucoin_websocket.close_code:
+                    self.logger.warning(f"Closing Connection: Code ({kucoin_websocket.close_code}) - Reason: {kucoin_websocket.close_reason}")
+                    kucoin_websocket.close()
+                    self.active = False
+                    break
 
             # Log stop message
-            print("Agent successfully stopped.")
+            self.logger.info("Agent successfully stopped.")
 
         # Catch connection closed exceptions
         except WebSocketClosedError as ex:
@@ -505,7 +508,7 @@ class KucoinAgent(CryptoAgent):
     # PARAMETERS:
     #   msg: <string> - raw incoming websocket text message
     #
-    async def handle_message(self, msg):
+    async def handle_message(self, msg: str):
 
         try:
             # Parse json response
@@ -515,37 +518,51 @@ class KucoinAgent(CryptoAgent):
             self.logger.error("Invalid json response recieved: {}".format(str(msg)))
             return
 
+        # Make sure message has type
+        if 'type' not in msg_object:
+            self.logger.error("Unknown message includes no type!")
+            return
+
+        # Handle pong messages
+        if msg_object['type'] == 'pong':
+            self.logger.debug('Recieved PONG response')
+            return
+
         # Make sure message is proper and as expected
         if not Safe.keysInDict(msg_object, ['type', 'topic', 'subject', 'data']):
-
-            # Only store ticker messages
-            if msg_object['type'] == 'message':
-
-                # Guaranteed keys sure everything else is in there
-                if Safe.keysInDict(msg_object['data'], ['symbol', 'datetime', 'lastTradedPrice',
-                                            'buy', 'sell', 'vol']):
-                    # Get the currency pair
-                    currency_pair = msg_object['symbol']
-
-                    # Create db entry
-                    ticker_db_entry = {
-                        'time': time.time(),
-                        'price': msg_object['lastTradedPrice'],
-                        'best_ask': msg_object['buy'],
-                        'best_bid': msg_object['sell'],
-                        'volume_24h': msg_object['vol'],
-                    }
-
-                    # Get mongo helper for defined product id and add price entry
-                    await self.db_helper.add_price_entry(ticker_db_entry, currency_pair)
-
-                    # Log message
-                    print(f"{currency_pair}: {ticker_db_entry['price']}")
-
-            else:
-                print(f"Ignoring non-ticker message: {str(msg_object)}")
-
-        else:
             self.logger.error(f"Message type unknown: {msg}")
+            return
+
+        if 'data' not in msg_object['data']:
+            self.logger.error("Message does not include data within data.")
+
+        # Only store ticker snapshot messages
+        if msg_object['type'] != 'message':
+            self.logger.warning(f"Ignoring non-ticker message: {str(msg_object)}")
+            return
+
+        # Guaranteed keys sure everything else is in there
+        if not Safe.keysInDict(msg_object['data']['data'], ['symbol', 'datetime', 'lastTradedPrice',
+                                    'buy', 'sell', 'vol']):
+            self.logger.warning('Message does not include all expected data fields.')
+            return
+
+        # Get the currency pair
+        currency_pair = msg_object['data']['data']['symbol']
+
+        # Create db entry
+        ticker_db_entry = {
+            'time': time.time(),
+            'price': msg_object['data']['data']['lastTradedPrice'],
+            'best_ask': msg_object['data']['data']['buy'],
+            'best_bid': msg_object['data']['data']['sell'],
+            'volume_24h': msg_object['data']['data']['vol'],
+        }
+
+        # Get mongo helper for defined product id and add price entry
+        await self.db_helper.add_price_entry(ticker_db_entry, currency_pair)
+
+        # Log message
+        self.logger.info(f"{currency_pair}: {ticker_db_entry['price']}")
 
 # End of KuCoinAgent class definition
