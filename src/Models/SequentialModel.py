@@ -13,11 +13,12 @@ from Models.Model import Model
 from Models.ModelTypes import LayerTypes, OptimizerAlgorithms, ActivationTypes
 from utils.Logger import Logger
 
-
 #
 #   DNN Model Class for generating DNN models
 #       for TensorFlow
 #
+
+
 class SequentialModel(Model):
     # Define expected class details
     EXPECTED_DETAILS = Model.EXPECTED_DETAILS + ["input_units", "output_units", "batch_size",
@@ -26,7 +27,8 @@ class SequentialModel(Model):
     EXPECTED_ATTRIBUTES = Model.EXPECTED_ATTRIBUTES + ["layers", "variables"]
 
     # Expected generate details are unique elements of attributes and details
-    EXPECTED_GENERATE_DETAILS = list(set(EXPECTED_ATTRIBUTES + EXPECTED_DETAILS))
+    EXPECTED_GENERATE_DETAILS = list(
+        set(EXPECTED_ATTRIBUTES + EXPECTED_DETAILS))
 
     # Define default activation function
     DEFAULT_ACTIVATION = ActivationTypes.RELU
@@ -56,11 +58,11 @@ class SequentialModel(Model):
     def generateModel(self):
 
         # Get relevant details
-        input_units = self.details['input_units']
-        output_units = self.details['output_units']
-        batch_size = self.details['batch_size']
-        learning_rate = self.details['learning_rate']
-        optimization_algorithm = self.details['optimization_algorithm']
+        input_units = self.metadata['input_units']
+        output_units = self.metadata['output_units']
+        batch_size = self.metadata['batch_size']
+        learning_rate = self.metadata['learning_rate']
+        optimization_algorithm = self.metadata['optimization_algorithm']
 
         # Define a keras sequential model with no layers
         model = keras.Sequential()
@@ -84,7 +86,8 @@ class SequentialModel(Model):
 
                 # Make sure allowed activation function is supplied in node
                 if not node['activation'] in ActivationTypes.list:
-                    raise Exception("Activation {} not supported.".format(node['activation']))
+                    raise Exception(
+                        "Activation {} not supported.".format(node['activation']))
 
                 # Define the activation function
                 activation = node['activation'] or self.DEFAULT_ACTIVATION
@@ -116,7 +119,8 @@ class SequentialModel(Model):
 
                 # Make sure allowed activation function is supplied in node
                 if not node['activation'] in ActivationTypes.list:
-                    raise Exception("Activation {} not supported.".format(node['activation']))
+                    raise Exception(
+                        "Activation {} not supported.".format(node['activation']))
 
                 # If specific recurrent activation specified
                 if 'recurrent_activation' in node:
@@ -175,19 +179,23 @@ class SequentialModel(Model):
 
         # RMSProp optimizer
         if optimization_algorithm == OptimizerAlgorithms.RMS_PROP:
-            optimizer = tf.train.RMSPropOptimizer(learning_rate=learning_rate)
+            optimizer = tf.optimizers.RMSprop(
+                learning_rate=learning_rate)
 
         # Adam optimizer
         elif optimization_algorithm == OptimizerAlgorithms.ADAM:
-            optimizer = tf.train.AdamOptimizer(learning_rate=learning_rate)
+            optimizer = tf.optimizers.Adam(
+                learning_rate=learning_rate)
 
         # Gradient descent
         elif optimization_algorithm == OptimizerAlgorithms.GRADIENT_DESCENT:
-            optimizer = tf.train.GradientDescentOptimizer(learning_rate=learning_rate)
+            optimizer = tf.optimizers.SGD(
+                learning_rate=learning_rate)
 
         # Default
         else:
-            optimizer = tf.train.RMSPropOptimizer(learning_rate=learning_rate)
+            optimizer = tf.optimizers.RMSprop(
+                learning_rate=learning_rate)
 
         # Compile model with options
         model.compile(
