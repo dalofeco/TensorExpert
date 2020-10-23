@@ -1,4 +1,4 @@
-version: "2.2"
+version: "3.7"
 services:
   teagents:
     image: dalofeco/teagents
@@ -40,8 +40,8 @@ services:
     ports:
       - 8086:8086
     volumes:
-      - ./${INFLUX_DATA_DIR}:/var/lib/influxdb
-      - ./${INFLUX_BACKUPS_DIR}:/etc/influxdb/backups
+      - ${INFLUX_DATA_DIR}:/var/lib/influxdb
+      - ${INFLUX_BACKUPS_DIR}:/etc/influxdb/backups
 
   grafana:
     image: grafana/grafana
