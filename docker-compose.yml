@@ -40,8 +40,8 @@ services:
     ports:
       - 8086:8086
     volumes:
-      - influxdata:/var/lib/influxdb
-      - influxbackups:/etc/influxdb/backups
+      - ./${INFLUX_DATA_DIR}:/var/lib/influxdb
+      - ./${INFLUX_BACKUPS_DIR}:/etc/influxdb/backups
 
   grafana:
     image: grafana/grafana
