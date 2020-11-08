@@ -2,7 +2,7 @@ version: "3.7"
 services:
   teagents:
     image: dalofeco/teagents
-    container_name: TEAgents
+    container_name: agents
     build:
       context: src
       dockerfile: ../Docker/TEAgents/Dockerfile
@@ -22,7 +22,7 @@ services:
 
   influxdb:
     image: dalofeco/influxdb
-    container_name: InfluxDB
+    container_name: influxdb
     user: "1021:1021"
     build:
       context: Docker/InfluxDB
