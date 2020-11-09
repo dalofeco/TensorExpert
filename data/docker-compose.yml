@@ -11,7 +11,7 @@ services:
       options:
         max-size: 10m
     volumes:
-      - ../hdf5:/usr/local/tensorexpert-data/hdf5:rw
+      - ${HDF5_DATA_DIR}:/usr/local/tensorexpert-data/hdf5:rw
     networks:
       - influxnet
     depends_on:
@@ -33,7 +33,9 @@ services:
     ports:
       - 8086:8086
     volumes:
-      - influxdata:/var/lib/influxdb
+      - type: bind
+        source: ${INFLUX_DATA_DIR}
+        target: /var/lib/influxdb
 
   grafana:
     image: grafana/grafana
