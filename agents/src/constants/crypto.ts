@@ -4,24 +4,105 @@
  * This file contains constant definitions of crypto related matters.
  */
 
-export const CurrencyPairs: { [key: string]: string } = {
+export const CurrencyPairs = {
   // Coinbase
   BTC_USD: 'BTC-USD',
-  ETH_USD: 'ETH-USD',
-  ETH_BTC: 'ETH-BTC',
-  LTC_USD: 'LTC-USD',
-  LTC_BTC: 'LTC-BTC',
+  BTC_EUR: 'BTC-EUR',
+  BTC_GBP: 'BTC-GBP',
 
-  BCH_USD: 'BCH-USD',
-  BCH_BTC: 'BCH-BTC',
-  DASH_USD: 'DASH-USD',
-  DASH_BTC: 'DASH-BTC',
+  ETH_BTC: 'ETH-BTC',
+  ETH_USD: 'ETH-USD',
+  ETH_EUR: 'ETH-EUR',
+  ETH_GBP: 'ETH-GBP',
   ETH_DAI: 'ETH-DAI',
-  LINK_USD: 'LINK-USD',
+  ETH_USDC: 'ETH-USDC',
+
+  LTC_BTC: 'LTC-BTC',
+  LTC_USD: 'LTC-USD',
+  LTC_EUR: 'LTC-EUR',
+  LTC_GBP: 'LTC-GBP',
+
+  // Other stuff
+  ALGO_USD: 'ALGO-USD',
+  ALGO_EUR: 'ALGO-EUR',
+  ALGO_GBP: 'ALGO-GBP',
+
+  ATOM_BTC: 'ATOM-BTC',
+  ATOM_USD: 'ATOM-USD',
+
+  BCH_BTC: 'BCH-BTC',
+  BCH_USD: 'BCH-USD',
+  BCH_EUR: 'BCH-EUR',
+  BCH_GBP: 'BCH-GBP',
+
+  COMP_BTC: 'COMP-BTC',
+  COMP_USD: 'COMP-USD',
+
+  DAI_USD: 'DAI-USD',
+  DAI_USDC: 'DAI-USDC',
+
+  DASH_BTC: 'DASH-BTC',
+  DASH_USD: 'DASH-USD',
+
+  EOS_BTC: 'EOS-BTC',
+  EOS_ETH: 'EOS-ETH',
+  EOS_USD: 'EOS_USD',
+  EOS_EUR: 'EOS_EUR',
+
+  ETC_BTC: 'ETC-BTC',
+  ETC_USD: 'ETC_USD',
+  ETC_EUR: 'ETC_EUR',
+  ETC_GBP: 'ETC_GBP',
+
   LINK_ETH: 'LINK-ETH',
-  XTZ_USD: 'XTZ-USD',
-  XTZ_BTC: 'XTZ-BTC',
+  LINK_USD: 'LINK-USD',
+  LINK_EUR: 'LINK-EUR',
+  LINK_GBP: 'LINK-GBP',
+
+  MKR_BTC: 'MKR-BTC',
+  MKR_USD: 'MKR-USD',
+
+  NMR_BTC: 'NMR-BTC',
+  NMR_USD: 'NMR-USD',
+  NMR_EUR: 'NMR-EUR',
+  NMR_GBP: 'NMR-GBP',
+
+  OMG_BTC: 'OMG-BTC',
+  OMG_ETH: 'OMG-ETH',
+  OMG_USD: 'OMG-USD',
+  OMG_EUR: 'OMG-EUR',
+  OMG_GBP: 'OMG-GBP',
+
+  OXT_USD: 'OXT-USD',
+
+  REP_BTC: 'REP-BTC',
+  REP_USD: 'REP-USD',
+
   ZEC_BTC: 'ZEC-BTC',
+
+  XLM_BTC: 'XLM-BTC',
+  XLM_USD: 'XLM-USD',
+  XLM_ETH: 'XLM-ETH',
+
+  XMR_BTC: 'XMR-BTC', // b
+  XMR_ETH: 'XMR-ETH', // b
+
+  XRP_BTC: 'XRP-BTC',
+  XRP_ETH: 'XRP-ETH',
+
+  XTZ_BTC: 'XTZ-BTC',
+  XTZ_USD: 'XTZ-USD',
+  XTZ_EUR: 'XTZ-EUR',
+  XTZ_GBP: 'XTZ-GBP',
+
+  // Kucoin
+  XYO_BTC: 'XYO-BTC',
+  XYO_ETH: 'XYO-ETH',
+
+  ZRX_BTC: 'ZRX-BTC',
+  ZRX_ETH: 'ZRX-ETH',
+  ZRX_USD: 'ZEX-USD',
+  ZRX_EUR: 'ZEX-EUR',
 
   // Binance
   ADA_BTC: 'ADA-BTC',
@@ -36,9 +117,6 @@ export const CurrencyPairs: { [key: string]: string } = {
 
   ENG_BTC: 'ENG-BTC',
   ENG_ETH: 'ENG-ETH',
-
-  EOS_BTC: 'EOS-BTC',
-  EOS_ETH: 'EOS-ETH',
 
   IOTA_BTC: 'IOTA-BTC',
   IOTA_ETH: 'IOTA-ETH',
@@ -58,9 +136,6 @@ export const CurrencyPairs: { [key: string]: string } = {
   NANO_BTC: 'NANO-BTC',
   NANO_ETH: 'NANO-ETH',
 
-  OMG_BTC: 'OMG-BTC',
-  OMG_ETH: 'OMG-ETH',
-
   RCN_BTC: 'RCN-BTC',
   RCN_ETH: 'RCN-ETH',
 
@@ -76,41 +151,11 @@ export const CurrencyPairs: { [key: string]: string } = {
   WAVES_USDT: 'WAVES-USDT',
   WAVES_BTC: 'WAVES-BTC',
   WAVES_ETH: 'WAVES-ETH',
-
-  XLM_BTC: 'XLM-BTC',
-  XLM_ETH: 'XLM-ETH',
-
-  XMR_BTC: 'XMR-BTC',
-  XMR_ETH: 'XMR-ETH',
-
-  XRP_BTC: 'XRP-BTC',
-  XRP_ETH: 'XRP-ETH',
-
-  // Kucoin
-  XYO_BTC: 'XYO-BTC',
-  XYO_ETH: 'XYO-ETH',
 };
 
 export const Exchanges = {
   COINBASE: {
     name: 'COINBASE',
-    currencyPairs: [
-      CurrencyPairs.BTC_USD,
-      CurrencyPairs.ETH_USD,
-      CurrencyPairs.ETH_BTC,
-      CurrencyPairs.LTC_USD,
-      CurrencyPairs.LTC_BTC,
-      CurrencyPairs.BCH_USD,
-      CurrencyPairs.BCH_BTC,
-      CurrencyPairs.DASH_USD,
-      CurrencyPairs.DASH_BTC,
-      CurrencyPairs.ETH_DAI,
-      CurrencyPairs.LINK_USD,
-      CurrencyPairs.LINK_ETH,
-      CurrencyPairs.XTZ_USD,
-      CurrencyPairs.XTZ_BTC,
-      CurrencyPairs.ZEC_BTC,
-    ],
   },
 
   BINANCE: {

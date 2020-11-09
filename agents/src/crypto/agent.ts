@@ -41,8 +41,9 @@ export const websocketAgent = (
   // Define message handler
   const onMessageHandler = (data: String | Buffer | ArrayBuffer | Buffer[]) => {
     const msg = JSON.parse(data.toString());
-    onMessage(msg);
-    processedEntries += 1;
+    onMessage(msg).then(() => {
+      processedEntries += 1;
+    });
   };
 
   // Define close handler

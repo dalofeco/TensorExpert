@@ -6,6 +6,8 @@ args="${@:2}"
 
 if [ "$1" = "agents" ]; then
     ./agents/tensorexpert-agents $args
+elif [ "$1" = "grafana" ]; then
+    ./agents/tensorexpert-agents grafana
 elif [ "$1" = "data" ]; then
     ./data/tensorexpert-data $args
 else

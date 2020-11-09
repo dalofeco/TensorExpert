@@ -6,6 +6,12 @@ compose="docker-compose.yml"
 test_compose="docker/compose/docker-compose-jest.yml"
 prefix="tensorexpert"
 
+# Special temporary option
+if [ "$1" = "grafana" ]; then
+    docker-compose -f $compose -p $prefix run --use-aliases --service-ports --name tensorexpert-grafana grafana
+    docker-compose -f $compose -p $prefix down
+fi
+
 # Alternate compose files
 if [ "$1" = "dev" ]; then
     compose="docker/compose/docker-compose-dev.yml"
@@ -24,10 +30,10 @@ args=${@:2}
 if [ "$action" = "start" ]; then
 
     if [ "$2" = "background" ]; then
-        docker-compose -p $prefix -f $compose up -d
+        docker-compose -p $prefix -f $compose run --service-ports --use-aliases --name tensorexpert-agents -d teagents
 
     else
-        docker-compose -p $prefix -f $compose up
+        docker-compose -p $prefix -f $compose run --service-ports --use-aliases --name tensorexpert-agents teagents
         docker-compose -p $prefix -f $compose down
     fi
 

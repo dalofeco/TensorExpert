@@ -104,7 +104,7 @@ class CryptoInfluxDBHelper(InfluxDBHelper):
 
         # Construct the query
         query = (
-            "SELECT {0} FROM price WHERE currency_pair='{1}' "
+            "SELECT {0} FROM ticker WHERE currency_pair='{1}' "
             "AND time >= {2} AND time <= {3}".format(
                 metrics_query,
                 currency_pair.replace("-", "_"),

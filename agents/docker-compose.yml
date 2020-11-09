@@ -2,13 +2,13 @@ version: '3.7'
 services:
   teagents:
     image: dalofeco/tensorexpert-agents
-    container_name: agents
+    container_name: teagents
+    command: production
     build:
       context: ./
       dockerfile: docker/Dockerfile
       args:
-        uid: 1020
-        gid: 1020
+        mode: production
     logging:
       driver: 'json-file'
       options:
@@ -36,17 +36,20 @@ services:
     volumes:
       - influxdata:/var/lib/influxdb
 
-  grafana:
-    image: grafana/grafana
-    container_name: grafana
-    environment:
-      GF_SECURITY_ADMIN_PASSWORD: 'changeme'
+  tedata:
+    image: dalofeco/tensorexpert-data
+    container_name: tedata-agents
+    command: "dataset agent monitor"
+    logging:
+      driver: "json-file"
+      options:
+        max-size: 10m
+    volumes:
+      - ../hdf5:/usr/local/tensorexpert-data/hdf5:rw
     networks:
       - influxnet
-    ports:
-      - 3000:3000
-    volumes:
-      - grafanadata:/var/lib/grafana
+    depends_on:
+      - influxdb
 
 volumes:
   influxdata:
