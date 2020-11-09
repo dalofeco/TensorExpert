@@ -28,10 +28,10 @@ services:
     ports:
       - 8086:8086
     volumes:
-      - influxdata:/var/lib/influxdb
+      - influxdevdata:/var/lib/influxdb
 
 volumes:
-  influxdata:
+  influxdevdata:
     driver: local
 
 networks:

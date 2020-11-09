@@ -11,7 +11,9 @@ services:
       options:
         max-size: 10m
     volumes:
-      - ${HDF5_DATA_DIR}:/usr/local/tensorexpert-data/hdf5:rw
+      - type: bind
+        source: ${HDF5_DATA_DIR}
+        target: /usr/local/tensorexpert-data/hdf5
     networks:
       - influxnet
     depends_on:
