@@ -34,7 +34,9 @@ services:
     ports:
       - 8086:8086
     volumes:
-      - ${INFLUX_DATA_DIR}:/var/lib/influxdb
+      - type: bind
+        source: ${INFLUX_DATA_DIR}
+        target: /var/lib/influxdb
 
   tedata:
     image: dalofeco/tensorexpert-data
