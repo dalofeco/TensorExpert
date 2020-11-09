@@ -1,0 +1,44 @@
+version: "3.7"
+services:
+  tedata:
+    image: dalofeco/tensorexpert-data
+    container_name: data
+    build:
+      context: ./
+      dockerfile: docker/Dockerfile
+      args:
+        uid: 1020
+        gid: 1020
+    logging:
+      driver: "json-file"
+      options:
+        max-size: 10m
+    networks:
+      - influxnet
+    depends_on:
+      - influxdb
+
+  influxdb:
+    image: influxdb
+    container_name: influxdb
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    logging:
+      driver: "json-file"
+      options:
+        max-size: 10m
+    networks:
+      - influxnet
+    ports:
+      - 8086:8086
+    volumes:
+      - influxdata:/var/lib/influxdb
+
+volumes:
+  influxdata:
+    driver: local
+
+networks:
+  influxnet:

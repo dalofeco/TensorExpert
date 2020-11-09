@@ -4,7 +4,7 @@ TensorExpert is a composite system designed to streamline the processes of exper
 - Harvest data from live feeds (Websocket APIs, RSS, Social Media)
 - Generate datasets from specified subsets in .tfrecord format
 - Generate sequential neural network models with Keras.
-- Train models using datasets 
+- Train models using datasets
 
 This system aims to lower the learning curve for new developers wanting to experiment with neural network training using TensorFlow.
 
@@ -21,8 +21,8 @@ This system aims to lower the learning curve for new developers wanting to exper
 
 ##### Accounts
 
-Defines a generic extendible `Account` as a base model for every user of the UI system. The defined `AccountManager` can be used by other components to access Account information through the `AccountMongoHelper` found in the `database` directory. 
- 
+Defines a generic extendible `Account` as a base model for every user of the UI system. The defined `AccountManager` can be used by other components to access Account information through the `AccountMongoHelper` found in the `database` directory.
+
 
 ##### Agents
 
@@ -33,15 +33,15 @@ An agent for each type of data source is defined to collect data and use a datab
     - **BinanceAgent**
 - **MediaAgent**
     - **RSSAgent**
-    
+
 
 ##### Analytics
 
-Logistics for data analytics are located under the analytics package. 
+Logistics for data analytics are located under the analytics package.
 
 ##### Authenticator
 
-The `Authenticator` class provides authentication methods, and uses the `AuthMongoHelper` from `databases` to store and retrieve the data. Credentials are securely hashed and salted using `SHA-512` with 1024 iterations before storing in the MongoDB server. 
+The `Authenticator` class provides authentication methods, and uses the `AuthMongoHelper` from `databases` to store and retrieve the data. Credentials are securely hashed and salted using `SHA-512` with 1024 iterations before storing in the MongoDB server.
 
 
 ##### Constants
@@ -83,17 +83,17 @@ Models are defined in a base class and expanded to different types. Currently, o
 
 ##### Traders
 
-Different types of traders that focus on different techniques will be found under the `Traders` directory. 
+Different types of traders that focus on different techniques will be found under the `Traders` directory.
 
 
-##### Trainer 
+##### Trainer
 
 The trainer package includes trainers for different types of models. The `SequentialModelTrainer` is capable of executing a training session for a `SequentialModel`. This functionality should be accessed through the `TrainerManager`.
 
 
 ##### Utils
 
-As the name suggests, utility classes are included within. Most importantly, the `Safe` class, which provides safe input validation, the `Logger` class providing convenient console and file logging, and the `Color` class, for convenient access to UNIX command line output color codes. 
+As the name suggests, utility classes are included within. Most importantly, the `Safe` class, which provides safe input validation, the `Logger` class providing convenient console and file logging, and the `Color` class, for convenient access to UNIX command line output color codes.
 
 
 ##### Web Interface

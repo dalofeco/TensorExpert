@@ -1,18 +1,12 @@
 # Docker ignore to speed up building process
-
-.dockerignore
-.gitignore
+.vscode
 docs
+documentation
+env
+legacy
+.gitignore
+.pre-commit-config.yml
 docker-compose.yml
-Dockerfile
 README.md
-Logs/*.log
-
-WebInterface/app
-WebInterface/node_modules
-WebInterface/.babelrc
-WebInterface/.eslintrc
-WebInterface/package.json
-WebInterface/README.md
-WebInterface/webpack.config.js
-WebInterface/yarn.lock
+test_tornado.py
+tox.ini

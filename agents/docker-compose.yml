@@ -1,0 +1,58 @@
+version: '3.7'
+services:
+  teagents:
+    image: dalofeco/tensorexpert-agents
+    container_name: agents
+    build:
+      context: ./
+      dockerfile: docker/Dockerfile
+      args:
+        uid: 1020
+        gid: 1020
+    logging:
+      driver: 'json-file'
+      options:
+        max-size: 10m
+    networks:
+      - influxnet
+    depends_on:
+      - influxdb
+
+  influxdb:
+    image: influxdb
+    container_name: influxdb
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    logging:
+      driver: 'json-file'
+      options:
+        max-size: 10m
+    networks:
+      - influxnet
+    ports:
+      - 8086:8086
+    volumes:
+      - influxdata:/var/lib/influxdb
+
+  grafana:
+    image: grafana/grafana
+    container_name: grafana
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: 'changeme'
+    networks:
+      - influxnet
+    ports:
+      - 3000:3000
+    volumes:
+      - grafanadata:/var/lib/grafana
+
+volumes:
+  influxdata:
+    driver: local
+  grafanadata:
+    driver: local
+
+networks:
+  influxnet:

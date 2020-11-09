@@ -1,0 +1,14 @@
+#!/bin/bash
+cd "${0%/*}"
+
+action="$1"
+args="${@:2}"
+
+if [ "$1" = "agents" ]; then
+    ./agents/tensorexpert-agents $args
+elif [ "$1" = "data" ]; then
+    ./data/tensorexpert-data $args
+else
+    <&2 echo "Usage: ./tensorexpert <module>"
+    <&2 echo "       ./tensorexpert agents <mode?> <start|stop|build|test>"
+fi

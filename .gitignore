@@ -6,8 +6,14 @@
 *.pyc
 *__pycache__
 
+# VSCode Files
+.vscode
+**/.vscode
+
 # Python virtual environment
-env
+**/env
+**/.env
+.env
 
 # OS X Misc Files
 *.DS_Store
@@ -26,18 +32,12 @@ TensorExpert.egg-info
 # Application logs
 *.log
 
-# Application specific stuff
-src/WebInterface/secure
-src/WebInterface/node_modules
-
-# No models, datasets or trainer configs
-src/Datasets/Datasets/*
-src/Models/Models/*
-src/Trainer/Trainers/*
-
 # No crt or key files
 *.crt
 *.key
+
+# No node modules
+**/node_modules
 
 # Exception for folders with .empty file
 !**/.empty
