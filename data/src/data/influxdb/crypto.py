@@ -123,12 +123,16 @@ class CryptoInfluxDBHelper(InfluxDBHelper):
         for point in all_points:
             yield np.array(
                 [
-                    dateutil.parser.isoparse(point["time"]).timestamp(),
-                    float(point["price"]),
-                    float(point["best_ask"]),
-                    float(point["best_bid"]),
-                    float(point["volume_24h"]),
-                ]
+                    [
+                        dateutil.parser.isoparse(point["time"]).timestamp(),
+                        float(point["price"]),
+                        float(point["best_ask"]),
+                        float(point["best_bid"]),
+                        float(point["volume_24h"]),
+                    ]
+                ],
+                dtype="f",
+                ndmin=2,
             )
 
     #

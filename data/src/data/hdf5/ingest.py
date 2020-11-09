@@ -1,30 +1,18 @@
+from datetime import datetime
+import numpy as np
 import h5py
 import logging
-from datetime import datetime
-from os import path
 
 from typing import List
 from typing import Union
 
-from config.env import path_config
 from model.crypto import CryptoTickMapping
 
 # Get module logger
 logger = logging.getLogger(__name__)
 
 
-def _timestamp_to_filename(name: str, timestamp: float) -> str:
-    try:
-        dt = datetime.fromtimestamp(timestamp)
-        return dt.strftime(f"{name}%Y-%m")
-
-    except Exception as e:
-        logger.error(f"Could not generate filename from timestamp: {e}")
-
-
-def add_price_entries(exchange: str, currency_pair: str, ticks: List[dict]):
-    filename: str = f"{exchange}-{currency_pair}.hdf5"
-    filepath: str = path.join(path_config.h5py_data, filename)
+def add_price_entries(filepath: str, ticks: np.array):
 
     # Get reference to h5py file
     with h5py.File(filepath, "w") as h5py_file:
@@ -42,7 +30,7 @@ def add_price_entries(exchange: str, currency_pair: str, ticks: List[dict]):
                 compression="gzip",
                 dtype="f",
                 chunks=True,
-                maxshape=(5, None),
+                maxshape=(None, 5),
             )
 
         else:

@@ -1,5 +1,8 @@
 import numpy as np
 import logging
+from os import path
+
+from config.env import path_config
 
 from data.influxdb.crypto import CryptoInfluxDBHelper
 from data.hdf5.ingest import add_price_entries
@@ -16,19 +19,33 @@ async def _batch_generator(
 ) -> AsyncGenerator[np.array, None]:
 
     # Define a batch
-    batch = []
+    batch = None
 
     # Generate items and dispatch in batch
     async for item in generator:
-        batch.append(np.array(item).reshape(5, 1))
-        if len(batch) > n:
-            yield np.array(batch, dtype="f").reshape(5, len(batch))
-            batch = []
+        batch = (
+            np.concatenate((batch, item), axis=0)
+            if batch is not None
+            else np.array(item, dtype="f", ndmin=2)
+        )
+
+        # Yield complete batches
+        if batch.shape[0] > n:
+            yield batch
+            batch = None
 
     # Yield last incomplete batch
-    if len(batch) > n:
-        batch = np.array([], dtype="f")
+    if batch is not None and batch.shape[0] > n:
         yield batch
+        batch = None
+
+
+def generate_hdf5_filename(name: str, exchange: str, currency_pair: str) -> str:
+    return f"{exchange.lower()}-{currency_pair.lower()}-{name.lower()}.hdf5"
+
+
+def resolve_hdf5_filename(filename: str) -> str:
+    return path.join(path_config.h5py_data, filename)
 
 
 # Create a dataset from given data generator
@@ -40,6 +57,12 @@ async def create_dataset(
 ):
     logger.info(f"Creating {currency_pair} dataset {name} for {exchange}")
 
+    # Generate filename from details
+    filename = generate_hdf5_filename(name, exchange, currency_pair)
+
+    # Get full file path
+    filepath = resolve_hdf5_filename(filename)
+
     # Define ingestion batch size
     ingestion_batch_size: int = 50
 
@@ -48,7 +71,7 @@ async def create_dataset(
 
     # Iterate via generator in batches of batch_size
     async for data_batch in _batch_generator(data_generator, ingestion_batch_size):
-        add_price_entries(exchange, currency_pair, data_batch)
+        add_price_entries(filepath, data_batch)
         total_entries += len(data_batch)
 
     # Log completion event

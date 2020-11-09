@@ -13,4 +13,4 @@ class env_config:
 
 class path_config:
     logs: str = os.path.join(os.getcwd(), "../logs")
-    h5py_data: str = os.path.join(os.getcwd(), "../h5py")
+    h5py_data: str = os.path.join(os.getcwd(), "../hdf5")

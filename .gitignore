@@ -39,5 +39,9 @@ TensorExpert.egg-info
 # No node modules
 **/node_modules
 
+# No hdf5 datasets
+hdf5/*
+**/*.hdf5
+
 # Exception for folders with .empty file
 !**/.empty

@@ -6,13 +6,12 @@ services:
     build:
       context: ./
       dockerfile: docker/Dockerfile
-      args:
-        uid: 1020
-        gid: 1020
     logging:
       driver: "json-file"
       options:
         max-size: 10m
+    volumes:
+      - ../hdf5:/usr/local/tensorexpert-data/hdf5:rw
     networks:
       - influxnet
     depends_on:

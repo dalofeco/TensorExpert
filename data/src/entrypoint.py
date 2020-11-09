@@ -5,6 +5,7 @@ import asyncio
 
 from data.hdf5.dataset import create_dataset
 from data.hdf5.dataset import create_dataset_from_influxdb
+from data.hdf5.pipeline import sample_pipeline
 
 
 def print_usage_and_exit():
@@ -48,6 +49,20 @@ def dataset():
                 name, exchange, currency_pair, start_time, end_time
             )
         )
+
+    elif action == "sample":
+
+        # Assert expected num of arguments
+        if len(sys.argv) != 6:
+            return print_usage_and_exit()
+
+        # Get rest of arguments
+        name = sys.argv[3]
+        exchange = sys.argv[4]
+        currency_pair = sys.argv[5]
+
+        # Sample the pipeline
+        sample_pipeline(name, exchange, currency_pair)
 
 
 if __name__ == "__main__":
