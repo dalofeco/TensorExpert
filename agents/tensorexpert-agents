@@ -1,16 +1,9 @@
 #!/bin/bash
-cd "${0%/*}"
 
 # Define default compose documents and prefix
 compose="docker-compose.yml"
 test_compose="docker/compose/docker-compose-jest.yml"
 prefix="tensorexpert"
-
-# Special temporary option
-if [ "$1" = "grafana" ]; then
-    docker-compose -f $compose -p $prefix run --use-aliases --service-ports --name tensorexpert-grafana grafana
-    docker-compose -f $compose -p $prefix down
-fi
 
 # Alternate compose files
 if [ "$1" = "dev" ]; then
@@ -30,37 +23,25 @@ args=${@:2}
 if [ "$action" = "start" ]; then
 
     if [ "$2" = "background" ]; then
-        docker-compose -p $prefix -f $compose run --service-ports --use-aliases --name tensorexpert-agents -d teagents
-
+        docker-compose -p $prefix -f $compose run --service-ports --use-aliases --name tensorexpert-agents -d tensorexpert-agents
+        docker-compose -p $prefix -f $compose run --service-ports --use-aliases --name tensorexpert-data-agents -d tensorexpert-data dataset agent monitor
     else
-        docker-compose -p $prefix -f $compose run --service-ports --use-aliases --name tensorexpert-agents teagents
-        docker-compose -p $prefix -f $compose down
+        docker-compose -p $prefix -f $compose run --service-ports --use-aliases --name tensorexpert-data-agents -d tensorexpert-data dataset agent monitor
+        docker-compose -p $prefix -f $compose run --service-ports --use-aliases --rm --name tensorexpert-agents tensorexpert-agents
+        docker stop tensorexpert-data-agents
+        docker rm tensorexpert-data-agents
+        docker rm tensorexpert-agents
     fi
 
 elif [ "$action" = "stop" ]; then
-    docker-compose -p $prefix -f $compose down
+    docker stop tensorexpert-data-agents
+    docker stop tensorexpert-agents
+    docker rm tensorexpert-data-agents
+    docker rm tensorexpert-agents
 
-elif [ "$action" = "build" ]; then
-    docker-compose -p $prefix -f $compose build $args
-    
 elif [ "$action" = "test" ]; then
     docker-compose -p $prefix -f $test_compose run --use-aliases --rm --name agents-test tensorexpert-agents test $args
     docker-compose -p $prefix -f $test_compose down 
-
-elif [ "$action" = "logs" ]; then
-
-    if [ "$2" = "agents" ]; then
-        docker-compose -p $prefix -f $compose logs -f tensorexpert-agents
-    
-    elif [ "$2" = "influxdb" ]; then
-        docker-compose -p $prefix -f $compose logs -f tensorexpert-influxdb
-    
-    elif [ "$2" = "grafana" ]; then
-        docker-compose -p $prefix -f $compose logs -f tensorexpert-grafana
-    
-    else
-        docker-compose -p $prefix -f $compose logs -f
-    fi
 
 else
     echo "Nope..."

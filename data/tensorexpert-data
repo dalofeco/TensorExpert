@@ -1,5 +1,4 @@
 #!/bin/bash
-cd "${0%/*}"
 
 # Define default compose documents and prefix
 compose="docker-compose.yml"
@@ -7,7 +6,7 @@ test_compose="docker/compose/docker-compose-jest.yml"
 prefix="tensorexpert"
 
 # Alternate compose files
-if [ "$1" = "dev" ]; then
+if [ "$MODE" = "dev" ]; then
     compose="docker/compose/docker-compose-dev.yml"
     test_compose="docker/compose/docker-compose-jest-dev.yml"
     export MODE="dev"
@@ -17,38 +16,22 @@ else
     export MODE="production"
 fi
 
+# Get action and args
 action=$1
 args=${@:2}
 
 # Switch based on action
 if [ "$action" = "run" ]; then
-    docker-compose -p $prefix -f $compose run tedata $args
-    docker-compose -p $prefix -f $compose down
+    docker-compose -p $prefix -f $compose run --rm --use-aliases --service-ports --name tensorexpert-data-run tensorexpert-data $args
 
-elif [ "$action" = "stop" ]; then
-    docker-compose -p $prefix -f $compose down
+# Run grafana server
+elif [ "$action" = "grafana" ]; then
+    docker-compose -f $compose -p $prefix run --rm --use-aliases --service-ports --name tensorexpert-grafana grafana
 
-elif [ "$action" = "build" ]; then
-    docker-compose -p $prefix -f $compose build $args
     
 elif [ "$action" = "test" ]; then
     docker-compose -p $prefix -f $test_compose run --use-aliases --rm --name data-test tensorexpert-data test $args
     docker-compose -p $prefix -f $test_compose down 
-
-elif [ "$action" = "logs" ]; then
-
-    if [ "$2" = "data" ]; then
-        docker-compose -p $prefix -f $compose logs -f tensorexpert-data
-    
-    elif [ "$2" = "influxdb" ]; then
-        docker-compose -p $prefix -f $compose logs -f tensorexpert-influxdb
-    
-    elif [ "$2" = "grafana" ]; then
-        docker-compose -p $prefix -f $compose logs -f tensorexpert-grafana
-    
-    else
-        docker-compose -p $prefix -f $compose logs -f
-    fi
 
 else
     echo "Nope..."
