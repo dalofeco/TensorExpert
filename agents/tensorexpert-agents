@@ -30,7 +30,6 @@ if [ "$action" = "start" ]; then
         docker-compose -p $prefix -f $compose run --service-ports --use-aliases --rm --name tensorexpert-agents tensorexpert-agents
         docker stop tensorexpert-data-agents
         docker rm tensorexpert-data-agents
-        docker rm tensorexpert-agents
     fi
 
 elif [ "$action" = "stop" ]; then
