@@ -7,7 +7,6 @@ from config.env import path_config
 
 from data.influxdb.crypto import CryptoInfluxDBHelper
 from data.hdf5.ingest import append_price_entries
-from model.crypto import CryptoTick
 
 from typing import AsyncGenerator
 from typing import Union
