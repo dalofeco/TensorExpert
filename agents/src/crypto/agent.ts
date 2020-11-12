@@ -32,11 +32,16 @@ export const websocketAgent = (
   const websocket = new WebSocket(uri);
 
   let processedEntries = 0;
+  let intervalProcessedEntries = 0;
   let statusInterval: NodeJS.Timeout | undefined;
 
   const onInterval = () => {
-    logger.info(`${name} agent processed ${processedEntries} entries in the last ${infoInterval / 1000} seconds`);
-    processedEntries = 0;
+    logger.info(
+      `${name} agent processed ${intervalProcessedEntries}/${processedEntries} entries in the last ${
+        infoInterval / 1000
+      } seconds`,
+    );
+    intervalProcessedEntries = 0;
   };
 
   // Define open handler
@@ -54,6 +59,7 @@ export const websocketAgent = (
     const msg = JSON.parse(data.toString());
     onMessage(msg);
     processedEntries += 1;
+    intervalProcessedEntries += 1;
   };
 
   // Define close handler

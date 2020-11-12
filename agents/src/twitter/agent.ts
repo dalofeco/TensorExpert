@@ -15,16 +15,21 @@ const twitterAgent: AgentGenerator<TwitterAgentHandlers> = async (
 ): Promise<TwitterAgent> => {
   const twitterNdjsonHelper = twitterNdjson();
   let processedTweets = 0;
+  let intervalProcessedTweets = 0;
 
-  const interval = 5000;
+  const interval = 60000;
   const progressInterval = setInterval(() => {
-    logger.info(`Processed ${processedTweets} tweets in the last ${interval / 1000} seconds`);
+    logger.info(
+      `Processed ${intervalProcessedTweets}/${processedTweets} tweets in the last ${interval / 1000} seconds`,
+    );
+    intervalProcessedTweets = 0;
   }, interval);
 
   const onTweet = (tweet: Tweet): void => {
     if (tweet.user_followers > 100 && tweet.user_following > 100) {
       twitterNdjsonHelper.addEntry(tweet);
       processedTweets += 1;
+      intervalProcessedTweets += 1;
     }
   };
 

@@ -5,9 +5,10 @@ export interface Agent {
 }
 
 export interface AgentHandlers<T, U = undefined> {
-  onOpen?: () => void;
+  onOpen?: (...args: any) => void;
   onEntry?: (entry: T, extra?: U) => void;
-  onClose?: () => void;
+  onClose?: (...args: any) => void;
+  onProgress?: (processed: number, total: number) => void;
 }
 export type AgentGenerator<T = AgentHandlers<any, any>> = (handlers: T) => Promise<Agent>;
 
