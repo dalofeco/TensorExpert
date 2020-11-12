@@ -1,0 +1,8 @@
+.vscode
+logs
+node_modules
+.dockerignore
+.eslintrc.js
+.gitignore
+.prettierrc.js
+yarn-error.log

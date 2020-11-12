@@ -1,60 +1,55 @@
+ARG version
+
+###
+### Build image
+###
 FROM node:12-alpine as APP_BUILD
 
-# Add bash for entrypoint
-RUN mkdir -p /usr/local/tensorexpert-agents && \
-    mkdir -p /usr/local/tensorexpert-agents/data && \
-    mkdir -p /usr/local/tensorexpert-agents/logs
-
-WORKDIR /usr/local/tensorexpert-agents
-
+# App build home
+RUN mkdir -p /usr/local/tensorexpert/agents
+WORKDIR /usr/local/tensorexpert/agents
 
 # Copy configuration and dependency lists
-# Copy source, entrypoint and build tools
-COPY docker/entrypoint.sh entrypoint.sh
-COPY docker/build.sh build.sh
-COPY tools tools
-COPY jest.config.js package.json tsconfig.json yarn.lock ./
+# Copy source and build tools
+COPY ./ .
 
 # Get build mode argument
 ARG mode=production
 
-# Install with node env as mode
-RUN yarn install
+# Run build relevant to build argument
+RUN chmod u+x tools/build.sh && \
+    ./tools/build.sh $mode
 
-# Copy source
-COPY src src
+# Save version number
+RUN echo $version > .version
 
-# Run production build and clean node_modules
-RUN chmod u+x build.sh entrypoint.sh && \
-    ./build.sh $mode && \
-    rm -rf node_modules
-
-
-# Runtime container
+###
+### Runtime image
+###
 FROM node:12-alpine
 
+# Declare store paths for app reference
+ENV TE_PATH=/usr/local/tensorexpert/agents
+ENV TE_LOGS=/var/log/tensorexpert/agents
+
+# Build args uid
 ARG uid=1020
 ARG gid=1020
 
-# Add bash for entrypoint
-RUN apk add --no-cache bash curl && \
-    addgroup -g ${uid} tensorexpert && \
-    adduser -u ${gid} -G tensorexpert --home /usr/local/tensorexpert-agents --shell /usr/sbin/nologin -D tensorexpert
+# Add user and groups with uid and gid
+RUN addgroup -g ${uid} tensorexpert && \
+    adduser -u ${gid} -G tensorexpert --home /usr/local/tensorexpert-agents --shell /usr/sbin/nologin -D tensorexpert && \
+    mkdir -p $TE_PATH && chown -R $uid:$gid $TE_PATH && \
+    mkdir -p $TE_LOGS && chown $uid:$gid $TE_LOGS
 
 # Define workdir
-WORKDIR /usr/local/tensorexpert-agents
+WORKDIR $TE_PATH
 
-# Copy app build from build container
-COPY --from=APP_BUILD --chown=${uid}:${gid} /usr/local/tensorexpert-agents /usr/local/tensorexpert-agents
-
-# Add user and group with corresponding uid and gid
+# Set running user
 USER tensorexpert
 
-# Get build mode argument
-ARG mode=production
+# Copy app build from build container
+COPY --from=APP_BUILD --chown=${uid}:${gid} ${TE_PATH} ${TE_PATH}
 
-# Install production node modules
-RUN NODE_ENV=$mode yarn install
-
-ENTRYPOINT [ "/bin/bash", "entrypoint.sh"]
-CMD [ "production" ]
+ENTRYPOINT [ "yarn" ]
+CMD [ "start" ]

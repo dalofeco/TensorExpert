@@ -1,10 +1,20 @@
+import flatten from 'flat';
 import { InfluxDB, IPoint } from 'influx';
 import { influxHost, influxPort } from '../config/influx';
-import { PriceTickEntry } from '../model/crypto';
+import { PriceTickEntry } from '../crypto';
+import { Tweet } from '../twitter';
 
 interface InfluxDBHelper {
   client: InfluxDB;
-  addPriceEntry: (entry: PriceTickEntry, currencyPair: string) => Promise<void>;
+  addEntry: (...args: any[]) => Promise<void>;
+}
+
+interface CryptoInfluxDBHelper extends InfluxDBHelper {
+  addEntry: (entry: PriceTickEntry, currencyPair: string) => Promise<void>;
+}
+
+interface TwitterInfluxDBHelper extends InfluxDBHelper {
+  addEntry: (entry: Tweet) => Promise<void>;
 }
 
 const connectInternal = (dbName: string): Promise<InfluxDB> => {
@@ -20,10 +30,10 @@ const connectInternal = (dbName: string): Promise<InfluxDB> => {
     .then(() => client);
 };
 
-const connect = (db: string): Promise<InfluxDBHelper> => {
+export const connectCryptoInflux = (db: string): Promise<CryptoInfluxDBHelper> => {
   return connectInternal(db).then((client) => ({
     client,
-    addPriceEntry: (entry: PriceTickEntry, currencyPair: string): Promise<void> => {
+    addEntry: (entry: PriceTickEntry, currencyPair: string): Promise<void> => {
       // Define relevant info to add to data point
       const entry_values = {
         price: entry.price,
@@ -47,4 +57,29 @@ const connect = (db: string): Promise<InfluxDBHelper> => {
   }));
 };
 
-export default connect;
+export const connectTwitterInflux = (db: string): Promise<TwitterInfluxDBHelper> => {
+  return connectInternal(db).then((client) => ({
+    client,
+    addEntry: (entry: Tweet): Promise<void> => {
+      // Clean undefined entries
+      const cleanedEntry = flatten(entry) as any;
+      Object.keys(cleanedEntry).forEach((key) => {
+        const value = cleanedEntry[key];
+        if (value === undefined) delete cleanedEntry[key];
+        else if (Array.isArray(value) && value.length === 0) delete cleanedEntry[key];
+      });
+
+      // Define list of points to add
+      const points: IPoint[] = [
+        {
+          measurement: 'tweet',
+          tags: {},
+          fields: cleanedEntry,
+        },
+      ];
+
+      // Write points and return promise
+      return client.writePoints(points);
+    },
+  }));
+};

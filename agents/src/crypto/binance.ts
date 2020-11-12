@@ -4,12 +4,12 @@ import { WinstonModuleLog } from '../config/winston';
 import { binanceDatabase } from '../config/influx';
 import { BinanceAPI } from '../config/api';
 
-import { CurrencyPairs } from '../constants/crypto';
-import { AgentMessageError } from '../constants/errors';
-import { BinancePriceTickEntry } from '../model/crypto';
+import { CurrencyPairs } from './crypto';
+import { AgentMessageError } from '../agent';
+import { BinancePriceTickEntry, PriceTickEntry } from '.';
 
-import { CryptoAgent, OnPriceTickEntry, websocketAgent } from './agent';
-import influxConnect from '../data/influxdb';
+import { CryptoAgent, CryptoAgentHandlers, OnPriceTickEntry, websocketAgent } from './agent';
+import { connectCryptoInflux } from '../data/influxdb';
 
 const logger = WinstonModuleLog('binance-agent');
 
@@ -81,18 +81,14 @@ const onMessageFactory = (onEntry: OnPriceTickEntry) => (msg: Partial<BinanceMes
   };
 
   // Add price entry
-  return onEntry(tickerEntry, currencyPair)
-    .then(() => {
-      logger.debug(`${currencyPair} - ${JSON.stringify(tickerEntry, null, 2)}`);
-    })
-    .catch((err) => {
-      logger.crit('Influx database error when adding entry', err);
-    });
+  return onEntry(tickerEntry, currencyPair).catch((err) => {
+    logger.crit('Influx database error when adding entry', err);
+  });
 };
 
-export const binanceAgent = async (onEntry?: OnPriceTickEntry): Promise<BinanceAgent> => {
+export const binanceAgent = async (handlers: CryptoAgentHandlers): Promise<BinanceAgent> => {
   // Connect to influx database
-  const { addPriceEntry } = await influxConnect(binanceDatabase);
+  const { addEntry } = await connectCryptoInflux(binanceDatabase);
 
   // Get supported product ids from api
   return axios
@@ -115,20 +111,21 @@ export const binanceAgent = async (onEntry?: OnPriceTickEntry): Promise<BinanceA
       // Define subscription uri from currency pairs
       const subscriptionURI = `${BinanceAPI.ws_uri}/stream?streams=${productIDsString}`;
 
-      const onMessage = onMessageFactory(onEntry || addPriceEntry);
-      const disconnect = websocketAgent('Binance', subscriptionURI, onMessage);
-
-      const agent: BinanceAgent = {
-        disconnect,
+      const onMessageEntry = (tickEntry: PriceTickEntry, currencyPair: string): Promise<void> => {
+        if (handlers.onEntry) handlers.onEntry(tickEntry, currencyPair);
+        return addEntry(tickEntry, currencyPair);
       };
 
+      const onMessage = onMessageFactory(onMessageEntry);
+      const wsAgent = websocketAgent('Binance', subscriptionURI, onMessage, handlers.onOpen, handlers.onClose);
+      const agent: BinanceAgent = {
+        ...wsAgent,
+      };
       return agent;
     });
 };
 
-export interface BinanceAgent extends CryptoAgent {
-  disconnect: () => Promise<void>;
-}
+export interface BinanceAgent extends CryptoAgent {}
 
 export default binanceAgent;
 

@@ -2,7 +2,7 @@ import path from 'path';
 import winston from 'winston';
 import { v4 as uuid4 } from 'uuid';
 import * as config from './env';
-import { logDir } from './path';
+import { PathConfig } from './env';
 import 'winston-daily-rotate-file';
 
 // Give all log messages a uuid with this formatter
@@ -17,6 +17,7 @@ let logLevel = 'info';
 if (config.development) logLevel = 'debug';
 else if (config.testing) logLevel = 'warning';
 
+// Define logger options for console
 const options = {
   console: {
     level: logLevel,
@@ -44,7 +45,7 @@ if (config.production) {
   // Info file log with monthly rotation
   transports.push(
     new winston.transports.DailyRotateFile({
-      filename: path.join(logDir, 'tensorexpert-info-%DATE%.log'),
+      filename: path.join(PathConfig.logs, 'tensorexpert-info-%DATE%.log'),
       format: winston.format.combine(uuidFormatter, winston.format.timestamp(), winston.format.json()),
       datePattern: 'YYYY-MM-DD',
       zippedArchive: true,
@@ -57,7 +58,7 @@ if (config.production) {
   // Error file log with monthly rotation
   transports.push(
     new winston.transports.DailyRotateFile({
-      filename: path.join(logDir, 'tensorexpert-error-%DATE%.log'),
+      filename: path.join(PathConfig.logs, 'tensorexpert-error-%DATE%.log'),
       format: winston.format.combine(uuidFormatter, winston.format.timestamp(), winston.format.json()),
       datePattern: 'YYYY-MM-DD',
       zippedArchive: true,
@@ -70,7 +71,7 @@ if (config.production) {
   // Debug file log with daily rotation
   transports.push(
     new winston.transports.DailyRotateFile({
-      filename: path.join(logDir, 'tensorexpert-debug-%DATE%.log'),
+      filename: path.join(PathConfig.logs, 'tensorexpert-debug-%DATE%.log'),
       format: winston.format.combine(uuidFormatter, winston.format.timestamp(), winston.format.json()),
       datePattern: 'YYYY-MM-DD',
       zippedArchive: true,
@@ -86,7 +87,7 @@ if (config.development) {
   // Error file log with rotation
   transports.push(
     new winston.transports.DailyRotateFile({
-      filename: path.join(logDir, 'tensorexpert-dev-error-%DATE%.log'),
+      filename: path.join(PathConfig.logs, 'tensorexpert-dev-error-%DATE%.log'),
       format: winston.format.combine(uuidFormatter, winston.format.timestamp(), winston.format.json()),
       datePattern: 'YYYY-MM-DD',
       zippedArchive: true,
@@ -99,7 +100,7 @@ if (config.development) {
   // Info file log with rotation
   transports.push(
     new winston.transports.DailyRotateFile({
-      filename: path.join(logDir, 'tensorexpert-dev-info-%DATE%.log'),
+      filename: path.join(PathConfig.logs, 'tensorexpert-dev-info-%DATE%.log'),
       format: winston.format.combine(uuidFormatter, winston.format.timestamp(), winston.format.json()),
       datePattern: 'YYYY-MM-DD',
       zippedArchive: true,

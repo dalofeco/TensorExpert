@@ -1,3 +1,4 @@
+/* eslint-disable jest/no-jest-import */
 /* eslint-disable no-console */
 // eslint-disable-next-line import/no-extraneous-dependencies
 const jest = require('jest');

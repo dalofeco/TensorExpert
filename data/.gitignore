@@ -1,0 +1,15 @@
+# Python virtual environment
+.vscode
+env
+
+# Test Suite Stuff
+.tox
+.mypy_cache
+.coverage.*
+
+# setup.py packaging
+TensorExpert.egg-info
+
+# Python Files
+*.pyc
+*__pycache__

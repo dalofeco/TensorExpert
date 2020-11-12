@@ -1,30 +1,12 @@
-# IntelliJ Files
-.idea
-*/.idea
-
-# Python Files
-*.pyc
-*__pycache__
-
 # VSCode Files
 .vscode
 **/.vscode
 
-# Python virtual environment
-**/env
-**/.env
+# Enviornment variables config
 .env
 
 # OS X Misc Files
 *.DS_Store
-
-# Test Suite Stuff
-.tox
-.mypy_cache
-.coverage.*
-
-# setup.py packaging
-TensorExpert.egg-info
 
 # No .csv data
 *.csv
@@ -35,9 +17,6 @@ TensorExpert.egg-info
 # No crt or key files
 *.crt
 *.key
-
-# No node modules
-**/node_modules
 
 # No hdf5 datasets
 hdf5/*

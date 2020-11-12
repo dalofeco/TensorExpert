@@ -5,12 +5,12 @@ import { CoinbaseAPI } from '../config/api';
 import { coinbaseDatabase } from '../config/influx';
 import { WinstonModuleLog } from '../config/winston';
 
-import { CurrencyPairs } from '../constants/crypto';
-import { AgentMessageError } from '../constants/errors';
-import { CoinbasePriceTickEntry } from '../model/crypto';
+import { CurrencyPairs } from './crypto';
+import { CoinbasePriceTickEntry, PriceTickEntry } from '.';
 
-import { CryptoAgent, OnPriceTickEntry, websocketAgent } from './agent';
-import influxConnect from '../data/influxdb';
+import { CryptoAgent, CryptoAgentHandlers, OnPriceTickEntry, websocketAgent } from './agent';
+import { connectCryptoInflux } from '../data/influxdb';
+import { AgentMessageError } from '../agent';
 
 const logger = WinstonModuleLog('coinbase-agent');
 
@@ -24,6 +24,10 @@ const validate_message = (msg: any): boolean => {
 
 const onMessageFactory = (onEntry: OnPriceTickEntry) => (msg: any) => {
   // Proper ticker message
+  if (msg && msg.type === 'subscriptions') {
+    logger.info('Subscription acknowledged by Coinbase API');
+    return Promise.resolve();
+  }
   if (msg && msg.type !== 'ticker') {
     logger.info(`Ignoring non-ticker message: ${JSON.stringify(msg, null, 2)}`);
     return Promise.resolve();
@@ -49,13 +53,9 @@ const onMessageFactory = (onEntry: OnPriceTickEntry) => (msg: any) => {
   };
 
   // Add price entry
-  return onEntry(tickerEntry, currencyPair)
-    .then(() => {
-      logger.debug(`${currencyPair} - ${JSON.stringify(tickerEntry, null, 2)}`);
-    })
-    .catch((err) => {
-      logger.crit('Influx database error when adding entry', err);
-    });
+  return onEntry(tickerEntry, currencyPair).catch((err) => {
+    logger.crit('Influx database error when adding entry', err);
+  });
 };
 
 const onOpenFactory = (productIDs: string[]) => (websocket: WebSocket): void => {
@@ -66,23 +66,12 @@ const onOpenFactory = (productIDs: string[]) => (websocket: WebSocket): void => 
     channels: ['ticker'],
   });
   websocket.send(subscriptionMsg);
-  logger.info(`Sent subscription message: ${subscriptionMsg}`);
+  logger.info('Sent subscription message');
 };
 
-const onCloseFactory = (currencyPairs: string[]) => (code: number, reason: string, websocket: WebSocket): void => {
-  logger.info(`Closing websocket connection to Coinbase (Code ${code} - ${reason})`);
-  const unsubscriptionMsg = JSON.stringify({
-    type: 'unsubscribe',
-    product_ids: currencyPairs,
-    channels: ['ticker'],
-  });
-  websocket.send(unsubscriptionMsg);
-  logger.info(`Sent unsubscription message: ${unsubscriptionMsg}`);
-};
-
-export const coinbaseAgent = async (onEntry?: OnPriceTickEntry): Promise<CoinbaseAgent> => {
+export const coinbaseAgent = async (handlers: CryptoAgentHandlers): Promise<CoinbaseAgent> => {
   // Connect to influx database
-  const { addPriceEntry } = await influxConnect(coinbaseDatabase);
+  const { addEntry } = await connectCryptoInflux(coinbaseDatabase);
 
   // Get supported product ids from api
   return axios
@@ -93,16 +82,35 @@ export const coinbaseAgent = async (onEntry?: OnPriceTickEntry): Promise<Coinbas
     .then((currencyPairs: string[]) => {
       if (currencyPairs.length === 0) throw new Error('No currency pairs provided for coinbase agent!');
 
-      const onMessage = onMessageFactory(onEntry || addPriceEntry);
-      const disconnect = websocketAgent(
+      const onMessageEntry = (tickEntry: PriceTickEntry, currencyPair: string): Promise<void> => {
+        if (handlers.onEntry) handlers.onEntry(tickEntry, currencyPair);
+        return addEntry(tickEntry, currencyPair);
+      };
+      const onMessage = onMessageFactory(onMessageEntry);
+      const wsAgent = websocketAgent(
         'Coinbase',
         CoinbaseAPI.ws_uri,
         onMessage,
         onOpenFactory(currencyPairs),
-        onCloseFactory(currencyPairs),
+        handlers.onClose,
       );
 
+      const disconnect = () => {
+        // Send unsubscription message
+        const unsubscriptionMsg = JSON.stringify({
+          type: 'unsubscribe',
+          product_ids: currencyPairs,
+          channels: ['ticker'],
+        });
+        if (wsAgent.socket) {
+          wsAgent.socket?.send(unsubscriptionMsg);
+          logger.debug('Sent unsubscription message');
+        }
+        return wsAgent.disconnect();
+      };
+
       const agent: CoinbaseAgent = {
+        ...wsAgent,
         disconnect,
       };
       return agent;

@@ -1,28 +1,19 @@
-export class TESystemError extends Error {
-  constructor(message: string) {
-    super(message);
+import { TEError } from './error';
 
-    Object.setPrototypeOf(this, TESystemError.prototype);
-  }
+export interface Agent {
+  disconnect: () => Promise<void>;
 }
 
-export class TEError extends Error {
-  constructor(message: string) {
-    super(message);
-
-    Object.setPrototypeOf(this, TEError.prototype);
-  }
+export interface AgentHandlers<T, U = undefined> {
+  onOpen?: () => void;
+  onEntry?: (entry: T, extra?: U) => void;
+  onClose?: () => void;
 }
+export type AgentGenerator<T = AgentHandlers<any, any>> = (handlers: T) => Promise<Agent>;
 
-export class InvalidDataError extends TEError {
-  constructor(message: string) {
-    super(message);
-
-    Object.setPrototypeOf(this, InvalidDataError.prototype);
-  }
-}
-
-// AGENTS
+/**
+ *  Error definitions
+ */
 export class AgentError extends TEError {
   constructor(message: string) {
     super(message);

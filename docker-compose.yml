@@ -7,10 +7,8 @@ services:
     build:
       context: ./data
       dockerfile: docker/Dockerfile
-    logging:
-      driver: "json-file"
-      options:
-        max-size: 10m
+    environment:
+      - PYTHONENV=production
     volumes:
       - type: bind
         source: ${HDF5_DATA_DIR}
@@ -19,36 +17,34 @@ services:
       - influxnet
     depends_on:
       - influxdb
+    logging:
+      driver: "json-file"
+      options:
+        max-size: 10m
 
   tensorexpert-agents:
     image: dalofeco/tensorexpert-agents
     container_name: tensorexpert-agents
-    command: production
+    command: start
     build:
       context: ./agents
       dockerfile: docker/Dockerfile
       args:
         mode: production
-    logging:
-      driver: "json-file"
-      options:
-        max-size: 10m
+    environment:
+      - TWITTER_BEARER_TOKEN=${TWITTER_BEARER_TOKEN}
     networks:
       - influxnet
     depends_on:
       - influxdb
-
-  influxdb:
-    image: influxdb
-    container_name: tensorexpert-influxdb
-    ulimits:
-      memlock:
-        soft: -1
-        hard: -1
     logging:
       driver: "json-file"
       options:
         max-size: 10m
+
+  influxdb:
+    image: influxdb
+    container_name: tensorexpert-influxdb
     networks:
       - influxnet
     ports:
@@ -57,6 +53,14 @@ services:
       - type: bind
         source: ${INFLUX_DATA_DIR}
         target: /var/lib/influxdb
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    logging:
+      driver: "json-file"
+      options:
+        max-size: 10m
 
   grafana:
     image: grafana/grafana
@@ -73,8 +77,6 @@ services:
       - influxdb
 
 volumes:
-  influxdata:
-    driver: local
   grafanadata:
     driver: local
 

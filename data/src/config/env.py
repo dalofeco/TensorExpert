@@ -1,10 +1,11 @@
 import os
 
 # Get environment from env variable
-environment: str = os.environ.get("PYTHON_ENV")
+environment: str = os.environ.get("PYTHONENV")
 
 
 class env_config:
+    environment: str = environment
     production: bool = environment == "production"
     development: bool = environment == "development"
     testing: bool = environment == "testing"
@@ -12,5 +13,6 @@ class env_config:
 
 
 class path_config:
-    logs: str = os.path.join(os.getcwd(), "../logs")
-    h5py_data: str = os.path.join(os.getcwd(), "../hdf5")
+    logs: str = os.environ.get("TE_LOGS")
+    data: str = os.environ.get("TE_DATA")
+    hdf5_data: str = os.path.join(os.environ.get("TE_DATA"), "hdf5")

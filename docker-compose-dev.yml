@@ -1,0 +1,91 @@
+version: "3.7"
+services:
+  tensorexpert-data:
+    image: dalofeco/tensorexpert-data:dev
+    container_name: tensorexpert-data-dev
+    command: version
+    build:
+      context: ./data
+      dockerfile: docker/Dockerfile
+    environment:
+      - PYTHONENV=development
+    volumes:
+      - type: bind
+        source: ./data/src
+        target: /usr/local/tensorexpert/data/src
+      - hdf5devdata:/usr/local/tensorexpert-data/hdf5
+    networks:
+      - influxnet
+    depends_on:
+      - influxdb
+    logging:
+      driver: "json-file"
+      options:
+        max-size: 10m
+
+  tensorexpert-agents:
+    image: dalofeco/tensorexpert-agents:dev
+    container_name: tensorexpert-agents-dev
+    # command: development
+    build:
+      context: ./agents
+      dockerfile: docker/Dockerfile
+      args:
+        mode: development
+    environment:
+      - TWITTER_BEARER_TOKEN=${TWITTER_BEARER_TOKEN}
+    volumes:
+      - type: bind
+        source: ./agents/src
+        target: /usr/local/tensorexpert/agents/src
+    networks:
+      - influxnet
+    depends_on:
+      - influxdb
+    logging:
+      driver: "json-file"
+      options:
+        max-size: 10m
+
+  influxdb:
+    image: influxdb
+    container_name: tensorexpert-influxdb-dev
+    networks:
+      - influxnet
+    ports:
+      - 8086:8086
+    volumes:
+      - influxdevdata:/var/lib/influxdb
+    ulimits:
+      memlock:
+        soft: -1
+        hard: -1
+    logging:
+      driver: "json-file"
+      options:
+        max-size: 10m
+
+  grafana:
+    image: grafana/grafana
+    container_name: tensorexpert-grafana-dev
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: "changeme"
+    networks:
+      - influxnet
+    ports:
+      - 3000:3000
+    volumes:
+      - grafanadevdata:/var/lib/grafana
+    depends_on:
+      - influxdb
+
+volumes:
+  hdf5devdata:
+    driver: local
+  influxdevdata:
+    driver: local
+  grafanadevdata:
+    driver: local
+
+networks:
+  influxnet:

@@ -1,0 +1,128 @@
+import Stream from 'stream';
+import { TwitterAPI } from '../config/api';
+import TwitterAxios from './axios';
+import { WinstonModuleLog } from '../config/winston';
+import { Tweet, TwitterApiError, TwitterRateLimitingError } from '.';
+import { Agent, AgentError } from '../agent';
+import { parseRawTweet, tweetFields } from './tweet';
+
+// Define module logger
+const logger = WinstonModuleLog('twitter.monitor');
+
+export type OnTweetHandler = (tweet: Tweet) => Promise<void>;
+export type TwitterMonitorAgent = Agent;
+
+interface MonitorTwitterHandlers {
+  onOpen?: () => void;
+  onClose?: () => void;
+  onTweet: (tweet: Tweet) => void;
+  onError?: (err: Error) => void;
+}
+
+const monitorAgent = (handlers: MonitorTwitterHandlers): Promise<() => Promise<void>> => {
+  // Define handlers for stream
+  const onError = (err: Error) => {
+    logger.debug('Got error from Twitter API', { error: err });
+  };
+
+  const onData = (chunk: any): void => {
+    // Handle undefined data
+    if (!chunk) {
+      logger.warning('Got no data in data handler function!');
+      return;
+    }
+
+    const rawData = chunk.toString();
+
+    let jsonData: any;
+    try {
+      jsonData = JSON.parse(rawData);
+    } catch (err) {
+      logger.warning('Failed to parse JSON data');
+    }
+
+    // Only if data was parsed
+    if (jsonData) {
+      // Check errors supplied via stream
+      if (jsonData.errors) {
+        logger.error(`Got ${jsonData.errors.length} errors from twitter stream`);
+        jsonData.errors.map((err: object) => logger.error(JSON.stringify(err, null, 2)));
+        return;
+      }
+
+      // Parse tweet and invoke handler
+      const tweet = parseRawTweet(jsonData);
+      if (tweet) handlers.onTweet(tweet);
+    }
+  };
+
+  const onClose = (err?: Error | null) => {
+    if (err) logger.error('Closed twitter monitoring connection with error', { error: err });
+    logger.info('Disconnected from Twitter API');
+    if (handlers.onClose) handlers.onClose();
+  };
+
+  // Verify filter rules and request monitor subscription
+  return TwitterAxios.get(TwitterAPI.endpoints.stream, {
+    params: { ...tweetFields },
+    responseType: 'stream',
+    timeout: 31000,
+  })
+    .then((res) => {
+      if (res.status !== 200) throw new TwitterApiError('Invalid response code when initiating stream!');
+
+      logger.info(`Initiated connection with Twitter API (${res.status})`);
+      const stream = res.data as Stream.Readable;
+      let heartbeatsSinceData = 0;
+      const heartbeatsTimeout = 9; // 3 mins
+
+      const onRawData = (raw: any) => {
+        const rawData = raw.toString();
+        // Handle heartbeat
+        if (rawData.length === 2 && rawData[0] === '\r' && rawData[1] === '\n') {
+          logger.debug('Got heartbeat');
+          heartbeatsSinceData += 1;
+          if (heartbeatsSinceData > heartbeatsTimeout) {
+            logger.warning(`Disconnecting after ${heartbeatsTimeout} heartbeats with no data`);
+            stream.destroy();
+          }
+        } else {
+          heartbeatsSinceData = 0;
+          onData(raw);
+        }
+      };
+
+      // Define stream handlers
+      stream.on('data', onRawData);
+      stream.on('error', onError);
+      stream.on('close', onClose);
+
+      const stop = () =>
+        new Promise<void>((resolve) => {
+          stream.on('error', (err?: Error) => logger.warning('Stream error on closing', { error: err }));
+          stream.on('close', (err?: Error) => {
+            onClose(err);
+            resolve();
+          });
+          stream.destroy(new Error('Client closed connection'));
+        });
+
+      return stop;
+    })
+    .catch((err) => {
+      if (err.response) {
+        if (err.response.status === 400) {
+          logger.error('Not authenticated to API!');
+          throw new TwitterApiError('Not authenticated to API!');
+        }
+        if (err.response.status === 429) {
+          logger.warning('Twitter API is imposing rate limiting.');
+          throw new TwitterRateLimitingError('Twitter API is imposing rate limiting.');
+        }
+      }
+      logger.error('An unknown error occurred with the twitter stream.', { error: err });
+      throw new AgentError('An unknown error occurred with the twitter stream.');
+    });
+};
+
+export default monitorAgent;

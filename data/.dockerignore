@@ -1,4 +1,5 @@
+.vscode
 env
+.dockerignore
+.env
 .pre-commit-config.yaml
-docker-compose.yml
-tox.ini

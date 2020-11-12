@@ -47,7 +47,7 @@ def generate_hdf5_filename(name: str, exchange: str, currency_pair: str) -> str:
 
 
 def resolve_hdf5_filename(filename: str) -> str:
-    return path.join(path_config.h5py_data, filename)
+    return path.join(path_config.hdf5_data, filename)
 
 
 # Create a dataset from given data generator
@@ -112,7 +112,7 @@ async def create_dataset_from_influxdb(
     # Define new crypto helper to fetch data
     helper = CryptoInfluxDBHelper(exchange)
     data_generator = None
-    
+
     # Get within in time range if provided
     if from_timestamp is not None and to_timestamp is not None:
         data_generator = helper.get_all_in_range(

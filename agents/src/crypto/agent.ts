@@ -1,10 +1,19 @@
 import WebSocket from 'ws';
+import { Agent, AgentHandlers } from '../agent';
 import { WinstonModuleLog } from '../config/winston';
-import { PriceTickEntry } from '../model/crypto';
+import { PriceTickEntry } from '.';
 
 const logger = WinstonModuleLog('websocket-agent');
 
 const infoInterval = 60000;
+
+export interface CryptoAgent extends Agent {
+  socket?: WebSocket;
+  disconnect: () => Promise<void>;
+}
+
+export type OnPriceTickEntry = (entry: PriceTickEntry, currencyPair: string) => Promise<void>;
+export type CryptoAgentHandlers = AgentHandlers<PriceTickEntry, string>;
 
 export const websocketAgent = (
   name: string,
@@ -12,7 +21,7 @@ export const websocketAgent = (
   onMessage: (msg: any) => Promise<void>,
   onOpen?: (ws: WebSocket) => void,
   onClose?: (code: number, reason: string, ws: WebSocket) => void,
-): (() => Promise<void>) => {
+): CryptoAgent => {
   /**
    * Starts the agent websocket connection
    * @returns {() => void} function to stop the agent
@@ -20,7 +29,6 @@ export const websocketAgent = (
 
   logger.info(`${name} agent starting...`);
 
-  // Create connection and subscribe
   const websocket = new WebSocket(uri);
 
   let processedEntries = 0;
@@ -33,8 +41,11 @@ export const websocketAgent = (
 
   // Define open handler
   const onOpenHandler = () => {
+    // Run on open handler if defined
     if (onOpen) onOpen(websocket);
     else logger.info(`Connection with ${name} opened`);
+
+    // Define status interval for logging
     statusInterval = setInterval(onInterval, infoInterval);
   };
 
@@ -48,9 +59,12 @@ export const websocketAgent = (
 
   // Define close handler
   const onCloseHandler = (code: number, reason: string) => {
+    if (statusInterval) {
+      clearInterval(statusInterval);
+      statusInterval = undefined;
+    }
     if (onClose) onClose(code, reason, websocket);
-    else logger.info(`Connection with ${name} closed: Code ${code} - ${reason}`);
-    if (statusInterval) clearInterval(statusInterval);
+    else logger.info(`Connection with ${name} closed (code ${code} - ${reason || 'no reason'})`);
   };
 
   // Define error handler
@@ -69,20 +83,20 @@ export const websocketAgent = (
   // Return function to stop agent
   const stop_agent = () =>
     new Promise<void>((resolve) => {
-      websocket.on('close', () => {
-        logger.info(`Agent connection ${name} closed`);
+      if (websocket) {
+        websocket.on('close', () => {
+          logger.info(`Agent connection ${name} closed`);
+          resolve();
+        });
+        websocket.close();
+      } else {
+        logger.info('No connection to close!');
         resolve();
-      });
-      websocket.close();
+      }
     });
 
-  return stop_agent;
+  return {
+    socket: websocket,
+    disconnect: stop_agent,
+  };
 };
-
-export interface CryptoAgent {
-  disconnect: () => Promise<void>;
-}
-
-export type OnPriceTickEntry = (entry: PriceTickEntry, currencyPair: string) => Promise<void>;
-
-export const genericAgent = () => ({});

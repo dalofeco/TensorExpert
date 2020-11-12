@@ -15,14 +15,17 @@
     "build": "tsc -p .",
     "prebuild": "node tools/pre-build.js",
     "postbuild": "node tools/post-build.js",
-    "dev": "NODE_ENV=development ts-node src/index.ts -e ts",
-    "watch": "NODE_ENV=development nodemon 'src/index.ts' --exec 'ts-node' src/index.ts -e ts",
+    "dev": "NODE_ENV=development ts-node src/index.ts",
+    "watch": "NODE_ENV=development nodemon 'src/index.ts' --exec 'ts-node' src/index.ts",
+    "test:dev": "NODE_ENV=development node tools/test.js dev",
     "test": "NODE_ENV=test node tools/test.js",
     "lint": "eslint --ext .js,.ts src/",
     "fix": "eslint --ext .js,.ts --fix src/"
   },
   "devDependencies": {
+    "@types/flat": "^5.0.1",
     "@types/jest": "^26.0.15",
+    "@types/request": "^2.48.5",
     "@types/uuid": "^8.3.0",
     "@types/ws": "^7.2.9",
     "@typescript-eslint/eslint-plugin": "^4.4.1",
@@ -47,6 +50,7 @@
   },
   "dependencies": {
     "axios": "^0.21.0",
+    "flat": "^5.0.2",
     "influx": "^5.6.3",
     "rimraf": "^3.0.2",
     "uuid": "^8.3.1",

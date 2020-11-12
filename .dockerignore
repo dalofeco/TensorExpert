@@ -2,11 +2,11 @@
 .vscode
 docs
 documentation
-env
-legacy
+hdf5
+.dockerignore
+.env
 .gitignore
-.pre-commit-config.yml
+docker-compose-dev.yml
 docker-compose.yml
 README.md
-test_tornado.py
-tox.ini
+tensorexpert
