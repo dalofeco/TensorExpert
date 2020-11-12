@@ -39,6 +39,7 @@ services:
       - type: bind
         source: ./agents/src
         target: /usr/local/tensorexpert/agents/src
+      - ndjsondevdata:${NDJSON_DATA_DIR}
     networks:
       - influxnet
     logging:
@@ -80,6 +81,8 @@ services:
 
 volumes:
   hdf5devdata:
+    driver: local
+  ndjsondevdata:
     driver: local
   influxdevdata:
     driver: local

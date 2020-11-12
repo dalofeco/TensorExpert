@@ -31,8 +31,8 @@ FROM node:12-alpine
 # Declare store paths for app reference
 ENV TE_PATH=/usr/local/tensorexpert/agents
 ENV TE_LOGS=/var/log/tensorexpert/agents
-ENV TE_DATA=/usr/lib/tensorexpert/
-ENV TE_NDJSON_DATA=/usr/lib/tensorexpert/ndjson
+ENV TE_DATA=/var/lib/tensorexpert/
+ENV TE_NDJSON_DATA=/var/lib/tensorexpert/ndjson
 
 # Build args uid
 ARG uid=1020

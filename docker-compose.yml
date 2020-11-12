@@ -12,7 +12,10 @@ services:
     volumes:
       - type: bind
         source: ${HDF5_DATA_DIR}
-        target: /usr/local/tensorexpert-data/hdf5
+        target: /var/lib/tensorexpert/hdf5
+      - type: bind
+        source: ${NDJSON_DATA_DIR}
+        target: /var/lib/tensorexpert/ndjson
     networks:
       - influxnet
     depends_on:
@@ -33,10 +36,12 @@ services:
         mode: production
     environment:
       - TWITTER_BEARER_TOKEN=${TWITTER_BEARER_TOKEN}
+    volumes:
+      - type: bind
+        source: ${NDJSON_DATA_DIR}
+        target: /var/lib/tensorexpert/ndjson
     networks:
       - influxnet
-    depends_on:
-      - influxdb
     logging:
       driver: "json-file"
       options:

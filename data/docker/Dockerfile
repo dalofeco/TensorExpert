@@ -4,12 +4,17 @@ RUN python -m pip install --upgrade pip
 
 ENV TE_PATH=/usr/local/tensorexpert/data
 ENV TE_LOGS=/var/log/tensorexpert/data
-ENV TE_DATA=/var/lib/tensorexpert/data
+ENV TE_DATA=/var/lib/tensorexpert
+ENV TE_NDJSON_DATA=/var/lib/tensorexpert/ndjson
+ENV TE_HDF5_DATA=/var/lib/tensorexpert/hdf5
+
 WORKDIR $TE_PATH
 
 RUN mkdir -p $TE_PATH && \
     mkdir -p ${TE_LOGS} && \
-    mkdir -p ${TE_DATA}
+    mkdir -p ${TE_DATA} && \
+    mkdir -p ${TE_NDJSON_DATA} && \
+    mkdir -p ${TE_HDF5_DATA}
 
 COPY requirements.txt requirements.txt
 RUN pip install -r requirements.txt
