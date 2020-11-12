@@ -16,6 +16,9 @@ services:
       - type: bind
         source: ${NDJSON_DATA_DIR}
         target: /var/lib/tensorexpert/ndjson
+      - type: bind
+        source: ${DATA_LOG_DIR}
+        target: /var/log/tensorexpert/data
     networks:
       - influxnet
     depends_on:
@@ -40,6 +43,9 @@ services:
       - type: bind
         source: ${NDJSON_DATA_DIR}
         target: /var/lib/tensorexpert/ndjson
+      - type: bind
+        source: ${AGENTS_LOG_DIR}
+        target: /var/log/tensorexpert/agents
     networks:
       - influxnet
     logging:
