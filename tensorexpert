@@ -47,7 +47,12 @@ if [ "$module" = "agents" ]; then
         docker-compose -p $prefix -f $compose run --service-ports --use-aliases --name tensorexpert-agents -d tensorexpert-agents
     
     else  # normal linked start session
-        docker-compose -p $prefix -f $compose run --service-ports --use-aliases --rm --name tensorexpert-agents-dev tensorexpert-agents dev $action $args
+        if [ "$MODE" = "dev" ]; then
+            command="dev"
+        else
+            command="start"
+        fi
+        docker-compose -p $prefix -f $compose run --service-ports --use-aliases --rm --name tensorexpert-agents-dev tensorexpert-agents $command $action $args
     fi
 
 ### Data Module
