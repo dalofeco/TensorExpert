@@ -9,7 +9,7 @@ import { AgentMessageError } from '../agent';
 import { BinancePriceTickEntry, PriceTickEntry } from '.';
 
 import { CryptoAgent, CryptoAgentHandlers, OnPriceTickEntry, websocketAgent } from './agent';
-import { connectCryptoInflux } from '../data/influxdb';
+import { cryptoNdjson } from '../data/ndjson';
 
 const logger = WinstonModuleLog('binance-agent');
 
@@ -20,7 +20,7 @@ const validate_message = (msg: Partial<BinanceMessage>): boolean => {
   );
 };
 
-const onMessageFactory = (onEntry: OnPriceTickEntry) => (msg: Partial<BinanceMessage>): Promise<void> => {
+const onMessageFactory = (onEntry: OnPriceTickEntry) => (msg: Partial<BinanceMessage>): void => {
   // Proper ticker message
   if (!validate_message(msg)) {
     logger.warning(`Got invalid message: ${JSON.stringify(msg, null, 2)}`);
@@ -81,14 +81,16 @@ const onMessageFactory = (onEntry: OnPriceTickEntry) => (msg: Partial<BinanceMes
   };
 
   // Add price entry
-  return onEntry(tickerEntry, currencyPair).catch((err) => {
-    logger.crit('Influx database error when adding entry', err);
-  });
+  try {
+    onEntry(tickerEntry, currencyPair);
+  } catch (err) {
+    logger.crit('An error when adding entry', err);
+  }
 };
 
-export const binanceAgent = async (handlers: CryptoAgentHandlers): Promise<BinanceAgent> => {
+export const binanceAgent = (handlers: CryptoAgentHandlers): Promise<BinanceAgent> => {
   // Connect to influx database
-  const { addEntry } = await connectCryptoInflux(binanceDatabase);
+  // const { addEntry } = await connectCryptoInflux(binanceDatabase);
 
   // Get supported product ids from api
   return axios
@@ -111,8 +113,9 @@ export const binanceAgent = async (handlers: CryptoAgentHandlers): Promise<Binan
       // Define subscription uri from currency pairs
       const subscriptionURI = `${BinanceAPI.ws_uri}/stream?streams=${productIDsString}`;
 
-      const onMessageEntry = (tickEntry: PriceTickEntry, currencyPair: string): Promise<void> => {
+      const onMessageEntry = (tickEntry: PriceTickEntry, currencyPair: string): void => {
         if (handlers.onEntry) handlers.onEntry(tickEntry, currencyPair);
+        const { addEntry } = cryptoNdjson(binanceDatabase);
         return addEntry(tickEntry, currencyPair);
       };
 

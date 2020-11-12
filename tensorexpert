@@ -40,20 +40,14 @@ if [ "$module" = "agents" ]; then
         docker-compose -p $prefix -f $compose down 
         
     elif [ "$action" = "stop" ]; then
-        docker stop tensorexpert-data-agents
         docker stop tensorexpert-agents
-        docker rm tensorexpert-data-agents
         docker rm tensorexpert-agents
 
     elif [ "$2" = "background" ]; then
         docker-compose -p $prefix -f $compose run --service-ports --use-aliases --name tensorexpert-agents -d tensorexpert-agents
-        docker-compose -p $prefix -f $compose run --service-ports --use-aliases --name tensorexpert-data-agents -d tensorexpert-data dataset agent monitor
     
     else  # normal linked start session
-        docker-compose -p $prefix -f $compose run --service-ports --use-aliases --name tensorexpert-data-agents-dev -d tensorexpert-data dataset agent monitor
         docker-compose -p $prefix -f $compose run --service-ports --use-aliases --rm --name tensorexpert-agents-dev tensorexpert-agents dev $action $args
-        docker stop tensorexpert-data-agents-dev
-        docker rm tensorexpert-data-agents-dev
     fi
 
 ### Data Module

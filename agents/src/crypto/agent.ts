@@ -12,13 +12,13 @@ export interface CryptoAgent extends Agent {
   disconnect: () => Promise<void>;
 }
 
-export type OnPriceTickEntry = (entry: PriceTickEntry, currencyPair: string) => Promise<void>;
+export type OnPriceTickEntry = (entry: PriceTickEntry, currencyPair: string) => void;
 export type CryptoAgentHandlers = AgentHandlers<PriceTickEntry, string>;
 
 export const websocketAgent = (
   name: string,
   uri: string,
-  onMessage: (msg: any) => Promise<void>,
+  onMessage: (...args: any) => void,
   onOpen?: (ws: WebSocket) => void,
   onClose?: (code: number, reason: string, ws: WebSocket) => void,
 ): CryptoAgent => {
@@ -52,9 +52,8 @@ export const websocketAgent = (
   // Define message handler
   const onMessageHandler = (data: String | Buffer | ArrayBuffer | Buffer[]) => {
     const msg = JSON.parse(data.toString());
-    onMessage(msg).then(() => {
-      processedEntries += 1;
-    });
+    onMessage(msg);
+    processedEntries += 1;
   };
 
   // Define close handler

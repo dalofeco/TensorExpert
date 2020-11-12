@@ -13,7 +13,8 @@ services:
       - type: bind
         source: ./data/src
         target: /usr/local/tensorexpert/data/src
-      - hdf5devdata:/usr/local/tensorexpert-data/hdf5
+      - hdf5devdata:/usr/local/tensorexpert/data/hdf5
+      - ndjsondevdata:/usr/local/tensorexpert/data
     networks:
       - influxnet
     depends_on:
@@ -40,8 +41,6 @@ services:
         target: /usr/local/tensorexpert/agents/src
     networks:
       - influxnet
-    depends_on:
-      - influxdb
     logging:
       driver: "json-file"
       options:

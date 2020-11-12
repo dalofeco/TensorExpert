@@ -9,7 +9,7 @@ import { CurrencyPairs } from './crypto';
 import { CoinbasePriceTickEntry, PriceTickEntry } from '.';
 
 import { CryptoAgent, CryptoAgentHandlers, OnPriceTickEntry, websocketAgent } from './agent';
-import { connectCryptoInflux } from '../data/influxdb';
+import { cryptoNdjson } from '../data/ndjson';
 import { AgentMessageError } from '../agent';
 
 const logger = WinstonModuleLog('coinbase-agent');
@@ -23,15 +23,13 @@ const validate_message = (msg: any): boolean => {
 };
 
 const onMessageFactory = (onEntry: OnPriceTickEntry) => (msg: any) => {
+  // Subscription/unsubscription message
+  if (msg && msg.type === 'subscriptions') return logger.debug('Subscription acknowledged by Coinbase API');
+
+  // Non-ticker message
+  if (msg && msg.type !== 'ticker') return logger.debug(`Ignoring non-ticker message: ${JSON.stringify(msg, null, 2)}`);
+
   // Proper ticker message
-  if (msg && msg.type === 'subscriptions') {
-    logger.info('Subscription acknowledged by Coinbase API');
-    return Promise.resolve();
-  }
-  if (msg && msg.type !== 'ticker') {
-    logger.info(`Ignoring non-ticker message: ${JSON.stringify(msg, null, 2)}`);
-    return Promise.resolve();
-  }
   if (!validate_message(msg)) {
     logger.warning(`Got invalid message: ${JSON.stringify(msg, null, 2)}`);
     throw new AgentMessageError('Got invalid message from Coinbase websocket', msg);
@@ -53,9 +51,12 @@ const onMessageFactory = (onEntry: OnPriceTickEntry) => (msg: any) => {
   };
 
   // Add price entry
-  return onEntry(tickerEntry, currencyPair).catch((err) => {
-    logger.crit('Influx database error when adding entry', err);
-  });
+  try {
+    onEntry(tickerEntry, currencyPair);
+  } catch (err) {
+    logger.crit('Error when adding entry', { error: err });
+  }
+  return undefined;
 };
 
 const onOpenFactory = (productIDs: string[]) => (websocket: WebSocket): void => {
@@ -69,9 +70,9 @@ const onOpenFactory = (productIDs: string[]) => (websocket: WebSocket): void => 
   logger.info('Sent subscription message');
 };
 
-export const coinbaseAgent = async (handlers: CryptoAgentHandlers): Promise<CoinbaseAgent> => {
+export const coinbaseAgent = (handlers: CryptoAgentHandlers): Promise<CoinbaseAgent> => {
   // Connect to influx database
-  const { addEntry } = await connectCryptoInflux(coinbaseDatabase);
+  const { addEntry } = cryptoNdjson(coinbaseDatabase);
 
   // Get supported product ids from api
   return axios
@@ -82,7 +83,7 @@ export const coinbaseAgent = async (handlers: CryptoAgentHandlers): Promise<Coin
     .then((currencyPairs: string[]) => {
       if (currencyPairs.length === 0) throw new Error('No currency pairs provided for coinbase agent!');
 
-      const onMessageEntry = (tickEntry: PriceTickEntry, currencyPair: string): Promise<void> => {
+      const onMessageEntry = (tickEntry: PriceTickEntry, currencyPair: string): void => {
         if (handlers.onEntry) handlers.onEntry(tickEntry, currencyPair);
         return addEntry(tickEntry, currencyPair);
       };

@@ -10,6 +10,8 @@ export const testing = process.env.NODE_ENV === 'test';
 
 export const version = '0.0.1';
 
-export const PathConfig = {
+export const path_config = {
   logs: process.env.TE_LOGS || '',
+  data: process.env.TE_DATA || '',
+  ndjson_data: process.env.TE_NDJSON_DATA || '',
 };

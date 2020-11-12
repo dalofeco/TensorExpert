@@ -72,7 +72,7 @@ export const connectTwitterInflux = (db: string): Promise<TwitterInfluxDBHelper>
       // Define list of points to add
       const points: IPoint[] = [
         {
-          measurement: 'tweet',
+          measurement: 'tweets',
           tags: {},
           fields: cleanedEntry,
         },

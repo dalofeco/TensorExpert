@@ -80,8 +80,8 @@ const monitorAgent = (handlers: MonitorTwitterHandlers): Promise<() => Promise<v
         const rawData = raw.toString();
         // Handle heartbeat
         if (rawData.length === 2 && rawData[0] === '\r' && rawData[1] === '\n') {
-          logger.debug('Got heartbeat');
           heartbeatsSinceData += 1;
+          logger.debug(`Got heartbeat ${heartbeatsSinceData}`);
           if (heartbeatsSinceData > heartbeatsTimeout) {
             logger.warning(`Disconnecting after ${heartbeatsTimeout} heartbeats with no data`);
             stream.destroy();

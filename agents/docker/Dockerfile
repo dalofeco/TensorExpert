@@ -31,6 +31,8 @@ FROM node:12-alpine
 # Declare store paths for app reference
 ENV TE_PATH=/usr/local/tensorexpert/agents
 ENV TE_LOGS=/var/log/tensorexpert/agents
+ENV TE_DATA=/usr/lib/tensorexpert/
+ENV TE_NDJSON_DATA=/usr/lib/tensorexpert/ndjson
 
 # Build args uid
 ARG uid=1020
@@ -40,7 +42,9 @@ ARG gid=1020
 RUN addgroup -g ${uid} tensorexpert && \
     adduser -u ${gid} -G tensorexpert --home /usr/local/tensorexpert-agents --shell /usr/sbin/nologin -D tensorexpert && \
     mkdir -p $TE_PATH && chown -R $uid:$gid $TE_PATH && \
-    mkdir -p $TE_LOGS && chown $uid:$gid $TE_LOGS
+    mkdir -p $TE_LOGS && chown $uid:$gid $TE_LOGS && \
+    mkdir -p $TE_DATA && chown $uid:$gid $TE_DATA && \
+    mkdir -p $TE_NDJSON_DATA && chown $uid:$gid $TE_NDJSON_DATA
 
 # Define workdir
 WORKDIR $TE_PATH

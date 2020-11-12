@@ -1,34 +1,31 @@
 import { Agent, AgentGenerator, AgentHandlers } from '../agent';
 import { WinstonModuleLog } from '../config/winston';
 import { Tweet } from '.';
-import { connectTwitterInflux } from '../data/influxdb';
-import { twitterDatabase } from '../config/influx';
 import monitorTwitter from './monitor';
+import { twitterNdjson } from '../data/ndjson';
 
 // Define module logger
 const logger = WinstonModuleLog('twitter.agent');
 
-type TwitterAgent = Agent;
-type TwitterAgentHandlers = AgentHandlers<Tweet>;
+export type TwitterAgent = Agent;
+export type TwitterAgentHandlers = AgentHandlers<Tweet>;
 
 const twitterAgent: AgentGenerator<TwitterAgentHandlers> = async (
   handlers: TwitterAgentHandlers,
 ): Promise<TwitterAgent> => {
-  const twitterInflux = await connectTwitterInflux(twitterDatabase);
+  const twitterNdjsonHelper = twitterNdjson();
   let processedTweets = 0;
 
   const interval = 5000;
-  const progressInterval = setTimeout(() => {
+  const progressInterval = setInterval(() => {
     logger.info(`Processed ${processedTweets} tweets in the last ${interval / 1000} seconds`);
   }, interval);
 
-  const onTweet = (tweet: Tweet): Promise<void> => {
+  const onTweet = (tweet: Tweet): void => {
     if (tweet.user_followers > 100 && tweet.user_following > 100) {
-      return twitterInflux.addEntry(tweet).then(() => {
-        processedTweets += 1;
-      });
+      twitterNdjsonHelper.addEntry(tweet);
+      processedTweets += 1;
     }
-    return Promise.resolve();
   };
 
   const disconnectTwitter = await monitorTwitter({
