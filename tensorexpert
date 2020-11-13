@@ -48,7 +48,6 @@ if [ "$module" = "agents" ]; then
     
     elif [ "$MODE" = "dev" ]; then
         docker-compose -p $prefix -f $compose run --service-ports --use-aliases --rm --name tensorexpert-agents-dev tensorexpert-agents dev $action $args
-    fi
 
     else  # normal linked start session
         docker-compose -p $prefix -f $compose run --service-ports --use-aliases --rm --name tensorexpert-agents tensorexpert-agents start $action $args
