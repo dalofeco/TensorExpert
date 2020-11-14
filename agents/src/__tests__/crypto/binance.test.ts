@@ -1,22 +1,18 @@
-import binanceAgent from '../../crypto/binance';
-import { BinancePriceTickEntry, PriceTickEntry } from '../../crypto';
+import { subscribeTicker, BinancePriceTickEntry } from '../../crypto/binance';
 
-jest.mock('../../data/influxdb');
-jest.mock('../../data/ndjson');
 describe('binance agent', () => {
-  test('connects and recieves data from binance websocket server', () => {
+  test('ticker websocket subscription', () => {
     return new Promise((resolve) => {
       let entries = 0;
       let exit = false;
 
       let ghettoExit = () => Promise.resolve();
-      const onEntry = (tickRaw: PriceTickEntry) => {
+      const onTickerEntry = (tick: BinancePriceTickEntry) => {
         if (!exit && entries > 5) {
           exit = true;
           return ghettoExit();
         }
 
-        const tick = tickRaw as BinancePriceTickEntry;
         entries += 1;
         expect(tick.time).toBeDefined();
         expect(tick.amount).toBeDefined();
@@ -41,7 +37,7 @@ describe('binance agent', () => {
       };
 
       // Define binance agent
-      binanceAgent({ onEntry }).then((agent) => {
+      subscribeTicker({ onTickerEntry }).then((agent) => {
         expect(typeof agent.disconnect).toMatch('function');
         ghettoExit = () => {
           expect(entries).toBeGreaterThan(5);

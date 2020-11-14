@@ -6,6 +6,8 @@ import { path_config } from '../config/env';
 import { WinstonModuleLog } from '../config/winston';
 import { PriceTickEntry } from '../crypto';
 import { Tweet } from '../twitter';
+import { OrderBook } from '../schema';
+import { CoinbaseBookMessage } from '../crypto/coinbase/book';
 
 const logger = WinstonModuleLog('data.ndjson');
 
@@ -21,7 +23,7 @@ const fileWriteStream = (filename: string): fs.WriteStream => {
   const filepath = path.join(path_config.ndjson_data, filename);
   const stream = fs.createWriteStream(filepath, { flags: 'a' });
   stream.on('open', () => {
-    logger.info(`${filename} opened`);
+    logger.info(`Opened ${filename} stream`);
   });
   stream.on('error', (err) => {
     logger.error('An error occurred with ndjson write stream', { error: err });
@@ -36,12 +38,20 @@ const fileWriteStream = (filename: string): fs.WriteStream => {
  * Remove managed stream from module tracked
  * @param {string} name
  */
-const removeManagedStream = (name: string): void => {
+const closeStream = (name: string): void => {
   if (name && managedStreams[name]) {
     if (managedStreams[name].interval) clearInterval(managedStreams[name].interval);
+    managedStreams[name].stream?.end();
     delete managedStreams[name];
     logger.debug(`Closed ${name} stream`);
   } else logger.debug(`Stream ${name} not found to delete`);
+};
+
+/**
+ * Close all active ndjson streams
+ */
+export const closeAllStreams = (): void => {
+  Object.keys(managedStreams).forEach(closeStream);
 };
 
 /**
@@ -61,7 +71,7 @@ const getStream = (filename: string): ManagedNdjsonStream => {
     if (!managedStreams[filename] && interval) return clearInterval(interval);
 
     // If no heartbeats, remove stream
-    if (managedStreams[filename].heartbeat === 0) return removeManagedStream(filename);
+    if (managedStreams[filename].heartbeat === 0) return closeStream(filename);
 
     return undefined;
   }, 15000);
@@ -92,7 +102,7 @@ const getStream = (filename: string): ManagedNdjsonStream => {
   stream._final = (callback: (err?: Error) => void) => {
     try {
       fileStream.close();
-      removeManagedStream(filename);
+      closeStream(filename);
       callback();
     } catch (err) {
       callback(err);
@@ -110,7 +120,7 @@ const getStream = (filename: string): ManagedNdjsonStream => {
  */
 export const cryptoNdjson = (exchange: string): CryptoNdjsonHelper => {
   return {
-    addEntry: (tick: PriceTickEntry, currencyPair: string) => {
+    addTickerEntry: (tick: PriceTickEntry, currencyPair: string) => {
       const now = new Date(tick.time);
       const datestring = `${now.getFullYear()}${now.getMonth()}${now.getDate()}`;
       const filename = `${exchange}-${currencyPair}-${datestring}.ndjson`;
@@ -119,6 +129,26 @@ export const cryptoNdjson = (exchange: string): CryptoNdjsonHelper => {
         if (err) logger.error(err);
       });
     },
+    addOrderBookSnapshot: (orderBook: OrderBook, currencyPair: string) => {
+      const now = new Date();
+      const datestring = `${now.getFullYear()}${now.getMonth()}${now.getDate()}-${now.getHours()}`;
+      const filename = `${exchange}-${currencyPair}-book-${datestring}.ndjson`;
+      const managedStream = getStream(filename);
+      managedStream.stream.write(orderBook, (err) => {
+        if (err) logger.error(err);
+        else closeStream(filename);
+      });
+    },
+    addOrderMessage: (orderMsg: CoinbaseBookMessage, currencyPair: string) => {
+      const now = new Date(orderMsg.time);
+      const datestring = `${now.getFullYear()}${now.getMonth()}${now.getDate()}`;
+      const filename = `${exchange}-${currencyPair}-book-orders-${datestring}.ndjson`;
+      const managedStream = getStream(filename);
+      managedStream.stream.write(orderMsg, (err) => {
+        if (err) logger.error(err);
+      });
+    },
+    close: closeAllStreams,
   };
 };
 
@@ -127,7 +157,7 @@ export const cryptoNdjson = (exchange: string): CryptoNdjsonHelper => {
  */
 export const twitterNdjson = (): TwitterNdjsonHelper => {
   return {
-    addEntry: (tweet: Tweet) => {
+    addTweet: (tweet: Tweet) => {
       const now = new Date(tweet.created_at);
       const datestring = `${now.getFullYear()}${now.getMonth()}${now.getDate()}`;
       const filename = `twitter-${datestring}.ndjson`;
@@ -136,19 +166,22 @@ export const twitterNdjson = (): TwitterNdjsonHelper => {
         if (err) logger.error(err);
       });
     },
+    close: closeAllStreams,
   };
 };
 
 interface NdjsonHelper {
-  addEntry: any;
+  close: () => void;
 }
 
 interface CryptoNdjsonHelper extends NdjsonHelper {
-  addEntry: (priceTick: PriceTickEntry, currencyPair: string) => void;
+  addTickerEntry: (priceTick: PriceTickEntry, currencyPair: string) => void;
+  addOrderMessage: (orderMsg: CoinbaseBookMessage, currencyPair: string) => void;
+  addOrderBookSnapshot: (orderBook: OrderBook, currencyPair: string) => void;
 }
 
 interface TwitterNdjsonHelper extends NdjsonHelper {
-  addEntry: (tweet: Tweet) => void;
+  addTweet: (tweet: Tweet) => void;
 }
 
 interface ManagedNdjsonStream {
