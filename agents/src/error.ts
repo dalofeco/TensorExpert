@@ -13,3 +13,11 @@ export class TEError extends Error {
     Object.setPrototypeOf(this, TEError.prototype);
   }
 }
+
+export class DataError extends TEError {
+  constructor(message: string) {
+    super(message);
+
+    Object.setPrototypeOf(this, DataError.prototype);
+  }
+}

@@ -4,13 +4,7 @@ export interface Agent {
   disconnect: () => Promise<void>;
 }
 
-export interface AgentHandlers<T, U = undefined> {
-  onOpen?: (...args: any) => void;
-  onEntry?: (entry: T, extra?: U) => void;
-  onClose?: (...args: any) => void;
-  onProgress?: (processed: number, total: number) => void;
-}
-export type AgentGenerator<T = AgentHandlers<any, any>> = (handlers: T) => Promise<Agent>;
+export type AgentGenerator<T = any> = (handlers: T, ...extra: any) => Promise<Agent>;
 
 /**
  *  Error definitions

@@ -1,8 +1,8 @@
 import { WinstonModuleLog } from './config/winston';
 import { Agent, AgentGenerator } from './agent';
 import binanceAgent from './crypto/binance';
-import coinbaseAgent from './crypto/coinbase';
-import twitterAgent from './twitter/agent';
+import coinbaseAgent from './crypto/coinbase/subscribe';
+import createAgent from './twitter/agent';
 import { verifyRules } from './twitter/rules';
 import wait from './__tests__/utils/wait';
 
@@ -16,7 +16,7 @@ const BINANCE_AGENT_CONFIG: AgentConfig = {
 };
 const TWITTER_AGENT_CONFIG: AgentConfig = {
   name: 'twitter',
-  generator: twitterAgent,
+  generator: createAgent,
 };
 
 const DEFAULT_AGENT_CONFIGS: AgentConfig[] = [COINBASE_AGENT_CONFIG, BINANCE_AGENT_CONFIG, TWITTER_AGENT_CONFIG];
@@ -60,6 +60,7 @@ const startAgent = async (config: AgentConfig): Promise<void> => {
           restartPolicy.maxAttempts
         }) Retrying in ${2 ** restartPolicy.attempts * 5000} seconds.`,
       );
+      logger.debug(`Connection for ${config.name} failed due to error`, { error: err });
       restartPolicy.attempts += 1;
     }
   }

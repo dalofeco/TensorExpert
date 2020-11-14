@@ -1,5 +1,5 @@
 import Stream from 'stream';
-import { TwitterAPI } from '../config/api';
+import { TwitterApiConfig } from '../config/api';
 import TwitterAxios from './axios';
 import { WinstonModuleLog } from '../config/winston';
 import { Tweet, TwitterApiError, TwitterRateLimitingError } from '.';
@@ -63,7 +63,7 @@ const monitorAgent = (handlers: MonitorTwitterHandlers): Promise<() => Promise<v
   };
 
   // Verify filter rules and request monitor subscription
-  return TwitterAxios.get(TwitterAPI.endpoints.stream, {
+  return TwitterAxios.get(TwitterApiConfig.endpoints.stream, {
     params: { ...tweetFields },
     responseType: 'stream',
     timeout: 31000,

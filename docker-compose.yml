@@ -19,6 +19,9 @@ services:
       - type: bind
         source: ${DATA_LOG_DIR}
         target: /var/log/tensorexpert/data
+      - type: bind
+        source: ${AGENTS_LOG_DIR}
+        target: /var/log/tensorexpert/agents
     networks:
       - influxnet
     depends_on:

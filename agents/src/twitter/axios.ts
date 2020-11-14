@@ -1,11 +1,11 @@
 import axios from 'axios';
-import { TwitterAPI } from '../config/api';
+import { TwitterApiConfig } from '../config/api';
 
 const TwitterAxios = axios.create({
-  baseURL: TwitterAPI.base_uri,
+  baseURL: TwitterApiConfig.baseUri,
   maxRedirects: 1,
   headers: {
-    Authorization: `Bearer ${TwitterAPI.bearer_token}`,
+    Authorization: `Bearer ${TwitterApiConfig.bearerToken}`,
   },
 });
 

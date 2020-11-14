@@ -2,7 +2,7 @@ import WebSocket from 'ws';
 import { CoinbaseApiConfig } from '../../config/api';
 import { WinstonModuleLog } from '../../config/winston';
 import { WebsocketAgent, websocketAgent, WebsocketAgentHandlers } from '../websocket';
-import { cryptoNdjson } from '../../data/ndjson';
+import { cryptoNdjson } from '../../data/ndjson/crypto';
 import { AgentError } from '../../agent';
 import { CoinbaseBookMessage, getOrderBook, parseBookMessage } from './book';
 import { CoinbasePriceTickEntry, parseTickerMessage } from './ticker';
@@ -125,8 +125,26 @@ export const createSubscription = async (
 
   // Get order book snapshot if subscribed to full
   if (channels.includes('full') && snapshotHandler) {
-    const snapshotPromises = productIds.map((pid) => getOrderBook(pid).then((book) => snapshotHandler(book, pid)));
-    await Promise.all(snapshotPromises);
+    const snapshotFetches = productIds.map((pid) => () =>
+      getOrderBook(pid)
+        .then((book) => snapshotHandler(book, pid))
+        .then(() => logger.info(`Fetched ${pid} order book`)),
+    );
+    const rateLimitWait = 1500; // wait 1 second between order book snapshot requests
+
+    let index = 0;
+    let bookSnapshotInterval: NodeJS.Timeout;
+
+    setInterval(() => {
+      if (index < snapshotFetches.length) {
+        try {
+          snapshotFetches[index]();
+        } catch (err) {
+          logger.warning('Snapshot fetch failed; not incremeting rate limit');
+        }
+        index += 1;
+      } else clearInterval(bookSnapshotInterval);
+    }, rateLimitWait);
   }
 
   // Create the websocket agent with defined handlers
@@ -152,7 +170,7 @@ export const createSubscription = async (
 };
 
 export default async () => {
-  const { addOrderBookSnapshot, addOrderMessage } = cryptoNdjson('coinbase');
+  const { addOrderBookSnapshot, addOrderMessage } = await cryptoNdjson('coinbase');
   const channels = ['full'];
   const productIds = await getCoinbaseProducts();
   const handlers: CoinbaseSubscriptionHandlers = {

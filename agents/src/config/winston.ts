@@ -83,7 +83,7 @@ if (config.production) {
 }
 
 // DEVELOPMENT
-if (config.development) {
+if (config.development && !config.testing) {
   // Error file log with rotation
   transports.push(
     new winston.transports.DailyRotateFile({
@@ -113,7 +113,7 @@ if (config.development) {
 
 // Create the logger with defined transports
 const logger = winston.createLogger({
-  defaultMeta: { service: 'tensorexpert', module: 'global' },
+  defaultMeta: { service: 'agents', module: 'global' },
   levels: winston.config.syslog.levels,
   transports,
 });

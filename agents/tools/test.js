@@ -15,11 +15,9 @@ let mode;
 const args = [];
 for (let i = 2; i < process.argv.length; i+=1) {
   const arg = process.argv[i];
-  if (arg.length > 2 && arg.substr(0, 2) === '--')
-    args.push(arg);
-  else if (!mode && MODES.includes(arg)) {
-    mode = arg;
-  } else if (!projectOverride) projectOverride = arg;
+  if (!mode && MODES.includes(arg)) mode = arg;
+  else if (arg.length > 2) args.push(arg);
+  else if (!projectOverride) projectOverride = arg;
   else console.warn(`Unrecognized argument: ${arg}`);
 }
 

@@ -1,26 +1,25 @@
-interface API {
-  base_uri: string;
-}
-
-interface CryptoAPI extends API {
-  ws_uri: string;
-}
-
-export const CoinbaseAPI: CryptoAPI = {
-  base_uri: 'https://api.pro.coinbase.com',
-  ws_uri: 'wss://ws-feed.pro.coinbase.com',
+export const CoinbaseApiConfig = {
+  baseUri: 'https://api.pro.coinbase.com',
+  wsUri: 'wss://ws-feed.pro.coinbase.com',
 };
 
-export const BinanceAPI: CryptoAPI = {
-  base_uri: 'https://api.binance.com',
-  ws_uri: 'wss://stream.binance.com:9443',
+export const BinanceApiConfig = {
+  baseUri: 'https://api.binance.com',
+  wsUri: 'wss://stream.binance.com:9443',
 };
 
-export const TwitterAPI = {
-  base_uri: 'https://api.twitter.com',
-  bearer_token: process.env.TWITTER_BEARER_TOKEN || '',
+export const TwitterApiConfig = {
+  baseUri: 'https://api.twitter.com',
+  bearerToken: process.env.TWITTER_BEARER_TOKEN || '',
   endpoints: {
     stream: '/2/tweets/search/stream',
     rules: '/2/tweets/search/stream/rules',
   },
+};
+
+export const HuobiApiConfig = {
+  baseUri: '',
+  wsUri: '',
+  accessKey: process.env.HUOBI_ACCESS_KEY || '',
+  secretKey: process.env.HUOBI_SECRET_KEY || '',
 };

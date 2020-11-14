@@ -1,5 +1,5 @@
 import { TwitterApiError } from '.';
-import { TwitterAPI } from '../config/api';
+import { TwitterApiConfig } from '../config/api';
 import { WinstonModuleLog } from '../config/winston';
 import { TESystemError } from '../error';
 import TwitterAxios from './axios';
@@ -121,7 +121,7 @@ export const addRules = (rules: TwitterFilterRule[]): Promise<void> => {
   const body = {
     add: [...rules],
   };
-  return TwitterAxios.post(TwitterAPI.endpoints.rules, body)
+  return TwitterAxios.post(TwitterApiConfig.endpoints.rules, body)
     .then((res) => {
       if (res.status !== 201)
         throw new TwitterApiError(
@@ -146,7 +146,7 @@ export const deleteRules = (ruleIDs: string[]): Promise<void> => {
     },
   };
 
-  return TwitterAxios.post(TwitterAPI.endpoints.rules, body)
+  return TwitterAxios.post(TwitterApiConfig.endpoints.rules, body)
     .then(() => logger.info(`Deleted ${ruleIDs.length} rules from Twitter stream filters`))
     .catch((err) => {
       logger.error('An error ocurred removing rules', { error: err });
@@ -158,7 +158,7 @@ export const deleteRules = (ruleIDs: string[]): Promise<void> => {
  * Get all registered filter rules from Twitter API
  */
 export const getRules = (): Promise<TwitterFilterRule[]> => {
-  return TwitterAxios.get(TwitterAPI.endpoints.rules)
+  return TwitterAxios.get(TwitterApiConfig.endpoints.rules)
     .then((res) => (res.data.data || []) as TwitterFilterRule[])
     .catch((err) => {
       logger.error('An error occurred getting rules', { error: err });

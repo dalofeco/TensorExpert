@@ -1,7 +1,7 @@
 /* eslint-disable import/first */
 
 import { PriceTickEntry } from '../../crypto';
-import * as ndjson from '../../data/ndjson';
+import cryptoNdjson from '../../data/ndjson/crypto';
 
 const fs = require('fs');
 
@@ -10,6 +10,7 @@ jest.mock('fs');
 describe('ndjson file format', () => {
   test('write 100 price ticks to ndjson file', async () => {
     fs.content = '';
+    fs.mkdir.mockImplementation((_: unknown, cb: Function) => cb());
     fs.createWriteStream.mockImplementation(() => {
       return {
         on: () => undefined,
@@ -22,7 +23,7 @@ describe('ndjson file format', () => {
 
     // eslint-disable-next-line global-require
     const samples = 100;
-    const cryptoNdjson = ndjson.cryptoNdjson('TEST');
+    const cryptoNdjsonHelper = await cryptoNdjson('TEST');
 
     // TODO: Find better samples for testing
     for (let i = 0; i < samples; i += 1) {
@@ -34,10 +35,10 @@ describe('ndjson file format', () => {
         best_bid: i + 20394,
         volume_24h: 23,
       };
-      cryptoNdjson.addTickerEntry(tick, 'BTC-USD');
+      cryptoNdjsonHelper.addTickerEntry(tick, 'BTC-USD');
     }
 
-    cryptoNdjson.close();
+    cryptoNdjsonHelper.close();
 
     expect(typeof fs.content).toMatch('string');
     expect(fs.content).toBeTruthy();

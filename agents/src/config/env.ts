@@ -5,10 +5,10 @@
  */
 
 export const production = process.env.NODE_ENV === 'production';
-export const development = process.env.NODE_ENV === 'development';
-export const testing = process.env.NODE_ENV === 'test';
+export const development = ['development', 'test-development'].includes(process.env.NODE_ENV || '');
+export const testing = ['test', 'test-development'].includes(process.env.NODE_ENV || '');
 
-export const version = '0.0.1';
+export const version = '0.0.2';
 
 export const path_config = {
   logs: process.env.TE_LOGS || '',

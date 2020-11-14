@@ -1,34 +1,33 @@
 import { Tweet } from '..';
 import { TwitterAgentHandlers } from '../agent';
 
-export default jest.fn().mockImplementation(({ onEntry, onClose, onOpen }: TwitterAgentHandlers) => {
+export default jest.fn().mockImplementation(({ onTweet, onClose, onOpen }: TwitterAgentHandlers) => {
   let count = 0;
   if (onOpen) onOpen();
   const interval = setInterval(() => {
-    if (count > 10) {
-      if (count === 10) {
-        clearInterval(interval);
-        if (onClose) onClose();
-      }
-    } else {
-      const tweet: Tweet = {
-        id: 'neioangiea',
-        text: 'dididodo',
-        created_at: new Date(Date.now() - 3248 * count).toISOString(),
-        user_verified: false,
-        rules: ['cool-rule'],
-        user_tweets: count * 2,
-        user_followers: count + 23,
-        user_following: count + 39,
-        user_listed: 0,
-        user_id: 'nfeujanfliea',
-        user_name: 'oaneraiongf',
-        username: 'turealtwitterboi',
-      };
-      if (onEntry) onEntry(tweet);
-    }
+    const tweet: Tweet = {
+      id: 'neioangiea',
+      text: 'dididodo',
+      created_at: new Date(Date.now() - 3248 * count).toISOString(),
+      user_verified: false,
+      rules: ['cool-rule'],
+      user_tweets: count * 2,
+      user_followers: count + 23,
+      user_following: count + 39,
+      user_listed: 0,
+      user_id: 'nfeujanfliea',
+      user_name: 'oaneraiongf',
+      username: 'turealtwitterboi',
+    };
+    if (onTweet) onTweet(tweet);
     count += 1;
-  }, 200);
+  }, 100);
 
-  return () => Promise.resolve();
+  const disconnect = () => {
+    clearInterval(interval);
+    if (onClose) onClose();
+    return Promise.resolve();
+  };
+
+  return disconnect;
 });

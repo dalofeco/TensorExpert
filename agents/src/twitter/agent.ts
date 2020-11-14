@@ -1,19 +1,16 @@
-import { Agent, AgentGenerator, AgentHandlers } from '../agent';
+import { Agent, AgentGenerator } from '../agent';
 import { WinstonModuleLog } from '../config/winston';
 import { Tweet } from '.';
 import monitorTwitter from './monitor';
-import { twitterNdjson } from '../data/ndjson';
+import twitterNdjson from '../data/ndjson/twitter';
 
 // Define module logger
 const logger = WinstonModuleLog('twitter.agent');
 
-export type TwitterAgent = Agent;
-export type TwitterAgentHandlers = AgentHandlers<Tweet>;
-
-const twitterAgent: AgentGenerator<TwitterAgentHandlers> = async (
+export const twitterAgent: AgentGenerator<TwitterAgentHandlers> = async (
   handlers: TwitterAgentHandlers,
+  filters: TweetFilter[] = [],
 ): Promise<TwitterAgent> => {
-  const twitterNdjsonHelper = twitterNdjson();
   let processedTweets = 0;
   let intervalProcessedTweets = 0;
 
@@ -26,10 +23,10 @@ const twitterAgent: AgentGenerator<TwitterAgentHandlers> = async (
   }, interval);
 
   const onTweet = (tweet: Tweet): void => {
-    if (tweet.user_followers > 100 && tweet.user_following > 100) {
-      twitterNdjsonHelper.addEntry(tweet);
+    if (filters.every((filter) => filter(tweet))) {
       processedTweets += 1;
       intervalProcessedTweets += 1;
+      handlers.onTweet(tweet);
     }
   };
 
@@ -50,4 +47,21 @@ const twitterAgent: AgentGenerator<TwitterAgentHandlers> = async (
   return agent;
 };
 
-export default twitterAgent;
+export default () => {
+  const twitterNdjsonHelper = twitterNdjson();
+  const userFilter: TweetFilter = (tweet: Tweet) => {
+    return tweet.user_followers > 100 && tweet.user_following > 100;
+  };
+  const handlers: TwitterAgentHandlers = {
+    onTweet: twitterNdjsonHelper.addTweet,
+  };
+  return twitterAgent(handlers, [userFilter]);
+};
+
+export type TwitterAgent = Agent;
+export interface TwitterAgentHandlers {
+  onOpen?: () => void;
+  onTweet: (tweet: Tweet) => void;
+  onClose?: () => void;
+}
+export type TweetFilter = (tweet: Tweet) => boolean;
