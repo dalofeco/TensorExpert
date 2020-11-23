@@ -4,6 +4,7 @@
 
 # Enviornment variables config
 .env
+env
 
 # OS X Misc Files
 *.DS_Store

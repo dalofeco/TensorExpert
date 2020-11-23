@@ -15,4 +15,5 @@ class env_config:
 class path_config:
     logs: str = os.environ.get("TE_LOGS")
     data: str = os.environ.get("TE_DATA")
+    ndjson_data: str = os.path.join(os.environ.get("TE_DATA"), "ndjson")
     hdf5_data: str = os.path.join(os.environ.get("TE_DATA"), "hdf5")

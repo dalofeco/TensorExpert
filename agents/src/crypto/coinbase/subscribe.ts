@@ -140,7 +140,7 @@ export const createSubscription = async (
         try {
           snapshotFetches[index]();
         } catch (err) {
-          logger.warning('Snapshot fetch failed; not incremeting rate limit');
+          logger.warning('Snapshot fetch failed; not incrementing rate limit');
         }
         index += 1;
       } else clearInterval(bookSnapshotInterval);
