@@ -48,8 +48,11 @@ const startAgent = async (config: AgentConfig): Promise<void> => {
     await wait(2 ** restartPolicy.attempts * 5000);
     try {
       const onClose = () => {
-        startAgent(config);
+        delete managedAgents[config.name];
+        logger.info(`${config.name} agent closed; scheduling agent restart`);
+        setTimeout(() => startAgent(config), 5000);
       };
+
       // eslint-disable-next-line no-await-in-loop
       const managedAgent: Agent = await config.generator({ onClose });
       connected = true;
