@@ -171,7 +171,7 @@ export const createSubscription = async (
 
 export default async () => {
   const { addOrderBookSnapshot, addOrderMessage } = await cryptoNdjson('coinbase');
-  const channels = ['full'];
+  const channels = ['full', 'ticker'];
   const productIds = await getCoinbaseProducts();
   const handlers: CoinbaseSubscriptionHandlers = {
     onBookMessage: addOrderMessage,

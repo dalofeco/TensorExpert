@@ -2,9 +2,11 @@ import WebSocket from 'ws';
 import { Agent } from '../agent';
 import { WinstonModuleLog } from '../config/winston';
 
+// Define module level logger
 const logger = WinstonModuleLog('crypto.websocket');
 
-const infoInterval = 60000;
+// Define interval for status check
+const heartbeatInterval = 60000;
 
 export interface WebsocketAgent extends Agent {
   socket?: WebSocket;
@@ -32,11 +34,19 @@ export const websocketAgent = (name: string, uri: string, handlers: WebsocketAge
   let statusInterval: NodeJS.Timeout | undefined;
 
   const onInterval = () => {
+    // Log status
     logger.info(
       `${name} agent processed ${intervalProcessedEntries}/${processedEntries} entries in the last ${
-        infoInterval / 1000
+        heartbeatInterval / 1000
       } seconds`,
     );
+
+    // If no processed in interval, close connection
+    if (intervalProcessedEntries === 0) {
+      websocket.close(1012); // close with service restart code
+    }
+
+    // Reset processed entries
     intervalProcessedEntries = 0;
   };
 
@@ -47,7 +57,7 @@ export const websocketAgent = (name: string, uri: string, handlers: WebsocketAge
     else logger.info(`Connection with ${name} opened`);
 
     // Define status interval for logging
-    statusInterval = setInterval(onInterval, infoInterval);
+    statusInterval = setInterval(onInterval, heartbeatInterval);
   };
 
   // Define message handler

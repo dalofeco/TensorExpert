@@ -8,6 +8,7 @@ from constants.crypto import Exchanges
 from data.hdf5.dataset import create_dataset_from_influxdb
 from data.influxdb.crypto import CryptoInfluxDBHelper
 
+
 def _daily_hdf5_ingest():
 
     # Get current date
@@ -23,7 +24,7 @@ def _daily_hdf5_ingest():
 
     # Define async functionality under single function
     async def _daily_hdf5_ingest_async():
-        
+
         # Get all exchanges
         exchanges = Exchanges.keys()
         for exchange in exchanges:
@@ -33,7 +34,13 @@ def _daily_hdf5_ingest():
             currency_pairs = influx_helper.get_currency_pairs()
 
             for currency_pair in currency_pairs:
-                await create_dataset_from_influxdb(name, exchange, currency_pair, from_date.timestamp(), to_date.timestamp())
+                await create_dataset_from_influxdb(
+                    name,
+                    exchange,
+                    currency_pair,
+                    from_date.timestamp(),
+                    to_date.timestamp(),
+                )
 
     # Run async task
     ingest_task = asyncio.create_task(_daily_hdf5_ingest_async)
@@ -63,14 +70,16 @@ def _monthly_hdf5_ingest():
     # Get to and from date time
     from_date = datetime.datetime(date.year, date.month, 1, 0, 0, 0, 0)
     last_day_of_month = calendar.monthrange(date.year, date.month)[1]
-    to_date = datetime.datetime(date.year, date.month, last_day_of_month , 23, 59, 59, 999)
+    to_date = datetime.datetime(
+        date.year, date.month, last_day_of_month, 23, 59, 59, 999
+    )
 
     # Define target name
     name = f"agent-{date_string}"
 
     # Define async functionality under single function
     async def _monthly_hdf5_ingest_async():
-        
+
         # Get all exchanges
         exchanges = Exchanges.keys()
         for exchange in exchanges:
@@ -80,11 +89,18 @@ def _monthly_hdf5_ingest():
             currency_pairs = influx_helper.get_currency_pairs()
 
             for currency_pair in currency_pairs:
-                await create_dataset_from_influxdb(name, exchange, currency_pair, from_date.timestamp(), to_date.timestamp())
+                await create_dataset_from_influxdb(
+                    name,
+                    exchange,
+                    currency_pair,
+                    from_date.timestamp(),
+                    to_date.timestamp(),
+                )
 
     # Run async task
     ingest_task = asyncio.create_task(_monthly_hdf5_ingest_async)
     asyncio.ensure_future(ingest_task)
+
 
 def monitor_influxdb_agents():
 
