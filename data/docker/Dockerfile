@@ -1,6 +1,13 @@
 FROM python:3.8-slim-buster
 
-RUN python -m pip install --upgrade pip
+COPY requirements.txt requirements.txt
+
+RUN apt-get install -y build-essential make gcc && \ 
+    python -m pip install --upgrade pip && \
+    pip install -r requirements.txt && \
+    apt-get remove -y --purge make gcc build-essential && \
+    apt-get autoremove -y && \
+    rm -rf /var/lib/apt/lists/*
 
 ENV TE_PATH=/usr/local/tensorexpert/data
 ENV TE_LOGS=/var/log/tensorexpert/data
@@ -15,9 +22,6 @@ RUN mkdir -p $TE_PATH && \
     mkdir -p ${TE_DATA} && \
     mkdir -p ${TE_NDJSON_DATA} && \
     mkdir -p ${TE_HDF5_DATA}
-
-COPY requirements.txt requirements.txt
-RUN pip install -r requirements.txt
 
 COPY . ./
 
