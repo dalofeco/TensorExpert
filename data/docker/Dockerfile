@@ -3,7 +3,7 @@ FROM python:3.8-slim-buster
 COPY requirements.txt requirements.txt
 
 RUN apt-get update && \
-    apt-get install -y build-essential make gcc && \ 
+    apt-get install -y libatlas3-base build-essential make gcc && \ 
     python -m pip install --upgrade pip && \
     pip install -r requirements.txt && \
     apt-get remove -y --purge make gcc build-essential && \

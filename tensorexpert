@@ -44,7 +44,7 @@ if [ "$module" = "agents" ]; then
         docker rm tensorexpert-agents
 
     elif [ "$2" = "background" ]; then
-        docker-compose -p $prefix -f $compose run --service-ports --use-aliases --name tensorexpert-agents -d tensorexpert-agents
+        docker-compose -p $prefix -f $compose run --service-ports --use-aliases --name tensorexpert-agents -d tensorexpert-agents start $args
     
     elif [ "$MODE" = "dev" ]; then
         docker-compose -p $prefix -f $compose run --service-ports --use-aliases --rm --name tensorexpert-agents-dev tensorexpert-agents dev $action $args
