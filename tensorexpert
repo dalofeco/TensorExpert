@@ -93,6 +93,14 @@ elif [ "$module" = "down" ]; then
 elif [ "$module" = "build" ]; then
     docker-compose -p $prefix -f $compose build $args
 
+elif [ "$module" = "buildx" ]; then
+    if [ "$2" = "agents" ]; then
+        export $(cat .env | xargs)
+        docker buildx build --tag dalofeco/tensorexpert-agents --platform linux/amd64,linux/arm/v7 -f agents/docker/Dockerfile agents --push
+    else
+        <&2 echo "Usage: ./tensorexpert buildx <module>"
+    fi
+
 elif [ "$module" = "logs" ]; then
 
     if [ "$2" = "agents" ]; then

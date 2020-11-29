@@ -13,27 +13,118 @@ interface TwitterFilterRule {
   tag?: string;
 }
 
-const users = [
-  'ethereum',
-  'bitcoin',
-  'LTCFoundation',
-  'BitcoinMagazine',
-  'BTCTN',
-  'CoinMarketCap',
-  'Cointelegraph',
-  'StellarOrg',
-  'VitalikButerin',
-  'aantonop',
+const worldNewsUsers = [
+  'AP',
+  'WSJ',
+  'BBCWorld',
+  'BBCNews',
+  'bbcbreaking',
+  'CNN', // cnn
+  'cnni', // international cnn
+  'cnnbrk', // breaking news
+  'nytimes',
+  'washingtonpost',
+  'WhiteHouse',
+  'FoxNews',
+  'NNSANews',
+  'OANN',
+  'VICE',
+  'VICEnews',
+  'abcWNN',
+  'guardiannews',
+  'ABC',
+  'UN_News_Centre',
+  'CBCNews',
+  'WSJbusiness',
+  'TheHackersNews',
+  'BBCScienceNews',
+];
+
+const ethereumUsers = [
+  'ethereum', // ethereum
+  'VitalikButerin', // the guy
+  'BlockFiZac', // blockfi ceo
   'ethereumJoseph',
   'gavofyork',
   'koeppelmann',
   'evan_van_ness',
-  'MessariCrypto',
-  'officialmcafee',
-  'SatoshiLite',
-  'rogerkver',
+  'blockfi',
+  'Consensys',
+];
+
+const cryptoExchangeUsers = [
+  'coinbase',
+  'coinbasepro',
+  'CoinbaseSupport',
+  'HuobiGlobal',
+  'binance',
+  'krakenfx',
+  'BithumbGlobal',
+  'bitfinex',
+  'Bitstamp',
+  'BitstampSupport',
+  'bittrexexchange',
+  'idexio',
+];
+
+const cryptoProjectUsers = [
+  // crypto teams
+  'LTCFoundation', // litecoin
+  'chainlink',
+  'CardanoStiftung', // cardano
+  'ripple',
+  'StellarOrg', // stellar
+  'OrchidProtocol', // oxt
+  'MessariCrypto', // massari
+  'block_one_', // eos
+  'AugurProject',
+  'monero',
+  'Tronfoundation',
+  'eth_classic',
+
+  'blockchain.com',
+
+  // defi
+  'MakerDAO',
+  'compoundfinance',
+  '0xProject',
+  'UniswapProtocol',
+];
+
+const cryptoInfluencerUsers = [
+  'bitcoin', // bitcoin
+  'SatoshiLite', // litecoin creator
+
+  // influencers
+  'aantonop', // global blockchain ambassador
+  'cz_binance', // binance ceo
+  'officialmcafee', // mcaffee is crazy
+  'naval',
+  'rogerkver', // the bch guy
+  'justinsuntron', // tron foundation
+  'erikvoorhees',
+  'brian_armstrong',
+  'NickSzabo4',
+  'kevinrose',
   'cdixon',
-  'cz_binance',
+  'tuurdemeester',
+  'whalepanda',
+  'apompliano',
+  'lopp',
+  'barrysilbert',
+  'adam3us',
+  'venturecoinist',
+];
+
+const cryptoNewsUsers = [
+  // crypto news
+  'BitcoinMagazine', // magazine stuff
+  'BTCTN', // news
+  'CoinMarketCap', // best source of market cap
+  'Cointelegraph', // crypto news
+  'ForbesCrypto', // forbes crypto
+  'crypto', // bloomberg crypto
+  'web3foundation',
 ];
 
 const cryptoKeywords = [
@@ -55,13 +146,17 @@ const cryptoKeywords = [
 ];
 
 const cryptoHashtags = [
+  'ethereum',
+  'eth2',
+  'casper',
+  'proofofstake',
+  'vitalikbuterin',
+  'defi',
   'cryptocurrency',
   'bitcoin',
-  'ethereum',
   'ripple',
   'stellar',
   'lightningnetwork',
-  'eth2',
   'web3',
   'web3js',
   'defi',
@@ -85,28 +180,109 @@ const cryptoHashtags = [
   'trader',
 ];
 
-const CryptoUserRule: TwitterFilterRule = {
-  value: users.map((u) => `from:${u}`).join(' OR '),
-  tag: 'crypto-user',
+// Query builder utility for twitter rule building
+const qb = {
+  from: (values: string[]): string[] => values.map((u) => `from:${u}`),
+  to: (values: string[]): string[] => values.map((u) => `to:${u}`),
+  hashtag: (values: string[]): string[] => values.map((h) => `#${h}`),
+  or: (values: string[]): string => values.join(' OR '),
+  sample: (q: string, sample: string | number): string => `(${q}) sample:${sample}`,
+  verified: (q: string): string => q.concat(' is:verified'),
 };
-const CryptoUserReplyRule: TwitterFilterRule = {
-  value: users.map((u) => `to:${u}`).join(' OR '),
-  tag: 'crypto-user-reply',
+
+// Define sample sizes in percentages
+const SampleSizes = {
+  global: 5,
+  userReply: 5,
+  hashtag: 1,
+  keyword: 1,
 };
-const CryptoUserMentionRule: TwitterFilterRule = {
-  value: users.map((u) => `@${u}`).join(' OR '),
-  tag: 'crypto-user-mention',
+
+const WorldNewsUserRule: TwitterFilterRule = {
+  value: qb.or(qb.from(worldNewsUsers)),
+  tag: 'world-news-user',
 };
+
+const WorldNewsUserReplyRule: TwitterFilterRule = {
+  value: qb.sample(qb.or(qb.to(worldNewsUsers)), SampleSizes.userReply),
+  tag: 'world-news-user-reply',
+};
+
+const EthereumUserRule: TwitterFilterRule = {
+  value: qb.or(qb.from(ethereumUsers)),
+  tag: 'ethereum-user',
+};
+
+const EthereumUserReplyRule: TwitterFilterRule = {
+  value: qb.sample(qb.or(qb.to(ethereumUsers)), SampleSizes.userReply),
+  tag: 'ethereum-user-reply',
+};
+
+const CryptoExchangeUserRule: TwitterFilterRule = {
+  value: qb.or(qb.from(cryptoExchangeUsers)),
+  tag: 'crypto-exchange-user',
+};
+
+const CryptoExchangeUserReplyRule: TwitterFilterRule = {
+  value: qb.sample(qb.or(qb.to(cryptoExchangeUsers)), SampleSizes.userReply),
+  tag: 'crypto-exchange-user-reply',
+};
+
+const CryptoInfluencerUserRule: TwitterFilterRule = {
+  value: qb.or(qb.from(cryptoInfluencerUsers)),
+  tag: 'crypto-influencer-user',
+};
+
+const CryptoInfluencerUserReplyRule: TwitterFilterRule = {
+  value: qb.sample(qb.or(qb.to(cryptoInfluencerUsers)), SampleSizes.userReply),
+  tag: 'crypto-influencer-user-reply',
+};
+
+const CryptoNewsUserRule: TwitterFilterRule = {
+  value: qb.or(qb.from(cryptoInfluencerUsers)),
+  tag: 'crypto-news-user',
+};
+
+const CryptoNewsUserReplyRule: TwitterFilterRule = {
+  value: qb.sample(qb.or(qb.from(cryptoNewsUsers)), SampleSizes.userReply),
+  tag: 'crypto-news-user-reply',
+};
+
+const CryptoProjectUserRule: TwitterFilterRule = {
+  value: qb.or(qb.from(cryptoInfluencerUsers)),
+  tag: 'crypto-project-user',
+};
+
+const CryptoProjectUserReplyRule: TwitterFilterRule = {
+  value: qb.sample(qb.or(qb.from(cryptoProjectUsers)), SampleSizes.userReply),
+  tag: 'crypto-project-user-reply',
+};
+
 const CryptoKeywordRule: TwitterFilterRule = {
-  value: cryptoKeywords.join(' OR '),
+  value: qb.sample(qb.or(cryptoKeywords), SampleSizes.keyword),
   tag: 'crypto-keyword',
 };
 const CryptoHashtagRule: TwitterFilterRule = {
-  value: cryptoHashtags.map((h) => `#${h}`).join(' OR '),
+  value: qb.sample(qb.or(qb.hashtag(cryptoHashtags)), SampleSizes.hashtag),
   tag: 'crypto-hashtag',
 };
 
-const AllRules = [CryptoUserRule, CryptoUserReplyRule, CryptoUserMentionRule, CryptoKeywordRule, CryptoHashtagRule];
+const AllRules = [
+  WorldNewsUserRule,
+  WorldNewsUserReplyRule,
+  EthereumUserRule,
+  EthereumUserReplyRule,
+  CryptoExchangeUserRule,
+  CryptoExchangeUserReplyRule,
+  CryptoInfluencerUserRule,
+  CryptoInfluencerUserReplyRule,
+  CryptoNewsUserRule,
+  CryptoNewsUserReplyRule,
+  CryptoProjectUserRule,
+  CryptoProjectUserReplyRule,
+  CryptoKeywordRule,
+  CryptoHashtagRule,
+];
 AllRules.forEach((rule) => {
   if (rule.value.length > 512)
     throw new TESystemError(`Rule ${rule.tag} too long (${rule.value.length} out of max 512)`);
