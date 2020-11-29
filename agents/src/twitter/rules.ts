@@ -47,7 +47,7 @@ const ethereumUsers = [
   'ethereumJoseph',
   'gavofyork',
   'koeppelmann',
-  'evan_van_ness',
+  'evan_van_ness', // weekinethereum.com newsletter for dev updates
   'blockfi',
   'Consensys',
 ];
@@ -65,6 +65,7 @@ const cryptoExchangeUsers = [
   'BitstampSupport',
   'bittrexexchange',
   'idexio',
+  'kucoin',
 ];
 
 const cryptoProjectUsers = [
@@ -72,16 +73,23 @@ const cryptoProjectUsers = [
   'LTCFoundation', // litecoin
   'chainlink',
   'CardanoStiftung', // cardano
+  'omgnetworkhq',
+  'AttentionToken',
   'ripple',
   'StellarOrg', // stellar
   'OrchidProtocol', // oxt
-  'MessariCrypto', // massari
   'block_one_', // eos
   'AugurProject',
   'monero',
   'Tronfoundation',
   'eth_classic',
-
+  'decredproject',
+  'Algorand',
+  'nano',
+  'liskhq',
+  'decentraland',
+  'Bancor',
+  'district0x',
   'blockchain.com',
 
   // defi
@@ -192,10 +200,9 @@ const qb = {
 
 // Define sample sizes in percentages
 const SampleSizes = {
-  global: 5,
-  userReply: 5,
-  hashtag: 1,
-  keyword: 1,
+  userReply: 0.5,
+  hashtag: 0.1,
+  keyword: 0.1,
 };
 
 const WorldNewsUserRule: TwitterFilterRule = {
