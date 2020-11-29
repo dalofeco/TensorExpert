@@ -90,7 +90,7 @@ const cryptoProjectUsers = [
   'decentraland',
   'Bancor',
   'district0x',
-  'blockchain.com',
+  '"blockchain.com"',
 
   // defi
   'MakerDAO',
@@ -200,9 +200,9 @@ const qb = {
 
 // Define sample sizes in percentages
 // const SampleSizes = {
-//   userReply: 0.5,
-//   hashtag: 0.1,
-//   keyword: 0.1,
+//   userReply: 2,
+//   hashtag: 1,
+//   keyword: 1,
 // };
 
 const WorldNewsUserRule: TwitterFilterRule = {
@@ -290,6 +290,7 @@ const AllRules = [
   // CryptoKeywordRule,
   // CryptoHashtagRule,
 ];
+
 AllRules.forEach((rule) => {
   if (rule.value.length > 512)
     throw new TESystemError(`Rule ${rule.tag} too long (${rule.value.length} out of max 512)`);
@@ -304,11 +305,14 @@ export const addRules = (rules: TwitterFilterRule[]): Promise<void> => {
   const body = {
     add: [...rules],
   };
-  return TwitterAxios.post(TwitterApiConfig.endpoints.rules, body)
+  return TwitterAxios(TwitterApiConfig.endpoints.filter.bearerToken)
+    .post(TwitterApiConfig.endpoints.filter.rules, body)
     .then((res) => {
       if (res.status !== 201)
         throw new TwitterApiError(
-          `Failed to add rules (status ${res.status} - ${res.statusText}): ${JSON.stringify(rules, null, 2)}`,
+          `Failed to add rules ${res.data?.meta?.summary?.not_created} (status ${res.status} - ${
+            res.statusText
+          }): ${JSON.stringify(rules, null, 2)}`,
         );
       logger.info(`Added ${rules.length} rules to Twitter stream filters`);
     })
@@ -329,7 +333,8 @@ export const deleteRules = (ruleIDs: string[]): Promise<void> => {
     },
   };
 
-  return TwitterAxios.post(TwitterApiConfig.endpoints.rules, body)
+  return TwitterAxios(TwitterApiConfig.endpoints.filter.bearerToken)
+    .post(TwitterApiConfig.endpoints.filter.rules, body)
     .then(() => logger.info(`Deleted ${ruleIDs.length} rules from Twitter stream filters`))
     .catch((err) => {
       logger.error('An error ocurred removing rules', { error: err });
@@ -341,7 +346,8 @@ export const deleteRules = (ruleIDs: string[]): Promise<void> => {
  * Get all registered filter rules from Twitter API
  */
 export const getRules = (): Promise<TwitterFilterRule[]> => {
-  return TwitterAxios.get(TwitterApiConfig.endpoints.rules)
+  return TwitterAxios(TwitterApiConfig.endpoints.filter.bearerToken)
+    .get(TwitterApiConfig.endpoints.filter.rules)
     .then((res) => (res.data.data || []) as TwitterFilterRule[])
     .catch((err) => {
       logger.error('An error occurred getting rules', { error: err });
@@ -378,16 +384,16 @@ export const verifyRules = async (): Promise<void> => {
     if (!existingRuleValues.includes(rule.value)) rulesToAdd.push(rule);
   });
 
-  // Add rules
-  if (rulesToAdd.length > 0) {
-    logger.info(`Adding ${rulesToAdd.length} rules...`);
-    await addRules(rulesToAdd);
-  }
-
   // Delete rules
   if (rulesToDelete.length > 0) {
     logger.info(`Deleting ${rulesToDelete.length} rules...`);
     await deleteRules(rulesToDelete);
+  }
+
+  // Add rules
+  if (rulesToAdd.length > 0) {
+    logger.info(`Adding ${rulesToAdd.length} rules...`);
+    await addRules(rulesToAdd);
   }
 
   logger.info('Twitter stream filtering rules verification successful');

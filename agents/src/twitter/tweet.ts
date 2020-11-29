@@ -27,7 +27,8 @@ export const parseRawTweet = (raw: any): Tweet | undefined => {
     const rawTweet = rawTweetData.data;
     const rawTweetExpansions = rawTweetData.includes;
     const rawTweetRules = rawTweetData.matching_rules;
-    if (!rawTweet || !rawTweetExpansions || !rawTweetRules) throw new RawTweetParseError('Insufficient tweet data');
+    if (!rawTweet || !rawTweetExpansions)
+      throw new RawTweetParseError(`Insufficient tweet data: ${JSON.stringify(rawTweetData, null, 2)}`);
 
     // Get and mandate author
     const author = rawTweetExpansions.users?.find((u) => u.id === rawTweet.author_id);
@@ -67,7 +68,7 @@ export const parseRawTweet = (raw: any): Tweet | undefined => {
       location: tweetLocation,
       lang: rawTweet.lang,
       source: rawTweet.source,
-      rules: rawTweetRules.map((rule) => rule.tag),
+      rules: rawTweetRules ? rawTweetRules.map((rule) => rule.tag) : [],
     };
 
     // Assert mandatory fields have a value

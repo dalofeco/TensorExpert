@@ -7,7 +7,6 @@ import { Agent, AgentError } from '../agent';
 import { parseRawTweet, tweetFields } from './tweet';
 
 // Define module logger
-const logger = WinstonModuleLog('twitter.monitor');
 
 export type OnTweetHandler = (tweet: Tweet) => Promise<void>;
 export type TwitterMonitorAgent = Agent;
@@ -19,7 +18,19 @@ interface MonitorTwitterHandlers {
   onError?: (err: Error) => void;
 }
 
-const monitorAgent = (handlers: MonitorTwitterHandlers): Promise<() => Promise<void>> => {
+/**
+ * Construct a monitor filtered agent
+ * @param {MonitorTwitterHandlers} handlers
+ * @returns promise resolving to async disconnect function
+ */
+const monitorAgent = (
+  name: string,
+  handlers: MonitorTwitterHandlers,
+  endpoint: string,
+  twitterToken: string,
+): Promise<() => Promise<void>> => {
+  const logger = WinstonModuleLog(`twitter.monitor.${name}`);
+
   // Define handlers for stream
   const onError = (err: Error) => {
     logger.debug('Got error from Twitter API', { error: err });
@@ -63,18 +74,19 @@ const monitorAgent = (handlers: MonitorTwitterHandlers): Promise<() => Promise<v
   };
 
   // Verify filter rules and request monitor subscription
-  return TwitterAxios.get(TwitterApiConfig.endpoints.stream, {
-    params: { ...tweetFields },
-    responseType: 'stream',
-    timeout: 31000,
-  })
+  return TwitterAxios(twitterToken)
+    .get(endpoint, {
+      params: { ...tweetFields },
+      responseType: 'stream',
+      timeout: 31000,
+    })
     .then((res) => {
       if (res.status !== 200) throw new TwitterApiError('Invalid response code when initiating stream!');
 
       logger.info(`Initiated connection with Twitter API (${res.status})`);
       const stream = res.data as Stream.Readable;
       let heartbeatsSinceData = 0;
-      const heartbeatsTimeout = 9; // 3 mins
+      const heartbeatsTimeout = 60; // 20 mins
 
       const onRawData = (raw: any) => {
         const rawData = raw.toString();
@@ -125,4 +137,18 @@ const monitorAgent = (handlers: MonitorTwitterHandlers): Promise<() => Promise<v
     });
 };
 
-export default monitorAgent;
+export const monitorFilteredAgent = (handlers: MonitorTwitterHandlers) =>
+  monitorAgent(
+    'filter',
+    handlers,
+    TwitterApiConfig.endpoints.filter.stream,
+    TwitterApiConfig.endpoints.filter.bearerToken,
+  );
+
+export const monitorSampledAgent = (handlers: MonitorTwitterHandlers) =>
+  monitorAgent(
+    'sample',
+    handlers,
+    TwitterApiConfig.endpoints.sample.stream,
+    TwitterApiConfig.endpoints.sample.bearerToken,
+  );

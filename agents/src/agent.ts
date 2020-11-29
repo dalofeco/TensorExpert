@@ -30,3 +30,11 @@ export class AgentMessageError extends AgentError {
     return `${this.message} - ${this.rawMessage}`;
   }
 }
+
+export class AgentDisconnectError extends AgentError {
+  constructor(message: string) {
+    super(message);
+
+    Object.setPrototypeOf(this, AgentDisconnectError.prototype);
+  }
+}

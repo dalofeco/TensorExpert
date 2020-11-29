@@ -8,12 +8,12 @@ const logger = WinstonModuleLog('data.ndjson.twitter');
 /**
  * Create a twitter helper providing option to add tweet to json via stream
  */
-export const twitterNdjson = (): TwitterNdjsonHelper => {
+export const twitterNdjson = (prefix: string): TwitterNdjsonHelper => {
   return {
     addTweet: (tweet: Tweet) => {
       const now = new Date(tweet.created_at);
       const datestring = `${now.getFullYear()}${now.getMonth()}${now.getDate()}`;
-      const filename = `twitter-${datestring}.ndjson.gz`;
+      const filename = `twitter-${prefix}-${datestring}.ndjson.gz`;
       const managedStream = getStream(filename);
       managedStream.stream.write(tweet, (err) => {
         if (err) logger.error(err);

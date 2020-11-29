@@ -9,13 +9,13 @@ const logger = WinstonModuleLog('crypto.websocket');
 const heartbeatInterval = 60000;
 
 export interface WebsocketAgent extends Agent {
-  socket?: WebSocket;
+  socket: WebSocket;
   disconnect: () => Promise<void>;
 }
 
 export interface WebsocketAgentHandlers {
   onOpen: (ws: WebSocket) => void;
-  onMessage: (data: any) => void;
+  onMessage: (data: any, ws: WebSocket) => void;
   onClose: (code: number, reason: string, ws: WebSocket) => void;
 }
 
@@ -63,7 +63,7 @@ export const websocketAgent = (name: string, uri: string, handlers: WebsocketAge
   // Define message handler
   const onMessageHandler = (data: String | Buffer | ArrayBuffer | Buffer[]) => {
     const msg = JSON.parse(data.toString());
-    handlers.onMessage(msg);
+    handlers.onMessage(msg, websocket);
     processedEntries += 1;
     intervalProcessedEntries += 1;
   };

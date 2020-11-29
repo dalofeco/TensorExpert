@@ -10,10 +10,16 @@ export const BinanceApiConfig = {
 
 export const TwitterApiConfig = {
   baseUri: 'https://api.twitter.com',
-  bearerToken: process.env.TWITTER_BEARER_TOKEN || '',
   endpoints: {
-    stream: '/2/tweets/search/stream',
-    rules: '/2/tweets/search/stream/rules',
+    sample: {
+      bearerToken: process.env.TWITTER_SAMPLE_BEARER_TOKEN || '',
+      stream: '/2/tweets/sample/stream',
+    },
+    filter: {
+      bearerToken: process.env.TWITTER_FILTER_BEARER_TOKEN || '',
+      stream: '/2/tweets/search/stream',
+      rules: '/2/tweets/search/stream/rules',
+    },
   },
 };
 

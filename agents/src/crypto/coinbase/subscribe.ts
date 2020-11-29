@@ -8,6 +8,7 @@ import { CoinbaseBookMessage, getOrderBook, parseBookMessage } from './book';
 import { CoinbasePriceTickEntry, parseTickerMessage } from './ticker';
 import { getCoinbaseProducts } from './products';
 import { OrderBook } from '../../schema';
+import { retryTask, retryTasks } from '../../utils';
 
 // Define module logger
 const logger = WinstonModuleLog('crypto.coinbase');
@@ -24,6 +25,72 @@ export const createSubscription = async (
   productIds: string[],
   handlers: CoinbaseSubscriptionHandlers,
 ): Promise<CoinbaseWebsocketAgent> => {
+  // Store last sequence number for full subscriptions
+  const fullSequences: { [pid: string]: number } = {};
+  productIds.forEach((pid) => {
+    fullSequences[pid] = -1;
+  });
+
+  /**
+   * Fetches the order book for a product id
+   * @param {string} productId
+   * @throws {Error}
+   */
+  const fetchOrderBook = (productId: string, _attempt = 1): Promise<void> => {
+    // Get snapshot handler needed for full channel
+    const snapshotHandler = handlers.onOrderSnapshot;
+    if (!snapshotHandler) throw new AgentError('No order book snapshot handler provided!');
+
+    return getOrderBook(productId)
+      .then((book) => snapshotHandler(book, productId))
+      .then(() => logger.info(`Fetched ${productId} order book`))
+      .catch((err) => {
+        logger.error(`Failed to get order book for ${productId}! Retrying...`, { error: err });
+        throw err;
+      });
+  };
+
+  // /**
+  //  * Subscribes a product id to full channel
+  //  * @param {string} productId
+  //  * @throws {AgentError}
+  //  */
+  // const subscribeToFull = (productId: string, ws: WebSocket): Promise<void> => {
+  //   // Send subscription message for full channel before getting snapshot
+  //   ws.send(
+  //     JSON.stringify({
+  //       type: 'subscribe',
+  //       product_ids: [productId],
+  //       channels: ['full'],
+  //     }),
+  //   );
+
+  //   // Get order book snapshot
+  //   return fetchOrderBook(productId);
+  // };
+
+  // /**
+  //  * Unsubscribes a product id from full channel
+  //  * @param {string} productId
+  //  * @param {WebsocketAgent} wsAgent
+  //  * @throws {AgentError}
+  //  */
+  // // eslint-disable-next-line @typescript-eslint/no-unused-vars, no-unused-vars
+  // const unsubscribeFromFull = (productId: string, ws: WebSocket): void => {
+  //   // Get snapshot handler needed for full channel
+  //   const snapshotHandler = handlers.onOrderSnapshot;
+  //   if (!snapshotHandler) throw new AgentError('No order book snapshot handler provided!');
+
+  //   // Send subscription message for full channel before getting snapshot
+  //   ws.send(
+  //     JSON.stringify({
+  //       type: 'unsubscribe',
+  //       product_ids: [productId],
+  //       channels: ['full'],
+  //     }),
+  //   );
+  // };
+
   /**
    * Message handler for subscriptions message type
    * @param {string} msg
@@ -39,11 +106,20 @@ export const createSubscription = async (
    * @param {any} msg   raw ticker msg
    * @returns {void}
    */
-  const onBookMsg = (msg: any): void => {
+  const onBookMsg = (msg: any, _ws: WebSocket): void => {
     // Add price entry
     try {
       const [bookMessage, currencyPair] = parseBookMessage(msg);
-      if (handlers.onBookMessage) handlers.onBookMessage(bookMessage, currencyPair);
+
+      // Must be next message in sequence, or first (sequence === -1)
+      if (fullSequences[currencyPair] === bookMessage.sequence - 1 || fullSequences[currencyPair] === -1) {
+        // Update sequence number for currency pair and handle message
+        fullSequences[currencyPair] = bookMessage.sequence;
+        if (handlers.onBookMessage) handlers.onBookMessage(bookMessage, currencyPair);
+      } else {
+        logger.warning(`Got out of order sequence for ${currencyPair}; refetching order book`);
+        retryTask(`Order book for ${currencyPair}`, () => fetchOrderBook(currencyPair), 10, 1000);
+      }
     } catch (err) {
       logger.error('Error handling order book message', { error: err });
     }
@@ -68,12 +144,12 @@ export const createSubscription = async (
    * Raw websocket message handler
    * @param {any} msg   raw message recieved via socket
    */
-  const onMessage = (msg: any): void => {
+  const onMessage = (msg: any, ws: WebSocket): void => {
     try {
       // Subscription/unsubscription message
       if (msg && msg.type === 'subscriptions') return onSubscriptionsMsg(msg);
       if (msg && msg.type === 'ticker') return onTickerMsg(msg);
-      if (msg && msg.type) return onBookMsg(msg);
+      if (msg && msg.type) return onBookMsg(msg, ws);
 
       // Message type not handled
       logger.debug(`Unknown message: ${JSON.stringify(msg, null, 2)}`);
@@ -117,36 +193,15 @@ export const createSubscription = async (
     onClose,
   };
 
-  // Get snapshot handler needed for full channel
-  const snapshotHandler =
-    handlers.onOrderSnapshot || (() => Promise.reject(new AgentError('No order book snapshot handler provided!')));
-
-  // Get order book snapshot if subscribed to full
-  if (channels.includes('full') && snapshotHandler) {
-    const snapshotFetches = productIds.map((pid) => () =>
-      getOrderBook(pid)
-        .then((book) => snapshotHandler(book, pid))
-        .then(() => logger.info(`Fetched ${pid} order book`)),
-    );
-    const rateLimitWait = 1500; // wait 1 second between order book snapshot requests
-
-    let index = 0;
-    let bookSnapshotInterval: NodeJS.Timeout;
-
-    setInterval(() => {
-      if (index < snapshotFetches.length) {
-        try {
-          snapshotFetches[index]();
-        } catch (err) {
-          logger.warning('Snapshot fetch failed; not incrementing rate limit');
-        }
-        index += 1;
-      } else clearInterval(bookSnapshotInterval);
-    }, rateLimitWait);
-  }
-
   // Create the websocket agent with defined handlers
   const wsAgent = websocketAgent('Coinbase', CoinbaseApiConfig.wsUri, wsHandlers);
+
+  // Get order book snapshot if subscribed to full
+  if (channels.includes('full')) {
+    const orderBookFetches = productIds.map((pid) => () => fetchOrderBook(pid));
+    retryTasks('Coinbase Order Book Fetches', orderBookFetches, 10, 1000);
+  }
+
   const disconnect = () => {
     // Send unsubscription message
     const unsubscriptionMsg = JSON.stringify({

@@ -34,7 +34,8 @@ services:
       args:
         mode: development
     environment:
-      - TWITTER_BEARER_TOKEN=${TWITTER_BEARER_TOKEN}
+      - TWITTER_FILTER_BEARER_TOKEN=${TWITTER_FILTER_BEARER_TOKEN}
+      - TWITTER_SAMPLE_BEARER_TOKEN=${TWITTER_SAMPLE_BEARER_TOKEN}
     volumes:
       - type: bind
         source: ./agents/src

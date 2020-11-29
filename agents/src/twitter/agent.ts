@@ -1,16 +1,25 @@
 import { Agent, AgentGenerator } from '../agent';
 import { WinstonModuleLog } from '../config/winston';
 import { Tweet } from '.';
-import monitorTwitter from './monitor';
+import { monitorFilteredAgent, monitorSampledAgent } from './monitor';
 import twitterNdjson from '../data/ndjson/twitter';
+import { verifyRules } from './rules';
 
-// Define module logger
-const logger = WinstonModuleLog('twitter.agent');
+type TwitterAgentConstructor = (
+  handlers: TwitterAgentHandlers,
+  filters: TweetFilter[],
+  monitor: typeof monitorFilteredAgent,
+) => Promise<TwitterAgent>;
 
-export const twitterAgent: AgentGenerator<TwitterAgentHandlers> = async (
+export const twitterAgent: TwitterAgentConstructor & AgentGenerator<TwitterAgentHandlers> = async (
   handlers: TwitterAgentHandlers,
   filters: TweetFilter[] = [],
+  monitor: typeof monitorFilteredAgent,
+  typeTag: string = 'generic',
 ): Promise<TwitterAgent> => {
+  // Define module logger
+  const logger = WinstonModuleLog(`twitter.agent.${typeTag}`);
+
   let processedTweets = 0;
   let intervalProcessedTweets = 0;
 
@@ -30,7 +39,7 @@ export const twitterAgent: AgentGenerator<TwitterAgentHandlers> = async (
     }
   };
 
-  const disconnectTwitter = await monitorTwitter({
+  const disconnectTwitter = await monitor({
     onTweet,
     onOpen: handlers.onOpen,
     onClose: handlers.onClose,
@@ -38,24 +47,13 @@ export const twitterAgent: AgentGenerator<TwitterAgentHandlers> = async (
 
   const disconnect = (): Promise<void> => {
     if (progressInterval) clearInterval(progressInterval);
-    return disconnectTwitter().then(() => (handlers.onClose ? handlers.onClose() : undefined));
+    return disconnectTwitter();
   };
 
   const agent: TwitterAgent = {
     disconnect,
   };
   return agent;
-};
-
-export default () => {
-  const twitterNdjsonHelper = twitterNdjson();
-  const userFilter: TweetFilter = (tweet: Tweet) => {
-    return tweet.user_followers > 100 && tweet.user_following > 100;
-  };
-  const handlers: TwitterAgentHandlers = {
-    onTweet: twitterNdjsonHelper.addTweet,
-  };
-  return twitterAgent(handlers, [userFilter]);
 };
 
 export type TwitterAgent = Agent;
@@ -65,3 +63,24 @@ export interface TwitterAgentHandlers {
   onClose?: () => void;
 }
 export type TweetFilter = (tweet: Tweet) => boolean;
+
+export const sampledTwitterAgent = (handlers: TwitterAgentHandlers) => {
+  const twitterNdjsonHelper = twitterNdjson('sampled');
+  const userFilter: TweetFilter = (tweet: Tweet) => {
+    return tweet.user_followers > 100 && tweet.user_following > 100;
+  };
+  const allHandlers: TwitterAgentHandlers = {
+    ...handlers,
+    onTweet: twitterNdjsonHelper.addTweet,
+  };
+  return twitterAgent(allHandlers, [userFilter], monitorSampledAgent, 'sampled');
+};
+
+export const filteredTwitterAgent = (handlers: TwitterAgentHandlers) => {
+  const twitterNdjsonHelper = twitterNdjson('filtered');
+  const allHandlers: TwitterAgentHandlers = {
+    ...handlers,
+    onTweet: twitterNdjsonHelper.addTweet,
+  };
+  return verifyRules().then(() => twitterAgent(allHandlers, [], monitorFilteredAgent, 'filtered'));
+};

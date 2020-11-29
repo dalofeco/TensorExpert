@@ -2,9 +2,8 @@ import { WinstonModuleLog } from './config/winston';
 import { Agent, AgentGenerator } from './agent';
 import binanceAgent from './crypto/binance';
 import coinbaseAgent from './crypto/coinbase/subscribe';
-import createAgent from './twitter/agent';
-import { verifyRules } from './twitter/rules';
-import wait from './__tests__/utils/wait';
+import { filteredTwitterAgent, sampledTwitterAgent } from './twitter/agent';
+import { wait } from './utils';
 
 const COINBASE_AGENT_CONFIG: AgentConfig = {
   name: 'coinbase',
@@ -15,17 +14,30 @@ const BINANCE_AGENT_CONFIG: AgentConfig = {
   generator: binanceAgent,
 };
 const TWITTER_AGENT_CONFIG: AgentConfig = {
-  name: 'twitter',
-  generator: createAgent,
+  name: 'twitter-filter',
+  generator: filteredTwitterAgent,
 };
 
-const DEFAULT_AGENT_CONFIGS: AgentConfig[] = [COINBASE_AGENT_CONFIG, BINANCE_AGENT_CONFIG, TWITTER_AGENT_CONFIG];
+const TWITTER_GLOBAL_AGENT_CONFIG: AgentConfig = {
+  name: 'twitter-sample',
+  generator: sampledTwitterAgent,
+};
+
+const DEFAULT_AGENT_CONFIGS: AgentConfig[] = [
+  COINBASE_AGENT_CONFIG,
+  BINANCE_AGENT_CONFIG,
+  TWITTER_AGENT_CONFIG,
+  TWITTER_GLOBAL_AGENT_CONFIG,
+];
 
 const logger = WinstonModuleLog('manager');
 
 // Keep track of started agents for auto stopping
 const managedAgents: { [name: string]: Agent } = {};
+
+// Active state for auto restarts
 let active: boolean = false;
+const is_active = (): boolean => active;
 
 /**
  * Start agent provided in parameter generator
@@ -49,8 +61,12 @@ const startAgent = async (config: AgentConfig): Promise<void> => {
     try {
       const onClose = () => {
         delete managedAgents[config.name];
-        logger.info(`${config.name} agent closed; scheduling agent restart`);
-        setTimeout(() => startAgent(config), 5000);
+        if (is_active()) {
+          logger.info(`Agent ${config.name} closed; scheduling agent restart`);
+          setTimeout(() => startAgent(config), 5000);
+        } else {
+          logger.info(`Agent ${config.name} closed`);
+        }
       };
 
       // eslint-disable-next-line no-await-in-loop
@@ -94,7 +110,7 @@ export const startCryptoAgents = (): Promise<void> => {
 export const startTwitterAgent = (): Promise<void> => {
   logger.info('Starting twitter agent');
   active = true;
-  return verifyRules().then(() => startAgent(TWITTER_AGENT_CONFIG));
+  return startAgents([TWITTER_AGENT_CONFIG, TWITTER_GLOBAL_AGENT_CONFIG]);
 };
 
 export const stopAgents = (): Promise<void> => {

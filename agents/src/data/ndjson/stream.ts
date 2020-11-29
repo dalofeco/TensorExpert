@@ -66,13 +66,13 @@ export const fileWriteStream = (filename: string): fs.WriteStream => {
   const stream = fs.createWriteStream(filepath, { flags: 'a' });
 
   stream.on('open', () => {
-    logger.info(`Opened ${filename} stream`);
+    logger.debug(`Opened ${filename} stream`);
   });
   stream.on('error', (err) => {
     logger.error('An error occurred with ndjson write stream', { error: err });
   });
   stream.on('close', () => {
-    logger.info(`${filename} closed`);
+    logger.debug(`${filename} closed`);
   });
   return stream;
 };
