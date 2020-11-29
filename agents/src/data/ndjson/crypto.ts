@@ -39,7 +39,7 @@ export const cryptoNdjson = (exchange: string): Promise<CryptoNdjsonHelper> => {
       addTickerEntry: (tick: PriceTickEntry, currencyPair: string) => {
         const now = new Date(tick.time);
         const datestring = `${now.getFullYear()}${now.getMonth()}${now.getDate()}`;
-        const filename = `${currencyPair}-${datestring}.ndjson`;
+        const filename = `${currencyPair}-${datestring}.ndjson.gz`;
         const filepath = path.join(tickerHome, filename);
         const managedStream = getStream(filepath);
         managedStream.stream.write(tick, (err) => {
@@ -49,7 +49,7 @@ export const cryptoNdjson = (exchange: string): Promise<CryptoNdjsonHelper> => {
       addOrderBookSnapshot: (orderBook: OrderBook, currencyPair: string) => {
         const now = new Date();
         const datestring = `${now.getFullYear()}${now.getMonth()}${now.getDate()}-${now.getHours()}`;
-        const filename = `${currencyPair}-book-${datestring}.ndjson`;
+        const filename = `${currencyPair}-book-${datestring}.ndjson.gz`;
         const filepath = path.join(orderBookHome, filename);
         const managedStream = getStream(filepath);
         managedStream.stream.write(orderBook, (err) => {
@@ -60,7 +60,7 @@ export const cryptoNdjson = (exchange: string): Promise<CryptoNdjsonHelper> => {
       addOrderMessage: (orderMsg: CoinbaseBookMessage, currencyPair: string) => {
         const now = new Date(orderMsg.time);
         const datestring = `${now.getFullYear()}${now.getMonth()}${now.getDate()}`;
-        const filename = `${currencyPair}-book-orders-${datestring}.ndjson`;
+        const filename = `${currencyPair}-book-orders-${datestring}.ndjson.gz`;
         const filepath = path.join(orderBookHome, filename);
         const managedStream = getStream(filepath);
         managedStream.stream.write(orderMsg, (err) => {

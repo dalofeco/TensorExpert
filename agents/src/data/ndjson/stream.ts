@@ -1,5 +1,6 @@
 import fs from 'fs';
 import path from 'path';
+import zlib from 'zlib';
 import Stream from 'stream';
 import { path_config } from '../../config/env';
 import { WinstonModuleLog } from '../../config/winston';
@@ -62,7 +63,9 @@ export const closeAllStreams = (): void => {
  */
 export const fileWriteStream = (filename: string): fs.WriteStream => {
   const filepath = path.join(path_config.ndjson_data, filename);
-  const stream = fs.createWriteStream(filepath, { flags: 'a' });
+  const fileStream = fs.createWriteStream(filepath, { flags: 'a' });
+  const stream = zlib.createGzip().pipe(fileStream);
+
   stream.on('open', () => {
     logger.info(`Opened ${filename} stream`);
   });
