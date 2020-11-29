@@ -63,8 +63,7 @@ export const closeAllStreams = (): void => {
  */
 export const fileWriteStream = (filename: string): fs.WriteStream => {
   const filepath = path.join(path_config.ndjson_data, filename);
-  const fileStream = fs.createWriteStream(filepath, { flags: 'a' });
-  const stream = zlib.createGzip().pipe(fileStream);
+  const stream = fs.createWriteStream(filepath, { flags: 'a' });
 
   stream.on('open', () => {
     logger.info(`Opened ${filename} stream`);
@@ -107,11 +106,17 @@ export const ndjsonManagedStream = (filename: string): ManagedNdjsonStream => {
     close: () => stream.end(),
   };
 
+  // Define Gzip
+  const gzip = zlib.createGzip();
+  gzip.on('data', (data) => fileStream.write(data));
+  gzip.on('error', (err) => logger.error(err));
+  gzip.on('close', () => logger.info(`Closed gzip stream for ${filename}`));
+
   // Implement stream writing handler
   stream._write = (chunk: object, _encoding: BufferEncoding, callback: (err?: Error) => void): void => {
     try {
       const jsonChunk = JSON.stringify(chunk);
-      fileStream.write(`${jsonChunk}\n`);
+      gzip.write(`${jsonChunk}\n`);
       managedStream.heartbeat += 1;
       callback();
     } catch (err) {
@@ -122,6 +127,7 @@ export const ndjsonManagedStream = (filename: string): ManagedNdjsonStream => {
   // On stream end, close file and remove references
   stream._final = (callback: (err?: Error) => void) => {
     try {
+      gzip.close();
       fileStream.close();
       removeManagedStream(filename);
       callback();

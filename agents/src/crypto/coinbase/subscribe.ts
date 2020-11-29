@@ -24,8 +24,6 @@ export const createSubscription = async (
   productIds: string[],
   handlers: CoinbaseSubscriptionHandlers,
 ): Promise<CoinbaseWebsocketAgent> => {
-  // Get add order message from crypto ndjson
-
   /**
    * Message handler for subscriptions message type
    * @param {string} msg
@@ -170,10 +168,11 @@ export const createSubscription = async (
 };
 
 export default async () => {
-  const { addOrderBookSnapshot, addOrderMessage } = await cryptoNdjson('coinbase');
+  const { addTickerEntry, addOrderBookSnapshot, addOrderMessage } = await cryptoNdjson('coinbase');
   const channels = ['full', 'ticker'];
   const productIds = await getCoinbaseProducts();
   const handlers: CoinbaseSubscriptionHandlers = {
+    onTickerEntry: addTickerEntry,
     onBookMessage: addOrderMessage,
     onOrderSnapshot: addOrderBookSnapshot,
   };
