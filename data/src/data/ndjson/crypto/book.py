@@ -1,5 +1,6 @@
 import logging
 import json
+import gzip
 import os
 import re
 
@@ -32,7 +33,7 @@ def _get_book_order_filenames(
 
     # Define filename pattern
     book_orders_regex = re.compile(
-        f"{currency_pair}-book-orders-(\\d\\d\\d\\d\\d\\d\\d\\d)\\.ndjson"
+        f"{currency_pair}-book-orders-(\\d\\d\\d\\d\\d\\d\\d\\d)\\.ndjson\.gz"
     )
 
     # Define collection of all files mapped by datestrings
@@ -63,7 +64,7 @@ def get_book_order_stream(
 
     # Iterate datestrings
     for book_order_filename in book_order_filenames:
-        with open(book_order_filename, "r") as orders_file:
+        with gzip.open(book_order_filename, "r") as orders_file:
             for line in orders_file:
                 yield json.loads(line)
 
@@ -77,7 +78,7 @@ def get_book_snapshot(
 
     # Define filename pattern
     book_orders_snapshot_regex = re.compile(
-        f"{currency_pair}-book-(\\d\\d\\d\\d\\d\\d\\d\\d-\\d)\\.ndjson"
+        f"{currency_pair}-book-(\\d\\d\\d\\d\\d\\d\\d\\d-\\d)\\.ndjson\.gz"
     )
 
     # Find snapshot filename based on pattern

@@ -1,54 +1,138 @@
-from ndjson.crypto.book import get_book_order_stream
-from ndjson.crypto.book import get_book_snapshot
-from book.order import convert_order_to_numpy
+from data.ndjson.crypto.book import get_book_order_stream
+from data.ndjson.crypto.book import get_book_snapshot
+from data.book.order import convert_order_to_numpy
 
+from sortedcontainers import SortedDict
 import numpy as np
+
 import logging
+
+from typing import Union
 
 
 class OrderBook:
 
-    # Order book details
-    session_name: str = ""
-    exchange: str = ""
-    currency_pair: str = ""
-
-    # Define order book
-    bids = np.array()
-    asks = np.array()
-    sequence: int = 0
-    time: int = 0
+    # Define floating point precision for price
+    _PRICE_PRECISION = 2
 
     def __init__(self, session_name: str, exchange: str, currency_pair: str):
 
         # Define module logger
         self.logger = logging.getLogger(f"{__name__}.{exchange}.{currency_pair}")
 
-        # Save constructor params
+        # Order book meta
         self.session_name = session_name
         self.exchange = exchange
         self.currency_pair = currency_pair
 
+        # Define order book
+        self._bids = SortedDict()
+        self._asks = SortedDict()
+        self._sequence: int = 0
+        self._time: int = 0
+        self._ticker: float = 0
+        self._spread: float = 0
+
         # Read order book snapshot from file
         order_book_snapshot = get_book_snapshot(session_name, exchange, currency_pair)
 
-        # Get bids and asks in np array format
-        self.bids = np.array(map(convert_order_to_numpy, order_book_snapshot["bids"]))
-        self.asks = np.array(map(convert_order_to_numpy, order_book_snapshot["asks"]))
-        self.sequence = ""
+        # Ingest snapshot bids and asks
+        for bid in order_book_snapshot["bids"]:
+            self._add_order(bid)
+        for ask in order_book_snapshot["asks"]:
+            self._add_order(ask)
+
+        # Get stream for incoming new orders
         self.order_stream = get_book_order_stream(session_name, exchange, currency_pair)
 
-    def process_order(self, order: dict):
+    def snapshot(self) -> np.array:
+        return np.array(
+            [
+                self._sequence,
+                self._time,
+                self._ticker,
+                self._spread,
+                [self._bids[price] for price in self._bids],
+                [self._asks[price] for price in self._asks],
+            ]
+        )
+
+    def _round_price(self, price: float) -> float:
+        return round(price, self._PRICE_PRECISION)
+
+    def _add_order(self, order: dict):
+        """Add an order to the order book"""
+
+        # Get the rounded price and side boolean
+        price = self._round_price(order["price"])
+        buy: bool = order["side"] == "buy"
+
+        # Get asks or bids depending on side
+        orders = self.get_asks(price) if buy else self.get_bids(price)
+
+        # Convert to numpy array
+        np_order = convert_order_to_numpy(order)
+        if orders is None:
+            orders = np.array([np_order])
+        else:
+            orders.append(np_order)
+
+        # Update bids or asks depending on side
+        if buy:
+            self._bids[price] = orders
+        else:
+            self._asks[price] = orders
+
+    def get_bids(self, price: float):
+        """Get bids from order book for specific price"""
+        round_price = self._round_price(price)
+        return self._bids.get(round_price)
+
+    def get_asks(self, price: float):
+        """Get asks from order book for specific price"""
+        round_price = self._round_price(price)
+        return self._asks.get(round_price)
+
+    def _remove_order(self, order: dict):
+        """Remove bid order from order book"""
+        price = self._round_price(order["price"])
+        orders: Union[np.array, None] = None
+        buy: bool = order["side"] == "buy"
+
+        if buy:
+            orders = self.get_asks(price)
+        else:
+            orders = self.get_bids(price)
+
+        if orders is None:
+            self.logger.warn(
+                "Not removing bid at price {price} without entries in book"
+            )
+
+        # Remove order from orders sorted dict
+        else:
+            # Remove bids with matching id
+            orders = [o for o in orders if o["id"] != order["id"]]
+            if len(orders) > 0:
+                if buy:
+                    self._bids[price] = orders
+                else:
+                    self._asks[price] = orders
+            else:
+                if buy:
+                    del self._bids[price]
+                else:
+                    del self._asks[price]
+
+    def _process_order(self, order: dict):
+        """Process new order into order book"""
 
         # Assert proper sequence order
-        if self.sequence >= order["sequence"]:
+        if self._sequence >= order["sequence"]:
             self.logger.warning(
-                f"Got bad sequenced order: {self.sequence} vs {order['sequence']}"
+                f"Got bad sequenced order: {self._sequence} vs {order['sequence']}"
             )
             return
-
-        # Update sequence
-        self.sequence = order["sequence"]
 
         # Handle order of types
         order_type = order["type"]
@@ -73,29 +157,84 @@ class OrderBook:
         else:
             raise Exception(f"Unrecognized order type: {order_type}")
 
-        self.sequence = order["sequence"]
-        self.time = order["time"]
+        # Update last sequence and time
+        self._sequence = order["sequence"]
+        self._time = order["time"]
 
-    def _process_recieved_order(self, order_dict: dict):
+    def _process_recieved_order(self, order: dict):
         """Process a receieved order"""
         # Get order details
-        order = convert_order_to_numpy(order_dict)
-        if order_dict["side"] == "buy":
-            self.bids.append(order)
-        elif order_dict["side"] == "sell":
-            self.asks.append(order)
+        self._add_order(order)
 
     def _process_open_order(self, order: dict):
-        pass
+        """Process an opened order"""
+        self._add_order(order)
 
     def _process_done_order(self, order: dict):
-        pass
+        self._remove_order(order)
 
     def _process_match_order(self, order: dict):
-        pass
+        """Process a match order"""
+
+        # Get order details
+        price = self._round_price(order["price"])
+        size = order["size"]
+        orders: Union[np.array, None] = None
+        buy: bool = order["side"] == "buy"
+
+        # Get orders from book depending on side
+        orders = self.get_bids(price) if buy else self.get_asks(price)
+
+        # Can't match if there are no orders
+        if orders is None:
+            self.logger.warning("Can't match at price {price} without order book bids!")
+            return
+
+        # Matching id must be first order
+        if orders[0]["id"] != order["maker_order_id"]:
+            self.logger.warning("Maker order id does not match first order!")
+            return
+
+        # Remove order if fully matched
+        if orders[0]["size"] == size:
+            if buy:
+                self._bids[price] = orders[1:]
+            else:
+                self._asks[price] = orders[1:]
+
+        # Update size if partial match
+        else:
+            orders[0]["size"] -= size
+            if buy:
+                self._bids[price] = orders
+            else:
+                self._asks[price] = orders
+
+        self._ticker = order["price"]
 
     def _process_change_order(self, order: dict):
-        pass
+        """Process a change order"""
+
+        # Get order details
+        price = self._round_price(order["price"])
+        orders: Union[np.array, None] = None
+        buy: bool = order["side"] == "buy"
+
+        # Get orders from book depending on side
+        orders = self.get_bids(price) if buy else self.get_asks(price)
+
+        # Make sure order specific in order book
+        if not orders or not any(o["id"] == order["id"] for o in orders):
+            self.logger.warning("Could not find order to change!")
+            return
+
+        index = [o["id"] for o in orders].index(order["id"])
+        orders[index]["size"] = order["new_size"]
+
+        if buy:
+            self._bids[price] = orders
+        else:
+            self._asks[price] = orders
 
     def _process_activate_order(self, order: dict):
-        pass
+        self.logger.warning("What the fuck is an activate order?!")
