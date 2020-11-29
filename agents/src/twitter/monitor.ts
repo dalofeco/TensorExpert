@@ -31,11 +31,18 @@ const monitorAgent = (
 ): Promise<() => Promise<void>> => {
   const logger = WinstonModuleLog(`twitter.monitor.${name}`);
 
-  // Define handlers for stream
+  /**
+   * Handle stream errors
+   * @param {Error} err
+   */
   const onError = (err: Error) => {
     logger.debug('Got error from Twitter API', { error: err });
   };
 
+  /**
+   * Handle stream data chunk
+   * @param {any} chunk
+   */
   const onData = (chunk: any): void => {
     // Handle undefined data
     if (!chunk) {
@@ -67,6 +74,10 @@ const monitorAgent = (
     }
   };
 
+  /**
+   * Handle twitter stream close event
+   * @param {Error | null | undefined} err
+   */
   const onClose = (err?: Error | null) => {
     if (err) logger.error('Closed twitter monitoring connection with error', { error: err });
     logger.info('Disconnected from Twitter API');
@@ -108,6 +119,9 @@ const monitorAgent = (
       stream.on('data', onRawData);
       stream.on('error', onError);
       stream.on('close', onClose);
+
+      // Call on open handler
+      if (handlers.onOpen) handlers.onOpen();
 
       const stop = () =>
         new Promise<void>((resolve) => {

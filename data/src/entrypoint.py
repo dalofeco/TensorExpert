@@ -3,7 +3,6 @@ from config.log import configure_logger
 import sys
 import asyncio
 
-from data.hdf5.dataset import create_dataset_from_influxdb
 from data.hdf5.pipeline import sample_pipeline
 from agent.monitor import monitor_influxdb_agents
 
@@ -54,23 +53,6 @@ def dataset():
                 name, exchange, currency_pair, start_time, end_time
             )
         )
-
-    # Agent actions
-    elif action == "agent":
-
-        # Assert expected num of args
-        if len(sys.argv) != 4:
-            return print_usage_and_exit()
-
-        # Get args
-        agent_action = sys.argv[3]
-
-        # Monitor agents from influxdb
-        if agent_action == "monitor":
-            monitor_influxdb_agents()
-
-        else:
-            return print_usage_and_exit()
 
     # Sample a dataset
     elif action == "sample":

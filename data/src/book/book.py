@@ -1,6 +1,6 @@
 from data.ndjson.crypto.book import get_book_order_stream
 from data.ndjson.crypto.book import get_book_snapshot
-from data.book.order import convert_order_to_numpy
+from book.order import convert_order_to_numpy
 
 from sortedcontainers import SortedDict
 import numpy as np
@@ -13,14 +13,14 @@ from typing import Union
 class OrderBook:
 
     # Define floating point precision for price
-    _PRICE_PRECISION = 2
+    _PRICE_PRECISION = 8
 
     def __init__(self, session_name: str, exchange: str, currency_pair: str):
 
         # Define module logger
         self.logger = logging.getLogger(f"{__name__}.{exchange}.{currency_pair}")
 
-        # Order book meta
+        # Order book details
         self.session_name = session_name
         self.exchange = exchange
         self.currency_pair = currency_pair
@@ -28,10 +28,18 @@ class OrderBook:
         # Define order book
         self._bids = SortedDict()
         self._asks = SortedDict()
+
+        # Order book metadata
         self._sequence: int = 0
         self._time: int = 0
+
+        # Metrics
         self._ticker: float = 0
         self._spread: float = 0
+        self._volume: float = 0
+
+        self._maximum: float = 0
+        self._minimum: float = float("inf")
 
         # Read order book snapshot from file
         order_book_snapshot = get_book_snapshot(session_name, exchange, currency_pair)
@@ -45,17 +53,61 @@ class OrderBook:
         # Get stream for incoming new orders
         self.order_stream = get_book_order_stream(session_name, exchange, currency_pair)
 
-    def snapshot(self) -> np.array:
-        return np.array(
-            [
-                self._sequence,
-                self._time,
-                self._ticker,
-                self._spread,
-                [self._bids[price] for price in self._bids],
-                [self._asks[price] for price in self._asks],
-            ]
-        )
+    def metrics(self) -> dict:
+
+        depth_book = SortedDict()
+        
+        # Get all price points for bids
+        for price in self._bids:
+            depth_book[price] = self.get_bids_depth(price)
+
+        # Get all price points for asks
+        for price in self._asks:
+            depth_book[price] = self.get_asks_depth(price)
+
+        # Calculate
+        n: int = sum([len(depth_book[price]) for price in depth_book])
+        price_sum: float = sum([price * depth_book[price] for price in depth_book])
+        avg_price = price_sum / n
+
+        # Concatenate all orders
+        all_orders = np.concatenate(bid_orders, ask_orders)
+        all_depths =
+
+
+        return {
+            "sequence": self._sequence,
+            "time": self._time,
+            "ticker": self._ticker,
+            "spread": self._spread,
+            "mid_price": (self.get_best_ask() - self.get_best_bid()) / 2,
+        }
+
+    def level2_snapshot(self) -> dict:
+        """Get a level 2 snapshot"""
+
+        bids_depth = SortedDict()
+        for price in self._bids:
+            bids_depth[price] = self.get_bids_depth(price)
+
+        # Calculate depth of
+        asks_depth = SortedDict()
+        for price in self._asks:
+            asks_depth[price] = self.get_asks_depth(price)
+
+        return {
+            **self.metrics(),
+            "bids": bids_depth,
+            "asks": asks_depth,
+        }
+
+    def level3_snapshot(self) -> dict:
+        """Get a raw level 3 snapshot"""
+        return {
+            **self.metrics(),
+            "bids": [self._bids[price] for price in self._bids],
+            "asks": [self._asks[price] for price in self._asks],
+        }
 
     def _round_price(self, price: float) -> float:
         return round(price, self._PRICE_PRECISION)
@@ -83,15 +135,31 @@ class OrderBook:
         else:
             self._asks[price] = orders
 
+    def get_best_bid(self):
+        return self._bids.peekitem(-1)[0]
+
+    def get_best_ask(self):
+        return self._asks.peekitem(0)[0]
+
     def get_bids(self, price: float):
         """Get bids from order book for specific price"""
         round_price = self._round_price(price)
         return self._bids.get(round_price)
 
+    def get_bids_depth(self, price: float) -> float:
+        round_price = self._round_price(price)
+        bids = self.get_bids(round_price)
+        return sum([bid["size"] for bid in bids])
+
     def get_asks(self, price: float):
         """Get asks from order book for specific price"""
         round_price = self._round_price(price)
         return self._asks.get(round_price)
+
+    def get_asks_depth(self, price: float) -> float:
+        round_price = self._round_price(price)
+        asks = self.get_asks(round_price)
+        return sum([ask["size"] for ask in asks])
 
     def _remove_order(self, order: dict):
         """Remove bid order from order book"""
