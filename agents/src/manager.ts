@@ -13,12 +13,11 @@ const BINANCE_AGENT_CONFIG: AgentConfig = {
   name: 'binance',
   generator: binanceAgent,
 };
-const TWITTER_AGENT_CONFIG: AgentConfig = {
+const TWITTER_FILTER_AGENT_CONFIG: AgentConfig = {
   name: 'twitter-filter',
   generator: filteredTwitterAgent,
 };
-
-const TWITTER_GLOBAL_AGENT_CONFIG: AgentConfig = {
+const TWITTER_SAMPLE_AGENT_CONFIG: AgentConfig = {
   name: 'twitter-sample',
   generator: sampledTwitterAgent,
 };
@@ -26,8 +25,8 @@ const TWITTER_GLOBAL_AGENT_CONFIG: AgentConfig = {
 const DEFAULT_AGENT_CONFIGS: AgentConfig[] = [
   COINBASE_AGENT_CONFIG,
   BINANCE_AGENT_CONFIG,
-  TWITTER_AGENT_CONFIG,
-  TWITTER_GLOBAL_AGENT_CONFIG,
+  TWITTER_FILTER_AGENT_CONFIG,
+  TWITTER_SAMPLE_AGENT_CONFIG,
 ];
 
 const logger = WinstonModuleLog('manager');
@@ -110,7 +109,7 @@ export const startCryptoAgents = (): Promise<void> => {
 export const startTwitterAgent = (): Promise<void> => {
   logger.info('Starting twitter agent');
   active = true;
-  return startAgents([TWITTER_AGENT_CONFIG, TWITTER_GLOBAL_AGENT_CONFIG]);
+  return startAgents([TWITTER_FILTER_AGENT_CONFIG, TWITTER_SAMPLE_AGENT_CONFIG]);
 };
 
 export const stopAgents = (): Promise<void> => {
