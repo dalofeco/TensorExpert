@@ -4,7 +4,7 @@
 mode=$1
 
 # Install build node modules
-yarn install
+NODE_ENV=development yarn install
 
 if [ $mode = "development" ]; then
     # Run development build

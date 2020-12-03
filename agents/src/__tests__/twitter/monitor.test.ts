@@ -1,5 +1,5 @@
 import { Tweet } from '../../twitter';
-import monitorTwitter from '../../twitter/monitor';
+import { monitorSampledAgent } from '../../twitter/monitor';
 import wait from '../utils/wait';
 
 describe('monitor twitter for keywords and key user activity', () => {
@@ -10,7 +10,7 @@ describe('monitor twitter for keywords and key user activity', () => {
       expect(tweet.text).toBeDefined();
       total += 1;
     };
-    const disconnect = await monitorTwitter({ onTweet });
+    const disconnect = await monitorSampledAgent({ onTweet });
     await wait(5000);
     expect(total).toBeGreaterThan(5);
     await disconnect();

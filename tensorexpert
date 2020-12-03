@@ -1,122 +1,21 @@
 #!/bin/bash
 cd "${0%/*}"
 
-# Define default compose documents and prefix
-compose="docker-compose.yml"
-prefix="tensorexpert"
-
-# Alternate compose files
-if [ "$1" = "dev" ]; then
-    compose="docker-compose-dev.yml"
-    export MODE="dev"
-    shift 1
-else
-    compose="docker-compose.yml"
-    export MODE="production"
-fi
-
 # Get module and args
 module=$1
 args=${@:2}
 
 ### Agents Module
 if [ "$module" = "agents" ]; then
-
-    # Get action parameter
-    action="$2"
-    args="${@:3}"
-
-    if [ "$action" = "test" ]; then
-        
-        # Dev testing command option
-        command="test"
-        if [ "$MODE" = "dev" ]; then
-            command="test:dev"
-        fi
-
-        args=${@:3}
-        docker-compose -p $prefix -f $compose run --rm --use-aliases \
-            --name tensorexpert-agents-test  tensorexpert-agents $command $args
-        docker-compose -p $prefix -f $compose down 
-        
-    elif [ "$action" = "stop" ]; then
-        docker stop tensorexpert-agents
-        docker rm tensorexpert-agents
-
-    elif [ "$2" = "background" ]; then
-        docker-compose -p $prefix -f $compose run --service-ports --use-aliases --name tensorexpert-agents -d tensorexpert-agents start $args
-    
-    elif [ "$MODE" = "dev" ]; then
-        docker-compose -p $prefix -f $compose run --service-ports --use-aliases --rm --name tensorexpert-agents-dev tensorexpert-agents dev $action $args
-
-    else  # normal linked start session
-        docker-compose -p $prefix -f $compose run --service-ports --use-aliases --rm --name tensorexpert-agents tensorexpert-agents start $action $args
-    fi
+    ./agents/agents $args
 
 ### Data Module
 elif [ "$module" = "data" ]; then
-
-    # Switch based on action
-    if [ "$action" = "run" ]; then
-        docker-compose -p $prefix -f $compose run --rm --use-aliases --service-ports --name tensorexpert-data-run tensorexpert-data $args
-        
-    elif [ "$action" = "test" ]; then
-        docker-compose -p $prefix -f $compose run --use-aliases --rm --name data-test tensorexpert-data test $args
-        docker-compose -p $prefix -f $compose down 
-    fi
-
-###
-### External Modules
-###
-elif [ "$module" = "influxdb" ]; then
-    if [ "$2" = "stop" ]; then
-        docker-compose -p tensorexpert stop tensorexpert-influxdb
-        docker-compose -p tensorexpert rm tensorexpert-influxdb
-    fi
-
-elif [ "$module" = "grafana" ]; then
-    if [ "$action" = "stop" ]; then
-        docker stop tensorexpert-grafana
-        docker rm tensorexpert-grafana
-    elif [ "$action" = "background" ]; then
-        docker-compose -f $compose -p $prefix run --use-aliases --service-ports --name tensorexpert-grafana -d grafana
-    else
-        docker-compose -f $compose -p $prefix run --rm --use-aliases --service-ports --name tensorexpert-grafana grafana
-    fi
-
-###
-### Docker Stuff
-###
-elif [ "$module" = "down" ]; then
-    docker-compose -p $prefix -f $compose down
-
-elif [ "$module" = "build" ]; then
-    docker-compose -p $prefix -f $compose build $args
-
-elif [ "$module" = "buildx" ]; then
-    if [ "$2" = "agents" ]; then
-        export $(cat .env | xargs)
-        docker buildx build --tag dalofeco/tensorexpert-agents --platform linux/amd64,linux/arm/v7 -f agents/docker/Dockerfile agents --push
-    else
-        <&2 echo "Usage: ./tensorexpert buildx <module>"
-    fi
-
-elif [ "$module" = "logs" ]; then
-
-    if [ "$2" = "agents" ]; then
-        docker-compose -p $prefix -f $compose logs -f tensorexpert-agents
-
-    elif [ "$2" = "data-agents" ]; then
-        docker-compose -p $prefix -f $compose logs -f tensorexpert-data-agents
-    
-    else
-        docker-compose -p $prefix -f $compose logs -f
-    fi
+    ./data/data $args
 
 else
     <&2 echo "tensorexpert-cli by dalofeco"
     <&2 echo "   usage: ./tensorexpert <module> <...args>"
     <&2 echo "   modules: agents    agent management"
     <&2 echo "            data      data toolkit"
-    <&2 echo "              grafana   data visualization interface"
 fi

@@ -1,8 +1,5 @@
 import fs from 'fs';
-import path from 'path';
-import zlib from 'zlib';
 import Stream from 'stream';
-import { path_config } from '../../config/env';
 import { WinstonModuleLog } from '../../config/winston';
 import { TEError } from '../../error';
 
@@ -20,7 +17,7 @@ export interface ManagedNdjsonStream {
   stream: Stream.Writable;
   heartbeat: number;
   interval: NodeJS.Timeout;
-  close: () => void;
+  close: () => Promise<void>;
 }
 
 // Define module tracked open streams
@@ -41,19 +38,23 @@ export const removeManagedStream = (name: string): void => {
  * Close and remove managed stream from module tracked
  * @param {string} name
  */
-export const closeManagedStream = (name: string): void => {
-  if (name && managedStreams[name]) {
-    managedStreams[name].close();
+export const closeManagedStream = (name: string): Promise<void> => {
+  if (!name || !managedStreams[name]) {
+    logger.debug(`Stream ${name} not found to close`);
+    return Promise.resolve();
+  }
+
+  return managedStreams[name].close().then(() => {
     removeManagedStream(name);
     logger.debug(`Closed ${name} stream`);
-  } else logger.debug(`Stream ${name} not found to close`);
+  });
 };
 
 /**
  * Close all active ndjson streams
  */
-export const closeAllStreams = (): void => {
-  Object.keys(managedStreams).forEach(closeManagedStream);
+export const closeAllStreams = (): Promise<PromiseSettledResult<void>[]> => {
+  return Promise.allSettled(Object.keys(managedStreams).map(closeManagedStream));
 };
 
 /**
@@ -61,18 +62,17 @@ export const closeAllStreams = (): void => {
  * @param {string} filename - name of file to open
  * @returns {fs.WriteStream}
  */
-export const fileWriteStream = (filename: string): fs.WriteStream => {
-  const filepath = path.join(path_config.ndjson_data, filename);
+export const fileWriteStream = (filepath: string): fs.WriteStream => {
   const stream = fs.createWriteStream(filepath, { flags: 'a' });
 
   stream.on('open', () => {
-    logger.debug(`Opened ${filename} stream`);
+    logger.debug(`Opened ${filepath.split('.').pop()} stream`);
   });
   stream.on('error', (err) => {
     logger.error('An error occurred with ndjson write stream', { error: err });
   });
   stream.on('close', () => {
-    logger.debug(`${filename} closed`);
+    logger.debug(`File ${filepath.split('.').pop()} closed`);
   });
   return stream;
 };
@@ -103,20 +103,21 @@ export const ndjsonManagedStream = (filename: string): ManagedNdjsonStream => {
     stream,
     heartbeat: 0,
     interval,
-    close: () => stream.end(),
+    close: () =>
+      new Promise((resolve, reject) => {
+        try {
+          stream.end(() => resolve());
+        } catch (e) {
+          reject(e);
+        }
+      }),
   };
-
-  // Define Gzip
-  const gzip = zlib.createGzip();
-  gzip.on('data', (data) => fileStream.write(data));
-  gzip.on('error', (err) => logger.error(err));
-  gzip.on('close', () => logger.info(`Closed gzip stream for ${filename}`));
 
   // Implement stream writing handler
   stream._write = (chunk: object, _encoding: BufferEncoding, callback: (err?: Error) => void): void => {
     try {
       const jsonChunk = JSON.stringify(chunk);
-      gzip.write(`${jsonChunk}\n`);
+      fileStream.write(`${jsonChunk}\n`);
       managedStream.heartbeat += 1;
       callback();
     } catch (err) {
@@ -127,10 +128,12 @@ export const ndjsonManagedStream = (filename: string): ManagedNdjsonStream => {
   // On stream end, close file and remove references
   stream._final = (callback: (err?: Error) => void) => {
     try {
-      gzip.close();
+      fileStream.on('close', () => {
+        logger.info(`Closed file stream for ${filename}`);
+        removeManagedStream(filename);
+        callback();
+      });
       fileStream.close();
-      removeManagedStream(filename);
-      callback();
     } catch (err) {
       callback(err);
     }

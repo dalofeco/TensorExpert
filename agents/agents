@@ -1,0 +1,86 @@
+#!/bin/bash
+cd "${0%/*}"
+
+# Load env variables
+export $(cat ../.env | xargs)
+
+# Get module and args
+action=$1
+args=${@:2}
+
+
+if [ "$action" = "dev" ] || [ "$action" = "development" ]; then
+
+    if [ ! -z "$2" ]; then
+        action="$2"
+        args=${@:3}
+    fi
+    
+    docker run \
+        --name tensorexpert-agents-dev \
+        -e TWITTER_FILTER_BEARER_TOKEN=${TWITTER_FILTER_BEARER_TOKEN} \
+        -e TWITTER_SAMPLE_BEARER_TOKEN=${TWITTER_SAMPLE_BEARER_TOKEN} \
+        -v $NDJSON_DATA_DIR:/var/lib/tensorexpert/ndjson \
+        -v $AGENTS_LOG_DIR:/var/log/tensorexpert/agents \
+        -v $PWD/src:/usr/local/tensorexpert/agents/src:ro \
+        --rm \
+        dalofeco/tensorexpert-agents-dev $action $args
+
+
+elif [ "$action" = "stop" ]; then
+    docker stop tensorexpert-agents
+    docker rm tensorexpert-agents
+
+elif [ "$action" = "stop-dev" ]; then
+    docker stop tensorexpert-agents-dev
+    docker rm tensorexpert-agents-dev
+
+elif [ "$action" = "restart" ]; then
+    ./$0 stop
+    ./$0 start
+
+elif [ "$action" = "build" ]; then
+    if [ "$2" = "dev" ] || [ "$2" = "development" ]; then
+        docker build \
+            --build-arg mode=development \
+            --build-arg uid=1020 \
+            --build-arg gid=1020 \
+            --file docker/Dockerfile \
+            --tag dalofeco/tensorexpert-agents-dev \
+            .
+    
+    else
+        docker build \
+            --build-arg mode=production \
+            --build-arg uid=1020 \
+            --build-arg gid=1020 \
+            --file docker/Dockerfile \
+            --tag dalofeco/tensorexpert-agents \
+            .
+    fi
+
+elif [ "$action" = "buildx" ]; then
+    docker buildx build \
+        --build-arg mode=production \
+        --build-arg uid=1020 \
+        --build-arg gid=1020 \
+        --tag dalofeco/tensorexpert-agents \
+        --platform linux/amd64,linux/arm/v7 \
+        -f docker/Dockerfile \
+        . --push
+
+else
+
+    # Default action is start
+    if [ -z "$action" ]; then
+        action="start"
+    fi
+    
+    docker run \
+        --name tensorexpert-agents \
+        -v $NDJSON_DATA_DIR:/var/lib/tensorexpert/ndjson \
+        -v $AGENTS_LOG_DIR:/var/log/tensorexpert/agents \
+        --rm \
+        -d \
+        dalofeco/tensorexpert-agents $action $args
+fi

@@ -29,14 +29,14 @@ const monitorAgent = (
   endpoint: string,
   twitterToken: string,
 ): Promise<() => Promise<void>> => {
-  const logger = WinstonModuleLog(`twitter.monitor.${name}`);
+  const logger = WinstonModuleLog('twitter.monitor');
 
   /**
    * Handle stream errors
    * @param {Error} err
    */
   const onError = (err: Error) => {
-    logger.debug('Got error from Twitter API', { error: err });
+    logger.debug(`Got error from ${name} Twitter API`, { error: err });
   };
 
   /**
@@ -46,7 +46,7 @@ const monitorAgent = (
   const onData = (chunk: any): void => {
     // Handle undefined data
     if (!chunk) {
-      logger.warning('Got no data in data handler function!');
+      logger.warning(`Got no data in ${name} data handler function!`);
       return;
     }
 
@@ -63,7 +63,7 @@ const monitorAgent = (
     if (jsonData) {
       // Check errors supplied via stream
       if (jsonData.errors) {
-        logger.error(`Got ${jsonData.errors.length} errors from twitter stream`);
+        logger.error(`Got ${jsonData.errors.length} errors from ${name} twitter stream`);
         jsonData.errors.map((err: object) => logger.error(JSON.stringify(err, null, 2)));
         return;
       }
@@ -79,8 +79,8 @@ const monitorAgent = (
    * @param {Error | null | undefined} err
    */
   const onClose = (err?: Error | null) => {
-    if (err) logger.error('Closed twitter monitoring connection with error', { error: err });
-    logger.info('Disconnected from Twitter API');
+    if (err) logger.error(`Closed ${name} twitter monitoring connection with error`, { error: err });
+    logger.info(`Disconnected from ${name} Twitter API`);
     if (handlers.onClose) handlers.onClose();
   };
 
@@ -92,9 +92,9 @@ const monitorAgent = (
       timeout: 31000,
     })
     .then((res) => {
-      if (res.status !== 200) throw new TwitterApiError('Invalid response code when initiating stream!');
+      if (res.status !== 200) throw new TwitterApiError(`Invalid response code when initiating ${name} stream!`);
 
-      logger.info(`Initiated connection with Twitter API (${res.status})`);
+      logger.info(`Initiated connection with ${name} Twitter API (${res.status})`);
       const stream = res.data as Stream.Readable;
       let heartbeatsSinceData = 0;
       const heartbeatsTimeout = 60; // 20 mins
@@ -104,9 +104,9 @@ const monitorAgent = (
         // Handle heartbeat
         if (rawData.length === 2 && rawData[0] === '\r' && rawData[1] === '\n') {
           heartbeatsSinceData += 1;
-          logger.debug(`Got heartbeat ${heartbeatsSinceData}`);
+          logger.debug(`Got ${name} heartbeat ${heartbeatsSinceData}`);
           if (heartbeatsSinceData > heartbeatsTimeout) {
-            logger.warning(`Disconnecting after ${heartbeatsTimeout} heartbeats with no data`);
+            logger.warning(`Disconnecting ${name} after ${heartbeatsTimeout} heartbeats with no data`);
             stream.destroy();
           }
         } else {
@@ -125,12 +125,12 @@ const monitorAgent = (
 
       const stop = () =>
         new Promise<void>((resolve) => {
-          stream.on('error', (err?: Error) => logger.warning('Stream error on closing', { error: err }));
+          stream.on('error', (err?: Error) => logger.warning(`Stream ${name} error on closing`, { error: err }));
           stream.on('close', (err?: Error) => {
             onClose(err);
             resolve();
           });
-          stream.destroy(new Error('Client closed connection'));
+          stream.destroy(new Error(`Client closed ${name} connection`));
         });
 
       return stop;
@@ -138,16 +138,16 @@ const monitorAgent = (
     .catch((err) => {
       if (err.response) {
         if (err.response.status === 400) {
-          logger.error('Not authenticated to API!');
-          throw new TwitterApiError('Not authenticated to API!');
+          logger.warning(`Not authenticated to ${name} API!`);
+          throw new TwitterApiError(`Not authenticated to ${name} API!`);
         }
         if (err.response.status === 429) {
-          logger.warning('Twitter API is imposing rate limiting.');
-          throw new TwitterRateLimitingError('Twitter API is imposing rate limiting.');
+          logger.warning(`Twitter API ${name} is imposing rate limiting.`);
+          throw new TwitterRateLimitingError(`Twitter API ${name} is imposing rate limiting.`);
         }
       }
-      logger.error('An unknown error occurred with the twitter stream.', { error: err });
-      throw new AgentError('An unknown error occurred with the twitter stream.');
+      logger.error(`An unknown error occurred with the ${name} twitter stream.`, { error: err });
+      throw new AgentError(`An unknown error occurred with the ${name} twitter stream.`);
     });
 };
 

@@ -222,8 +222,8 @@ export const createSubscription = async (
   };
 };
 
-export default async () => {
-  const { addTickerEntry, addOrderBookSnapshot, addOrderMessage } = await cryptoNdjson('coinbase');
+export default async (): Promise<CoinbaseWebsocketAgent> => {
+  const { addTickerEntry, addOrderBookSnapshot, addOrderMessage, close } = await cryptoNdjson('coinbase');
   const channels = ['full', 'ticker'];
   const productIds = await getCoinbaseProducts();
   const handlers: CoinbaseSubscriptionHandlers = {
@@ -231,7 +231,19 @@ export default async () => {
     onBookMessage: addOrderMessage,
     onOrderSnapshot: addOrderBookSnapshot,
   };
-  return createSubscription(channels, productIds, handlers);
+  const wsAgent = await createSubscription(channels, productIds, handlers);
+  const stop = () =>
+    wsAgent
+      .disconnect()
+      .then(() => close())
+      .then(() => undefined);
+
+  const coinbaseAgent: CoinbaseWebsocketAgent = {
+    ...wsAgent,
+    disconnect: stop,
+  };
+
+  return coinbaseAgent;
 };
 
 export interface CoinbaseSubscriptionHandlers {

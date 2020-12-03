@@ -158,11 +158,23 @@ export const subscribeTicker = (handlers: BinanceTickerAgentHandlers): Promise<B
  * @returns {BinanceAgent}
  */
 export default async () => {
-  const { addTickerEntry } = await cryptoNdjson(binanceDatabase);
+  const { addTickerEntry, close } = await cryptoNdjson(binanceDatabase);
   const handlers: BinanceTickerAgentHandlers = {
     onTickerEntry: addTickerEntry,
   };
-  return subscribeTicker(handlers);
+  const wsAgent = await subscribeTicker(handlers);
+  const stop = () =>
+    wsAgent
+      .disconnect()
+      .then(() => close())
+      .then(() => undefined);
+
+  const binanceAgent: BinanceAgent = {
+    ...wsAgent,
+    disconnect: stop,
+  };
+
+  return binanceAgent;
 };
 
 export interface BinanceAgent extends WebsocketAgent {}

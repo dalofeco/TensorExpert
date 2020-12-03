@@ -1,7 +1,7 @@
 import { Tweet } from '..';
 import { TwitterAgentHandlers } from '../agent';
 
-export default jest.fn().mockImplementation(({ onTweet, onClose, onOpen }: TwitterAgentHandlers) => {
+const mockSubscription = jest.fn().mockImplementation(({ onTweet, onClose, onOpen }: TwitterAgentHandlers) => {
   let count = 0;
   if (onOpen) onOpen();
   const interval = setInterval(() => {
@@ -31,3 +31,6 @@ export default jest.fn().mockImplementation(({ onTweet, onClose, onOpen }: Twitt
 
   return disconnect;
 });
+
+export const monitorFilteredAgent = mockSubscription;
+export const monitorSampledAgent = mockSubscription;

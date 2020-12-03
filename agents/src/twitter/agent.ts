@@ -93,8 +93,8 @@ export interface TwitterAgentHandlers {
 }
 export type TweetFilter = (tweet: Tweet) => boolean;
 
-export const sampledTwitterAgent = (handlers: Partial<TwitterAgentHandlers>) => {
-  const twitterNdjsonHelper = twitterNdjson('sampled');
+export const sampledTwitterAgent = async (handlers: Partial<TwitterAgentHandlers>) => {
+  const twitterNdjsonHelper = await twitterNdjson('sampled');
   const userFilter: TweetFilter = (tweet: Tweet) => {
     return tweet.user_followers > 100 && tweet.user_following > 100;
   };
@@ -105,8 +105,8 @@ export const sampledTwitterAgent = (handlers: Partial<TwitterAgentHandlers>) => 
   return twitterAgent(allHandlers, [userFilter], monitorSampledAgent, 'sampled');
 };
 
-export const filteredTwitterAgent = (handlers: Partial<TwitterAgentHandlers>) => {
-  const twitterNdjsonHelper = twitterNdjson('filtered');
+export const filteredTwitterAgent = async (handlers: Partial<TwitterAgentHandlers>) => {
+  const twitterNdjsonHelper = await twitterNdjson('filtered');
   const allHandlers: TwitterAgentHandlers = {
     ...handlers,
     onTweet: twitterNdjsonHelper.addTweet,

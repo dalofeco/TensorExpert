@@ -1,13 +1,13 @@
 /* eslint-disable import/prefer-default-export */
 import path from 'path';
+import { path_config } from '../../config/env';
+import { WinstonModuleLog } from '../../config/winston';
 import { CoinbaseBookMessage } from '../../crypto/coinbase/book';
 import { PriceTickEntry } from '../../crypto';
 import { NdjsonHelper } from './helper';
 import { OrderBook } from '../../schema';
 import { mkdir, mkdirp } from '../../utils';
-import { WinstonModuleLog } from '../../config/winston';
 import { getStream, closeManagedStream, closeAllStreams, NdjsonError } from './stream';
-import { path_config } from '../../config/env';
 
 const logger = WinstonModuleLog('data.ndjson');
 
@@ -18,39 +18,32 @@ const logger = WinstonModuleLog('data.ndjson');
  */
 export const cryptoNdjson = (exchange: string): Promise<CryptoNdjsonHelper> => {
   const sessionNow = new Date();
-  const sessionDatestring =
-    `${sessionNow.getFullYear()}${sessionNow.getMonth()}${sessionNow.getDate()}` +
-    `${sessionNow.getHours()}${sessionNow.getMinutes()}`;
+  const year = sessionNow.getFullYear();
+  const month = (sessionNow.getMonth() + 1).toString().padStart(2, '0');
+  const day = sessionNow.getDate().toString().padStart(2, '0');
 
-  const sessionHome = `session-${sessionDatestring}`;
-  const exchangeHome = path.join(sessionHome, exchange);
-  const tickerHome = path.join(exchangeHome, 'ticker');
-  const orderBookHome = path.join(exchangeHome, 'book');
+  const sessionName = `session-${year}${month}${day}`;
+  const sessionHome = path.join(path_config.ndjson_data, sessionName);
+  const exchangePath = path.join(sessionHome, exchange);
+  const tickerPath = path.join(exchangePath, 'ticker');
+  const orderbookPath = path.join(exchangePath, 'book');
 
-  return mkdirp(path.join(path_config.ndjson_data, sessionHome))
-    .then(() => mkdir(path.join(path_config.ndjson_data, exchangeHome)))
-    .then(() =>
-      Promise.all([
-        mkdir(path.join(path_config.ndjson_data, tickerHome)),
-        mkdir(path.join(path_config.ndjson_data, orderBookHome)),
-      ]),
-    )
+  return mkdirp(sessionHome)
+    .then(() => mkdirp(exchangePath))
+    .then(() => Promise.all([mkdir(tickerPath), mkdir(orderbookPath)]))
     .then(() => ({
+      name: sessionName,
       addTickerEntry: (tick: PriceTickEntry, currencyPair: string) => {
-        const now = new Date(tick.time);
-        const datestring = `${now.getFullYear()}${now.getMonth()}${now.getDate()}`;
-        const filename = `${currencyPair}-${datestring}.ndjson.gz`;
-        const filepath = path.join(tickerHome, filename);
+        const filename = `${currencyPair}.ndjson`;
+        const filepath = path.join(tickerPath, filename);
         const managedStream = getStream(filepath);
         managedStream.stream.write(tick, (err) => {
           if (err) logger.error(err);
         });
       },
       addOrderBookSnapshot: (orderBook: OrderBook, currencyPair: string) => {
-        const now = new Date();
-        const datestring = `${now.getFullYear()}${now.getMonth()}${now.getDate()}-${now.getHours()}`;
-        const filename = `${currencyPair}-book-${datestring}.ndjson.gz`;
-        const filepath = path.join(orderBookHome, filename);
+        const filename = `${currencyPair}-book.ndjson`;
+        const filepath = path.join(orderbookPath, filename);
         const managedStream = getStream(filepath);
         managedStream.stream.write(orderBook, (err) => {
           if (err) logger.error(err);
@@ -58,16 +51,16 @@ export const cryptoNdjson = (exchange: string): Promise<CryptoNdjsonHelper> => {
         });
       },
       addOrderMessage: (orderMsg: CoinbaseBookMessage, currencyPair: string) => {
-        const now = new Date(orderMsg.time);
-        const datestring = `${now.getFullYear()}${now.getMonth()}${now.getDate()}`;
-        const filename = `${currencyPair}-book-orders-${datestring}.ndjson.gz`;
-        const filepath = path.join(orderBookHome, filename);
+        const filename = `${currencyPair}-orders.ndjson`;
+        const filepath = path.join(orderbookPath, filename);
         const managedStream = getStream(filepath);
         managedStream.stream.write(orderMsg, (err) => {
           if (err) logger.error(err);
         });
       },
-      close: closeAllStreams,
+      close: () => {
+        return closeAllStreams();
+      },
     }))
     .catch((err) => {
       logger.error(`Failed to create crypto ndjson helper for ${exchange}`, { error: err });
@@ -76,9 +69,11 @@ export const cryptoNdjson = (exchange: string): Promise<CryptoNdjsonHelper> => {
 };
 
 interface CryptoNdjsonHelper extends NdjsonHelper {
+  name: string;
   addTickerEntry: (priceTick: PriceTickEntry, currencyPair: string) => void;
   addOrderMessage: (orderMsg: CoinbaseBookMessage, currencyPair: string) => void;
   addOrderBookSnapshot: (orderBook: OrderBook, currencyPair: string) => void;
+  close: () => Promise<PromiseSettledResult<void>[]>;
 }
 
 export default cryptoNdjson;
