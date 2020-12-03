@@ -1,12 +1,13 @@
 from data.ndjson.crypto.book import get_book_order_stream
 from data.ndjson.crypto.book import get_book_snapshot
-from book.order import convert_order_to_numpy
+from crypto.order import convert_order_to_numpy
 
 from sortedcontainers import SortedDict
 import numpy as np
 
 import logging
 
+from typing import List
 from typing import Union
 
 
@@ -14,6 +15,11 @@ class OrderBook:
 
     # Define floating point precision for price
     _PRICE_PRECISION = 8
+
+    # Define indices for order numpy
+    _PRICE_IDX = 0
+    _SIZE_IDX = 1
+    _ID_IDX = 2
 
     def __init__(self, session_name: str, exchange: str, currency_pair: str):
 
@@ -44,19 +50,31 @@ class OrderBook:
         # Read order book snapshot from file
         order_book_snapshot = get_book_snapshot(session_name, exchange, currency_pair)
 
-        # Ingest snapshot bids and asks
+        # Ingest snapshot bids
         for bid in order_book_snapshot["bids"]:
-            self._add_order(bid)
+            self._add_order({**bid, "side": "buy"})
+
+        # Ingest snapshot asks
         for ask in order_book_snapshot["asks"]:
-            self._add_order(ask)
+            self._add_order({**ask, "side": "sell"})
 
         # Get stream for incoming new orders
         self.order_stream = get_book_order_stream(session_name, exchange, currency_pair)
 
-    def metrics(self) -> dict:
+    def metrics(self):
+        return {
+            "time": self._time,
+            "sequence": self._sequence,
+            "ticker": self._ticker,
+            "spread": self._spread,
+            "mid_price": (self.get_best_ask() - self.get_best_bid()) / 2,
+        }
+
+    def depth_book(self) -> SortedDict:
+        """Get an order depth book (level 2)"""
 
         depth_book = SortedDict()
-        
+
         # Get all price points for bids
         for price in self._bids:
             depth_book[price] = self.get_bids_depth(price)
@@ -65,23 +83,7 @@ class OrderBook:
         for price in self._asks:
             depth_book[price] = self.get_asks_depth(price)
 
-        # Calculate
-        n: int = sum([len(depth_book[price]) for price in depth_book])
-        price_sum: float = sum([price * depth_book[price] for price in depth_book])
-        avg_price = price_sum / n
-
-        # Concatenate all orders
-        all_orders = np.concatenate(bid_orders, ask_orders)
-        all_depths =
-
-
-        return {
-            "sequence": self._sequence,
-            "time": self._time,
-            "ticker": self._ticker,
-            "spread": self._spread,
-            "mid_price": (self.get_best_ask() - self.get_best_bid()) / 2,
-        }
+        return depth_book
 
     def level2_snapshot(self) -> dict:
         """Get a level 2 snapshot"""
@@ -135,13 +137,13 @@ class OrderBook:
         else:
             self._asks[price] = orders
 
-    def get_best_bid(self):
-        return self._bids.peekitem(-1)[0]
+    def get_best_bid(self) -> float:
+        return self._bids.peekitem(-1)[self._PRICE_IDX]
 
-    def get_best_ask(self):
-        return self._asks.peekitem(0)[0]
+    def get_best_ask(self) -> float:
+        return self._asks.peekitem(0)[self._PRICE_IDX]
 
-    def get_bids(self, price: float):
+    def get_bids(self, price: float) -> np.array:
         """Get bids from order book for specific price"""
         round_price = self._round_price(price)
         return self._bids.get(round_price)
@@ -149,9 +151,9 @@ class OrderBook:
     def get_bids_depth(self, price: float) -> float:
         round_price = self._round_price(price)
         bids = self.get_bids(round_price)
-        return sum([bid["size"] for bid in bids])
+        return sum([bid[self._SIZE_IDX] for bid in bids])
 
-    def get_asks(self, price: float):
+    def get_asks(self, price: float) -> np.array:
         """Get asks from order book for specific price"""
         round_price = self._round_price(price)
         return self._asks.get(round_price)
@@ -159,7 +161,14 @@ class OrderBook:
     def get_asks_depth(self, price: float) -> float:
         round_price = self._round_price(price)
         asks = self.get_asks(round_price)
-        return sum([ask["size"] for ask in asks])
+        return sum([ask[self._SIZE_IDX] for ask in asks])
+
+    def get_orders(self, price: float) -> float:
+        round_price = self._round_price(price)
+        if round_price >= self.get_best_ask():
+            return self.get_asks(round_price)
+        if round_price <= self.get_best_bid():
+            return self.get_bids(round_price)
 
     def _remove_order(self, order: dict):
         """Remove bid order from order book"""
@@ -180,7 +189,7 @@ class OrderBook:
         # Remove order from orders sorted dict
         else:
             # Remove bids with matching id
-            orders = [o for o in orders if o["id"] != order["id"]]
+            orders = [o for o in orders if o[self._ID_IDX] != order[self._ID_IDX]]
             if len(orders) > 0:
                 if buy:
                     self._bids[price] = orders
@@ -259,12 +268,12 @@ class OrderBook:
             return
 
         # Matching id must be first order
-        if orders[0]["id"] != order["maker_order_id"]:
+        if orders[0][self._ID_IDX] != order["maker_order_id"]:
             self.logger.warning("Maker order id does not match first order!")
             return
 
         # Remove order if fully matched
-        if orders[0]["size"] == size:
+        if orders[0][self._SIZE_IDX] == size:
             if buy:
                 self._bids[price] = orders[1:]
             else:
@@ -272,7 +281,7 @@ class OrderBook:
 
         # Update size if partial match
         else:
-            orders[0]["size"] -= size
+            orders[0][self._SIZE_IDX] -= size
             if buy:
                 self._bids[price] = orders
             else:
@@ -292,12 +301,12 @@ class OrderBook:
         orders = self.get_bids(price) if buy else self.get_asks(price)
 
         # Make sure order specific in order book
-        if not orders or not any(o["id"] == order["id"] for o in orders):
+        if not orders or not any(o[self._ID_IDX] == order["id"] for o in orders):
             self.logger.warning("Could not find order to change!")
             return
 
-        index = [o["id"] for o in orders].index(order["id"])
-        orders[index]["size"] = order["new_size"]
+        index = [o[self._ID_IDX] for o in orders].index(order["id"])
+        orders[index][self._SIZE_IDX] = order["new_size"]
 
         if buy:
             self._bids[price] = orders

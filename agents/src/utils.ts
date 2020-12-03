@@ -22,6 +22,14 @@ export const mkdir = (path: string): Promise<void> =>
     });
   });
 
+export const dirExists = (path: fs.PathLike, mode?: number): Promise<boolean> =>
+  new Promise((resolve) => {
+    return fs.access(path, mode, (err) => {
+      if (err) resolve(false);
+      else resolve(true);
+    });
+  });
+
 export const retryTask = (
   taskName: string,
   task: () => Promise<any>,

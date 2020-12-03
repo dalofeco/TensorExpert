@@ -1,6 +1,9 @@
 import { Tweet, RawTweetData, RawTweetParseError } from '.';
 import { WinstonModuleLog } from '../config/winston';
 
+// Define module logger
+const logger = WinstonModuleLog('twitter.tweet');
+
 export const tweetMandatoryFields: (keyof Tweet)[] = [
   'id',
   'user_id',
@@ -18,8 +21,6 @@ export const tweetFields: { [key: string]: string } = {
   'user.fields': 'id,created_at,username,name,verified,public_metrics',
   expansions: 'author_id',
 };
-
-const logger = WinstonModuleLog('twitter.tweet');
 
 export const parseRawTweet = (raw: any): Tweet | undefined => {
   try {

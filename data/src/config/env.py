@@ -1,4 +1,9 @@
+from dotenv import load_dotenv
+from pathlib import Path
 import os
+
+# Load dot env
+load_dotenv(dotenv_path="../te.env")
 
 # Get environment from env variable
 environment: str = os.environ.get("PYTHONENV")
@@ -13,7 +18,7 @@ class env_config:
 
 
 class path_config:
-    logs: str = os.environ.get("TE_LOGS")
-    data: str = os.environ.get("TE_DATA")
-    ndjson_data: str = os.path.join(os.environ.get("TE_DATA"), "ndjson")
-    hdf5_data: str = os.path.join(os.environ.get("TE_DATA"), "hdf5")
+    logs: Path = Path(os.environ.get("TE_LOGS"))
+    data: Path = Path(os.environ.get("TE_DATA"))
+    ndjson_data: Path = Path(os.environ.get("TE_DATA")) / "ndjson"
+    hdf5_data: Path = Path(os.environ.get("TE_DATA")) / "hdf5"

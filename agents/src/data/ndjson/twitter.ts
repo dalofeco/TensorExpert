@@ -1,9 +1,8 @@
 import path from 'path';
 import { WinstonModuleLog } from '../../config/winston';
-import { closeAllStreams, getStream } from './stream';
+import { closeManagedStream, getStream } from './stream';
 import { NdjsonHelper } from './helper';
 import { Tweet } from '../../twitter';
-import { mkdirp } from '../../utils';
 import { path_config } from '../../config/env';
 
 // Define module logger
@@ -12,38 +11,56 @@ const logger = WinstonModuleLog('data.ndjson.twitter');
 /**
  * Create a twitter helper providing option to add tweet to ndjson via stream
  */
-export const twitterNdjson = (name: string): Promise<TwitterNdjsonHelper> => {
-  const sessionNow = new Date();
-  const year = sessionNow.getFullYear();
-  const month = (sessionNow.getMonth() + 1).toString().padStart(2, '0');
-  const day = sessionNow.getDate().toString().padStart(2, '0');
-  const sessionName = `session-${year}${month}${day}`;
-  const sessionPath = path.join(path_config.ndjson_data, sessionName);
-  const filename = `twitter-${name}.ndjson`;
-  const filepath = path.join(sessionPath, filename);
+export const twitterNdjson = async (name: string): Promise<TwitterNdjsonHelper> => {
+  /**
+   * Get current session name based datestring
+   * @param {string} datestring     js parseable datestring
+   * @returns {string}              session name
+   */
+  const getCurrentSessionName = (datestring: string): string => {
+    const sessionNow = new Date(datestring);
+    const year = sessionNow.getFullYear();
+    const month = (sessionNow.getMonth() + 1).toString().padStart(2, '0');
+    const day = sessionNow.getDate().toString().padStart(2, '0');
+    return `session-${year}${month}${day}`;
+  };
 
-  return mkdirp(sessionPath).then(() => ({
-    name: sessionName,
-    addTweet: (tweet: Tweet) => {
-      const managedStream = getStream(filepath);
-      managedStream.stream.write(tweet, (err) => {
-        if (err) logger.error(err);
-      });
-    },
-    close: (): Promise<void> => {
-      return closeAllStreams().then((results) => {
-        logger.info(
-          `Successfully closed ${results.filter((r) => r.status === 'fulfilled').length}/${
-            results.length
-          } twitter streams`,
-        );
-      });
-    },
-  }));
+  // Define filename
+  const filename = `twitter-${name}.ndjson`;
+
+  /**
+   * Get current file path from datestring
+   * @param {string} datestring     js parseable datestring
+   * @returns {string}              file path
+   */
+  const getCurrentFilepath = (datestring: string): string => {
+    const sessionName = getCurrentSessionName(datestring);
+    const sessionPath = path.join(path_config.ndjson_data, sessionName);
+    return path.join(sessionPath, filename);
+  };
+
+  // Define functions to export
+  const addTweet = (tweet: Tweet) => {
+    const filepath = getCurrentFilepath(tweet.created_at);
+    const managedStream = getStream(filepath);
+    managedStream.stream.write(tweet, (err) => {
+      if (err) logger.error(err);
+    });
+  };
+
+  const close = (): Promise<void> => {
+    return closeManagedStream(filename).then(() => {
+      logger.info(`Successfully closed ${name} twitter stream`);
+    });
+  };
+
+  return {
+    addTweet,
+    close,
+  };
 };
 
 export interface TwitterNdjsonHelper extends NdjsonHelper {
-  name: string;
   addTweet: (tweet: Tweet) => void;
 }
 
