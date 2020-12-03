@@ -18,8 +18,7 @@ if [ "$action" = "dev" ] || [ "$action" = "development" ]; then
     
     docker run \
         --name tensorexpert-agents-dev \
-        -e TWITTER_FILTER_BEARER_TOKEN=${TWITTER_FILTER_BEARER_TOKEN} \
-        -e TWITTER_SAMPLE_BEARER_TOKEN=${TWITTER_SAMPLE_BEARER_TOKEN} \
+        --env-file ../.env
         -v $NDJSON_DATA_DIR:/var/lib/tensorexpert/ndjson \
         -v $AGENTS_LOG_DIR:/var/log/tensorexpert/agents \
         -v $PWD/src:/usr/local/tensorexpert/agents/src:ro \
@@ -29,11 +28,9 @@ if [ "$action" = "dev" ] || [ "$action" = "development" ]; then
 
 elif [ "$action" = "stop" ]; then
     docker stop tensorexpert-agents
-    docker rm tensorexpert-agents
 
 elif [ "$action" = "stop-dev" ]; then
     docker stop tensorexpert-agents-dev
-    docker rm tensorexpert-agents-dev
 
 elif [ "$action" = "restart" ]; then
     ./$0 stop
@@ -78,6 +75,7 @@ else
     
     docker run \
         --name tensorexpert-agents \
+        --env-file ../.env \
         -v $NDJSON_DATA_DIR:/var/lib/tensorexpert/ndjson \
         -v $AGENTS_LOG_DIR:/var/log/tensorexpert/agents \
         --rm \

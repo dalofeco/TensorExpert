@@ -6,7 +6,7 @@ import { CoinbaseBookMessage } from '../../crypto/coinbase/book';
 import { PriceTickEntry } from '../../crypto';
 import { NdjsonHelper } from './helper';
 import { OrderBook } from '../../schema';
-import { mkdir, mkdirp } from '../../utils';
+import { mkdirp } from '../../utils';
 import { getStream, closeManagedStream, closeAllStreams, NdjsonError } from './stream';
 
 const logger = WinstonModuleLog('data.ndjson');
@@ -30,7 +30,7 @@ export const cryptoNdjson = (exchange: string): Promise<CryptoNdjsonHelper> => {
 
   return mkdirp(sessionHome)
     .then(() => mkdirp(exchangePath))
-    .then(() => Promise.all([mkdir(tickerPath), mkdir(orderbookPath)]))
+    .then(() => Promise.all([mkdirp(tickerPath), mkdirp(orderbookPath)]))
     .then(() => ({
       name: sessionName,
       addTickerEntry: (tick: PriceTickEntry, currencyPair: string) => {
