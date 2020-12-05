@@ -4,6 +4,7 @@
  * Contains all config for the environment
  */
 import os from 'os';
+import path from 'path';
 
 export const production = process.env.NODE_ENV === 'production';
 export const development = ['development', 'test-development'].includes(process.env.NODE_ENV || '');
@@ -17,10 +18,11 @@ const production_path_config = {
   ndjson_data: process.env.TE_NDJSON_DATA || '/var/lib/tensorexpert/ndjson',
 };
 
+const tmp_dir = os.tmpdir();
 const testing_path_config = {
-  logs: os.tmpdir(),
-  data: os.tmpdir(),
-  ndjson_data: os.tmpdir(),
+  logs: path.join(tmp_dir, 'logs'),
+  data: path.join(tmp_dir, 'tedata'),
+  ndjson_data: path.join(tmp_dir, 'tedata', 'ndjson'),
 };
 
 export const path_config = testing ? testing_path_config : production_path_config;

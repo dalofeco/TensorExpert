@@ -1,23 +1,23 @@
 import { WinstonModuleLog } from './config/winston';
 import { Agent, AgentGenerator } from './agent';
-import binanceAgent from './crypto/binance';
-import coinbaseAgent from './crypto/coinbase/subscribe';
-import { filteredTwitterAgent, sampledTwitterAgent } from './twitter/agent';
+import binanceAgent, { BinanceAgent, BinanceTickerAgentHandlers } from './crypto/binance';
+import coinbaseAgent, { CoinbaseSubscriptionHandlers, CoinbaseWebsocketAgent } from './crypto/coinbase/subscribe';
+import { filteredTwitterAgent, sampledTwitterAgent, TwitterAgent, TwitterAgentHandlers } from './twitter/agent';
 import { wait } from './utils';
 
-const COINBASE_AGENT_CONFIG: AgentConfig = {
+const COINBASE_AGENT_CONFIG: AgentConfig<CoinbaseSubscriptionHandlers, CoinbaseWebsocketAgent> = {
   name: 'coinbase',
   generator: coinbaseAgent,
 };
-const BINANCE_AGENT_CONFIG: AgentConfig = {
+const BINANCE_AGENT_CONFIG: AgentConfig<BinanceTickerAgentHandlers, BinanceAgent> = {
   name: 'binance',
   generator: binanceAgent,
 };
-const TWITTER_FILTER_AGENT_CONFIG: AgentConfig = {
+const TWITTER_FILTER_AGENT_CONFIG: AgentConfig<TwitterAgentHandlers, TwitterAgent> = {
   name: 'twitter-filter',
   generator: filteredTwitterAgent,
 };
-const TWITTER_SAMPLE_AGENT_CONFIG: AgentConfig = {
+const TWITTER_SAMPLE_AGENT_CONFIG: AgentConfig<TwitterAgentHandlers, TwitterAgent> = {
   name: 'twitter-sample',
   generator: sampledTwitterAgent,
 };
@@ -61,8 +61,8 @@ const startAgent = async (config: AgentConfig): Promise<void> => {
       const onClose = () => {
         delete managedAgents[config.name];
         if (is_active()) {
-          logger.info(`Agent ${config.name} closed; scheduling agent restart`);
-          setTimeout(() => startAgent(config), 5000);
+          logger.info(`Agent ${config.name} closed; restarting...`);
+          startAgent(config);
         } else {
           logger.info(`Agent ${config.name} closed`);
         }
@@ -132,7 +132,7 @@ interface AgentRestartPolicy {
   connected: boolean;
 }
 
-interface AgentConfig {
+interface AgentConfig<T = any, U = Agent> {
   name: string;
-  generator: AgentGenerator;
+  generator: AgentGenerator<T, U>;
 }

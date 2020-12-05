@@ -1,6 +1,6 @@
 import path from 'path';
 import { WinstonModuleLog } from '../../config/winston';
-import { closeManagedStream, getStream } from './stream';
+import { closeTaggedStreams, getStream } from './stream';
 import { NdjsonHelper } from './helper';
 import { Tweet } from '../../twitter';
 import { path_config } from '../../config/env';
@@ -11,7 +11,7 @@ const logger = WinstonModuleLog('data.ndjson.twitter');
 /**
  * Create a twitter helper providing option to add tweet to ndjson via stream
  */
-export const twitterNdjson = async (name: string): Promise<TwitterNdjsonHelper> => {
+const twitterNdjson = async (name: string): Promise<TwitterNdjsonHelper> => {
   /**
    * Get current session name based datestring
    * @param {string} datestring     js parseable datestring
@@ -40,17 +40,17 @@ export const twitterNdjson = async (name: string): Promise<TwitterNdjsonHelper> 
   };
 
   // Define functions to export
-  const addTweet = (tweet: Tweet) => {
+  const addTweet = async (tweet: Tweet) => {
     const filepath = getCurrentFilepath(tweet.created_at);
-    const managedStream = getStream(filepath);
+    const managedStream = await getStream(filepath, name);
     managedStream.stream.write(tweet, (err) => {
       if (err) logger.error(err);
     });
   };
 
-  const close = (): Promise<void> => {
-    return closeManagedStream(filename).then(() => {
-      logger.info(`Successfully closed ${name} twitter stream`);
+  const close = async (): Promise<void> => {
+    return closeTaggedStreams(name).then(() => {
+      logger.info(`Successfully closed ${name} twitter streams`);
     });
   };
 
@@ -61,7 +61,7 @@ export const twitterNdjson = async (name: string): Promise<TwitterNdjsonHelper> 
 };
 
 export interface TwitterNdjsonHelper extends NdjsonHelper {
-  addTweet: (tweet: Tweet) => void;
+  addTweet: (tweet: Tweet) => Promise<void>;
 }
 
 export default twitterNdjson;

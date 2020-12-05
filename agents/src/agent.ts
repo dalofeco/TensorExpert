@@ -4,7 +4,7 @@ export interface Agent {
   disconnect: () => Promise<void>;
 }
 
-export type AgentGenerator<T = any> = (handlers: T, ...extra: any) => Promise<Agent>;
+export type AgentGenerator<T = any, U = Agent> = (handlers: T, ...extra: any) => Promise<U>;
 
 /**
  *  Error definitions

@@ -1,5 +1,4 @@
 import fs from 'fs';
-import path from 'path';
 import Stream from 'stream';
 import { dirExists, mkdirp } from '../../utils';
 import { WinstonModuleLog } from '../../config/winston';
@@ -8,18 +7,12 @@ import { TEError } from '../../error';
 // Define module logger
 const logger = WinstonModuleLog('data.ndjson.stream');
 
+// Define module custom error
 export class NdjsonError extends TEError {
   constructor(message: string) {
     super(message);
     Object.setPrototypeOf(this, NdjsonError.prototype);
   }
-}
-
-export interface ManagedNdjsonStream {
-  stream: Stream.Writable;
-  heartbeat: number;
-  interval: NodeJS.Timeout;
-  close: () => Promise<void>;
 }
 
 // Define module tracked open streams
@@ -31,8 +24,10 @@ const managedStreams: { [tag: string]: { [name: string]: ManagedNdjsonStream } }
  */
 export const removeManagedStream = (filepath: string, tag: string): void => {
   if (filepath && tag && managedStreams[tag] && managedStreams[tag][filepath]) {
-    if (managedStreams[tag][filepath].interval) clearInterval(managedStreams[tag][filepath].interval);
+    const managedStream = managedStreams[tag][filepath];
+    if (managedStream.interval) clearInterval(managedStream.interval);
     delete managedStreams[tag][filepath];
+    logger.info(`Deleted managed stream for ${tag} ${filepath}`);
   } else logger.debug(`Stream ${tag} ${filepath} not found to remove`);
 };
 
@@ -53,68 +48,76 @@ export const closeManagedStream = (filepath: string, tag: string): Promise<void>
 };
 
 /**
+ * Close all managed ndjson streams for tag
+ */
+export const closeTaggedStreams = (tag: string): Promise<void> => {
+  if (!tag || (tag && !managedStreams[tag])) {
+    logger.warning(`No managed streams to close for ${tag || '<NO TAG>'}`);
+    return Promise.resolve();
+  }
+  const allFilepaths = Object.keys(managedStreams[tag]);
+  return Promise.allSettled(allFilepaths.map((filepath) => closeManagedStream(filepath, tag))).then((results) => {
+    const successCount = results.filter((res) => res.status === 'fulfilled').length;
+    const rejectedCount = results.filter((res) => res.status === 'rejected').length;
+    if (rejectedCount)
+      logger.warning(`Failed to close ${rejectedCount} streams for ${tag}; closed ${successCount} successfully`);
+    else logger.info(`Closed ${successCount} streams for ${tag}`);
+  });
+};
+
+/**
  * Close all active ndjson streams
  */
 export const closeAllStreams = (): Promise<void> => {
-
   const allTags = Object.keys(managedStreams);
-  return Promise.allSettled(allTags.map(tag => {
-    return Promise.all(allTags.map(tag => {
-      const allFilepaths = Object.keys(managedStreams[tag]);
-      return Promise.allSettled(allFilepaths.map(filepath => {
-        return closeManagedStream(filepath, tag);
-      }))
-    }))
-  })).then(() => {
-    return undefined;
-  })
-
-    Object.keys(managedStreams).map((tag) =>
-      Object.keys(managedStreams[tag]).map((stream) => closeManagedStream(stream, tag)),
-    ),
-  );
+  return Promise.all(allTags.map(closeTaggedStreams)).then(() => undefined);
 };
 
 /**
  * Create a file write stream to specified ndjson file
  * @param {string} filename - name of file to open
+ * @param {string} tag      - tag of managed stream
  * @returns {fs.WriteStream}
  */
-export const fileWriteStream = (filepath: string): fs.WriteStream => {
-  const stream = fs.createWriteStream(filepath, { flags: 'a' });
+export const fileWriteStream = (filepath: string, tag: string): fs.WriteStream => {
+  const fileStream = fs.createWriteStream(filepath, { flags: 'a' });
 
-  stream.on('open', () => {
+  fileStream.on('open', () => {
     logger.debug(`Opened ${filepath.split('.').pop()} stream`);
   });
-  stream.on('error', (err) => {
+  fileStream.on('error', (err) => {
     logger.error('An error occurred with ndjson write stream', { error: err });
+    closeManagedStream(filepath, tag);
   });
-  stream.on('close', () => {
+  fileStream.on('close', () => {
     logger.debug(`File ${filepath.split('.').pop()} closed`);
   });
-  return stream;
+  return fileStream;
 };
 /**
  * Create an ndjson managed stream to write into file
- * @param {string} filepath  filename to open as ndjson
+ * @param {string} filepath - filename to open as ndjson
+ * @param {string} tag      - tag of managed stream
  * @returns {ManagedNdjsonStream}
  */
 export const ndjsonManagedStream = async (filepath: string, tag: string): Promise<ManagedNdjsonStream> => {
+  if (!filepath || !tag) throw new NdjsonError('No filepath or tag specified!');
   // Verify path exists, if not create necessary folders
-  const pathParts = filepath.split(path.delimiter);
-  const pathDir = pathParts.slice(0, pathParts.length - 1).join(path.delimiter);
-  if (!(await dirExists(pathDir))) await mkdirp(pathDir);
+  const pathParts = filepath.split('/');
+  const pathDir = pathParts.slice(0, pathParts.length - 1).join('/');
+  const pathDirExists = pathDir ? await dirExists(pathDir) : true;
+  if (!pathDirExists) await mkdirp(pathDir);
 
   // Create a write stream
-  const fileStream = fileWriteStream(filepath);
+  const fileStream = fileWriteStream(filepath, tag);
 
   // Set interval to check for pulse
   const interval = setInterval(() => {
     // Clear interval if no stream found in store but found locally
-    if (!managedStreams[filepath] && interval) return clearInterval(interval);
+    if (!(managedStreams[tag] && managedStreams[tag][filepath]) && interval) return clearInterval(interval);
 
     // If no heartbeats, remove stream
-    if (managedStreams[filepath].heartbeat === 0) return closeManagedStream(filepath);
+    if (managedStreams[tag] && managedStreams[tag][filepath].heartbeat === 0) return closeManagedStream(filepath, tag);
 
     return undefined;
   }, 15000);
@@ -141,7 +144,12 @@ export const ndjsonManagedStream = async (filepath: string, tag: string): Promis
   stream._write = (chunk: object, _encoding: BufferEncoding, callback: (err?: Error) => void): void => {
     try {
       const jsonChunk = JSON.stringify(chunk);
-      fileStream.write(`${jsonChunk}\n`);
+      fileStream.write(`${jsonChunk}\n`, async (err) => {
+        if (err) {
+          logger.error(`Encountered error writing to file stream; closing ${filepath}`, { error: err });
+          await closeManagedStream(filepath, tag);
+        }
+      });
       managedStream.heartbeat += 1;
       callback();
     } catch (err) {
@@ -154,7 +162,7 @@ export const ndjsonManagedStream = async (filepath: string, tag: string): Promis
     try {
       fileStream.on('close', () => {
         logger.info(`Closed file stream for ${filepath}`);
-        removeManagedStream(filepath);
+        removeManagedStream(filepath, tag);
         callback();
       });
       fileStream.close();
@@ -170,12 +178,20 @@ export const ndjsonManagedStream = async (filepath: string, tag: string): Promis
  * Get a managed stream that stringifies JSON and writes
  * @param {string} filepath - name of file to open
  */
-export const getStream = (filepath: string): ManagedNdjsonStream => {
+export const getStream = async (filepath: string, tag: string): Promise<ManagedNdjsonStream> => {
   // Return managed stream if already created for file
-  if (managedStreams[filepath]) return managedStreams[filepath];
+  if (managedStreams[tag] && managedStreams[tag][filepath]) return managedStreams[tag][filepath];
 
   // Define managed write stream
-  const stream = ndjsonManagedStream(filepath);
-  managedStreams[filepath] = stream;
-  return stream;
+  const ndjsonStream = await ndjsonManagedStream(filepath, tag);
+  if (!managedStreams[tag]) managedStreams[tag] = { [filepath]: ndjsonStream };
+  else managedStreams[tag][filepath] = ndjsonStream;
+  return ndjsonStream;
 };
+
+export interface ManagedNdjsonStream {
+  stream: Stream.Writable;
+  heartbeat: number;
+  interval: NodeJS.Timeout;
+  close: () => Promise<void>;
+}

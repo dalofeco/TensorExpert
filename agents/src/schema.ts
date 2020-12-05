@@ -5,6 +5,7 @@ export interface Order {
 }
 
 export interface OrderBook {
+  time: number;
   sequence: number;
   bids: Order[];
   asks: Order[];

@@ -9,7 +9,7 @@ import { AgentError, AgentMessageError } from '../agent';
 import { PriceTickEntry } from '.';
 
 import { WebsocketAgent, websocketAgent, WebsocketAgentHandlers } from './websocket';
-import { cryptoNdjson } from '../data/ndjson/crypto';
+import cryptoNdjson from '../data/ndjson/crypto';
 
 const logger = WinstonModuleLog('binance.agent');
 
@@ -157,12 +157,13 @@ export const subscribeTicker = (handlers: BinanceTickerAgentHandlers): Promise<B
  * Default config defines data handler for default agent subscriptions
  * @returns {BinanceAgent}
  */
-export default async () => {
+export default async (handlers: Partial<BinanceTickerAgentHandlers>) => {
   const { addTickerEntry, close } = await cryptoNdjson(binanceDatabase);
-  const handlers: BinanceTickerAgentHandlers = {
+  const allHandlers: BinanceTickerAgentHandlers = {
+    ...handlers,
     onTickerEntry: addTickerEntry,
   };
-  const wsAgent = await subscribeTicker(handlers);
+  const wsAgent = await subscribeTicker(allHandlers);
   const stop = () =>
     wsAgent
       .disconnect()

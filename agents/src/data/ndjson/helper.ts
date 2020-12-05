@@ -1,3 +1,3 @@
 export interface NdjsonHelper {
-  close: () => void;
+  close: () => Promise<void>;
 }

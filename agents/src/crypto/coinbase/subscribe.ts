@@ -2,7 +2,7 @@ import WebSocket from 'ws';
 import { CoinbaseApiConfig } from '../../config/api';
 import { WinstonModuleLog } from '../../config/winston';
 import { WebsocketAgent, websocketAgent, WebsocketAgentHandlers } from '../websocket';
-import { cryptoNdjson } from '../../data/ndjson/crypto';
+import cryptoNdjson from '../../data/ndjson/crypto';
 import { AgentError } from '../../agent';
 import { CoinbaseBookMessage, getOrderBook, parseBookMessage } from './book';
 import { CoinbasePriceTickEntry, parseTickerMessage } from './ticker';
@@ -222,21 +222,18 @@ export const createSubscription = async (
   };
 };
 
-export default async (): Promise<CoinbaseWebsocketAgent> => {
-  const { addTickerEntry, addOrderBookSnapshot, addOrderMessage, close } = await cryptoNdjson('coinbase');
+export default async (handlers: Partial<CoinbaseSubscriptionHandlers>): Promise<CoinbaseWebsocketAgent> => {
+  const { addTickerEntry, addOrderBookSnapshot, addOrderMessage, close: closeNdjson } = await cryptoNdjson('coinbase');
   const channels = ['full', 'ticker'];
   const productIds = await getCoinbaseProducts();
-  const handlers: CoinbaseSubscriptionHandlers = {
+  const allHandlers: CoinbaseSubscriptionHandlers = {
+    ...handlers,
     onTickerEntry: addTickerEntry,
     onBookMessage: addOrderMessage,
     onOrderSnapshot: addOrderBookSnapshot,
   };
-  const wsAgent = await createSubscription(channels, productIds, handlers);
-  const stop = () =>
-    wsAgent
-      .disconnect()
-      .then(() => close())
-      .then(() => undefined);
+  const wsAgent = await createSubscription(channels, productIds, allHandlers);
+  const stop = () => wsAgent.disconnect().then(() => closeNdjson());
 
   const coinbaseAgent: CoinbaseWebsocketAgent = {
     ...wsAgent,

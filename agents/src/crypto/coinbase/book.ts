@@ -1,4 +1,5 @@
 import { ApiError } from '../../api/error';
+import logger from '../../config/winston';
 // import { WinstonModuleLog } from '../../config/winston';
 import { DataError } from '../../error';
 import { OrderBook } from '../../schema';
@@ -14,6 +15,7 @@ export const a = 1;
  * Get a snapshot from Coinbase API of order book
  * @param {string} currencyPair  currency pair to get snapshot for
  * @returns {OrderBook}
+ * @throws {ApiError}
  */
 export const getOrderBook = (currencyPair: string): Promise<OrderBook> => {
   // Define order book level
@@ -25,12 +27,14 @@ export const getOrderBook = (currencyPair: string): Promise<OrderBook> => {
 
   // Request from Coinbase API order book endpoint
   return CoinbaseAxios.get(CoinbaseEndpoints.orderBook(currencyPair), { params: { level } })
-    .then((res) => res.data)
+    .then((res) => {
+      if (res.status !== 200) throw new ApiError(`Recieved ${res.status} code fetching ${currencyPair} order book`);
+      return res.data;
+    })
     .then((book: Partial<CoinbaseRawOrderBook>) => {
       // Semi-validate book object
       if (!book.bids || !book.asks || !book.sequence)
-        throw new ApiError(`Failed to get valid order book snapshot: ${JSON.stringify(book, null, 2)}`);
-
+        throw new ApiError(`Failed to get valid order book snapshot${book ? `: keys=${Object.keys(book)}` : ''}`);
       // Process asks
       const asks: OrderBook['asks'] = book.asks.map((ask) => ({
         price: parseFloat(ask[0]),
@@ -49,10 +53,15 @@ export const getOrderBook = (currencyPair: string): Promise<OrderBook> => {
       const sequence = parseInt(book.sequence, 10);
 
       return {
+        time: Date.now(),
         sequence,
         bids,
         asks,
       };
+    })
+    .catch((err) => {
+      if (err) logger.error(`An error ocurred fetching ${currencyPair} orderbook`, { error: err });
+      throw new ApiError(`An error ocurred fetching ${currencyPair} orderbook`);
     });
 };
 

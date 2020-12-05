@@ -18,7 +18,7 @@ if [ "$action" = "dev" ] || [ "$action" = "development" ]; then
     
     docker run \
         --name tensorexpert-agents-dev \
-        --env-file ../.env
+        --env-file ../.env \
         -v $NDJSON_DATA_DIR:/var/lib/tensorexpert/ndjson \
         -v $AGENTS_LOG_DIR:/var/log/tensorexpert/agents \
         -v $PWD/src:/usr/local/tensorexpert/agents/src:ro \
