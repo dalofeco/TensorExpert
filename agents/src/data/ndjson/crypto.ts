@@ -6,7 +6,7 @@ import { CoinbaseBookMessage } from '../../crypto/coinbase/book';
 import { PriceTickEntry } from '../../crypto';
 import { NdjsonHelper } from './helper';
 import { OrderBook } from '../../schema';
-import { getStream, closeManagedStream, closeTaggedStreams } from './stream';
+import { getStream, closeTaggedStreams } from './stream';
 
 const logger = WinstonModuleLog('data.ndjson');
 
@@ -85,7 +85,7 @@ const cryptoNdjson = async (exchange: string): Promise<CryptoNdjsonHelper> => {
     const managedStream = await getStream(filepath, exchange);
     managedStream.stream.write(orderBook, async (err) => {
       if (err) logger.error(err);
-      else await closeManagedStream(filename, exchange);
+      else await managedStream.close();
     });
   };
 
