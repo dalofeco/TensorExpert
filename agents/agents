@@ -76,6 +76,7 @@ else
     docker run \
         --name tensorexpert-agents \
         --env-file ../.env \
+        --restart always \
         -v $NDJSON_DATA_DIR:/var/lib/tensorexpert/ndjson \
         -v $AGENTS_LOG_DIR:/var/log/tensorexpert/agents \
         --rm \

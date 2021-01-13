@@ -35,6 +35,7 @@ services:
     image: dalofeco/tensorexpert-agents
     container_name: tensorexpert-agents
     command: start
+    restart: always
     build:
       context: ./agents
       dockerfile: docker/Dockerfile
